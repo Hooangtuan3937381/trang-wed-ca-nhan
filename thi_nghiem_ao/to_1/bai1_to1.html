@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thí nghiệm ảo: Máy Đo Địa Chấn trên Nền Đất</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        input[type=range] { accent-color: #3b82f6; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-slate-800 border-b border-slate-700 py-4 px-6 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-blue-400 flex items-center gap-2">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    Thí nghiệm ảo : Máy Đo Địa Chấn & Nền Đất Rung Lắc
+                </h1>
+                <p class="text-sm text-slate-400">Mô phỏng chính xác mô hình thực tế: Giá đỡ cố định trên nền đất dao động điều hòa.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="btnTogglePlay" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-2">
+                    <svg id="playIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="playText">Dừng mô phỏng</span>
+                </button>
+                <button id="btnReset" class="px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium rounded-xl transition">Làm lại giấy</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto w-full p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 flex-grow">
+        
+        <!-- Cột 1 & 2: Mô phỏng canvas mặt đất và máy đo -->
+        <div class="lg:col-span-2 flex flex-col gap-6">
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 shadow-xl flex flex-col relative overflow-hidden">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-sm font-semibold uppercase tracking-wider text-slate-400">Mô hình thực tế: Máy đo đặt trực tiếp trên nền đất</span>
+                    <div id="resonanceAlert" class="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-semibold rounded-full border border-emerald-500/30 transition-all">
+                        Trạng thái: An toàn ($f_0 \ll f$)
+                    </div>
+                </div>
+                
+                <!-- Canvas -->
+                <div class="w-full bg-slate-950 rounded-xl overflow-hidden border border-slate-800 relative" style="height: 400px;">
+                    <canvas id="simCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- Bảng số liệu đo đạc -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-700 text-center">
+                    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400">Tần số sóng đất ($f$)</div>
+                        <div id="metricFreqS" class="text-lg font-bold text-blue-400">35.0 Hz</div>
+                    </div>
+                    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400">Tần số riêng ($f_0$)</div>
+                        <div id="metricFreq0" class="text-lg font-bold text-emerald-400">2.0 Hz</div>
+                    </div>
+                    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400">Biên độ mặt đất</div>
+                        <div id="metricAmpGround" class="text-lg font-bold text-amber-400">10.0 cm</div>
+                    </div>
+                    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400">Biên độ ghi trên giấy</div>
+                        <div id="metricAmpRec" class="text-lg font-bold text-purple-400">0.5 cm</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Giải thích chi tiết vật lý SGK -->
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-xl">
+                <h3 class="text-lg font-semibold text-blue-400 mb-2 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Giải thích Vật lý & Nguyên lý Máy đo Địa chấn thực tế
+                </h3>
+                <div id="theoryExplanation" class="text-sm text-slate-300 space-y-2 leading-relaxed">
+                    <p>• <strong>Mô hình thực tế:</strong> Toàn bộ đế máy đo địa chấn và cuộn giấy được đặt cố định vững chắc trên <strong>mặt đất</strong>. Khi xảy ra động đất, nền đất dao động điều hòa theo sóng địa chấn tần số cao ($30 - 40\text{ Hz}$).</p>
+                    <p>• <strong>Tại sao tần số riêng $f_0$ phải nhỏ hơn rất nhiều so với tần số địa chấn?</strong> Do vật nặng có quán tính lớn, khi đặt $f_0$ rất nhỏ (1 - 5 Hz), vật nặng gần như đứng yên trong không gian so với mặt đất đang rung lắc mạnh. Bút dạ gắn trên vật nặng sẽ vẽ lại đồ thị dao động điều hòa chính xác biên độ chuyển động của đất. Nếu $f_0$ gần bằng $f$, hiện tượng <strong>cộng hưởng</strong> làm biên độ vật nặng tăng vọt cực lớn, gây bão hòa hoặc hư hỏng thiết bị.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột 3: Bảng điều khiển -->
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-xl flex flex-col justify-between gap-6">
+            <div class="space-y-5">
+                <h3 class="text-lg font-semibold text-slate-200 border-b border-slate-700 pb-3">Bảng điều khiển thông số</h3>
+
+                <!-- Nút Bật/Tắt Động Đất -->
+                <div class="space-y-2">
+                    <label class="text-sm font-medium text-slate-300">Trạng thái chấn động nền đất</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btnEqOn" class="py-2 px-3 bg-blue-600 text-white rounded-xl font-medium text-sm transition shadow">Bật Động Đất</button>
+                        <button id="btnEqOff" class="py-2 px-3 bg-slate-700 text-slate-300 rounded-xl font-medium text-sm transition hover:bg-slate-600">Tắt (Yên tĩnh)</button>
+                    </div>
+                </div>
+
+                <!-- 1. Tần số sóng địa chấn f -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-300 font-medium">Tần số sóng địa chấn ($f$)</span>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="inputFreqS" min="10" max="60" step="1" value="35" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-right font-bold text-blue-400 text-sm focus:outline-none focus:border-blue-500">
+                            <span class="text-xs text-slate-400">Hz</span>
+                        </div>
+                    </div>
+                    <input id="rangeFreqS" type="range" min="10" max="60" step="1" value="35" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                    <p class="text-xs text-slate-400">Khoảng chuẩn thực tế: 30 Hz - 40 Hz.</p>
+                </div>
+
+                <!-- 2. Tần số riêng f0 -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-300 font-medium">Tần số riêng hệ lò xo ($f_0$)</span>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="inputFreq0" min="1" max="50" step="1" value="2" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-right font-bold text-emerald-400 text-sm focus:outline-none focus:border-blue-500">
+                            <span class="text-xs text-slate-400">Hz</span>
+                        </div>
+                    </div>
+                    <input id="rangeFreq0" type="range" min="1" max="50" step="1" value="2" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                    <p class="text-xs text-slate-400">Cần thiết lập $f_0 \ll f$ (ví dụ: 1 - 5 Hz).</p>
+                </div>
+
+                <!-- 3. Biên độ mặt đất -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-300 font-medium">Biên độ mặt đất ($A$)</span>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="inputAmp" min="1" max="25" step="1" value="10" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-right font-bold text-amber-400 text-sm focus:outline-none focus:border-blue-500">
+                            <span class="text-xs text-slate-400">cm</span>
+                        </div>
+                    </div>
+                    <input id="rangeAmp" type="range" min="1" max="25" step="1" value="10" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- 4. Tốc độ cuộn giấy -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-300 font-medium">Tốc độ quay cuộn giấy</span>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="inputSpeed" min="0.5" max="4" step="0.1" value="1.2" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-right font-bold text-purple-400 text-sm focus:outline-none focus:border-blue-500">
+                            <span class="text-xs text-slate-400">x</span>
+                        </div>
+                    </div>
+                    <input id="rangeSpeed" type="range" min="0.5" max="4" step="0.1" value="1.2" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                </div>
+            </div>
+
+            <div class="bg-blue-950/40 border border-blue-900/50 rounded-xl p-3.5">
+                <div class="text-xs text-blue-300 font-semibold mb-1">Thử nghiệm cộng hưởng:</div>
+                <p class="text-xs text-blue-200/80 leading-relaxed">Hãy thử nhập $f_0$ bằng với $f$ (ví dụ: $35\text{ Hz}$) để chứng kiến hiện tượng cộng hưởng làm sóng trên giấy bùng nổ!</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 border-t border-slate-700 py-3 text-center text-xs text-slate-400">
+        Phòng thí nghiệm ảo Vật lý THPT • Mô phỏng Máy đo địa chấn trên mặt đất
+    </footer>
+
+    <!-- Script mô phỏng thực tế -->
+    <script>
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Biến trạng thái
+        let isRunning = true;
+        let earthquakeActive = true;
+        let freqS = 35;   // Hz
+        let freq0 = 2;    // Hz
+        let groundAmp = 10;// cm
+        let paperSpeed = 1.2;
+
+        let time = 0;
+        const paperHistory = [];
+        const maxHistoryPoints = 500;
+
+        // Xử lý kích thước canvas
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // DOM Elements
+        const btnTogglePlay = document.getElementById('btnTogglePlay');
+        const playIcon = document.getElementById('playIcon');
+        const playText = document.getElementById('playText');
+        const btnReset = document.getElementById('btnReset');
+
+        const btnEqOn = document.getElementById('btnEqOn');
+        const btnEqOff = document.getElementById('btnEqOff');
+
+        const inputFreqS = document.getElementById('inputFreqS');
+        const rangeFreqS = document.getElementById('rangeFreqS');
+        const inputFreq0 = document.getElementById('inputFreq0');
+        const rangeFreq0 = document.getElementById('rangeFreq0');
+        const inputAmp = document.getElementById('inputAmp');
+        const rangeAmp = document.getElementById('rangeAmp');
+        const inputSpeed = document.getElementById('inputSpeed');
+        const rangeSpeed = document.getElementById('rangeSpeed');
+
+        const metricFreqS = document.getElementById('metricFreqS');
+        const metricFreq0 = document.getElementById('metricFreq0');
+        const metricAmpGround = document.getElementById('metricAmpGround');
+        const metricAmpRec = document.getElementById('metricAmpRec');
+
+        const resonanceAlert = document.getElementById('resonanceAlert');
+        const theoryExplanation = document.getElementById('theoryExplanation');
+
+        // Đồng bộ input và range
+        function syncValues(inputElem, rangeElem, callback) {
+            inputElem.addEventListener('input', () => {
+                let val = parseFloat(inputElem.value);
+                if (isNaN(val)) return;
+                rangeElem.value = val;
+                callback(val);
+            });
+            rangeElem.addEventListener('input', () => {
+                let val = parseFloat(rangeElem.value);
+                inputElem.value = val;
+                callback(val);
+            });
+        }
+
+        syncValues(inputFreqS, rangeFreqS, (val) => { freqS = val; updateMetrics(); });
+        syncValues(inputFreq0, rangeFreq0, (val) => { freq0 = val; updateMetrics(); });
+        syncValues(inputAmp, rangeAmp, (val) => { groundAmp = val; updateMetrics(); });
+        syncValues(inputSpeed, rangeSpeed, (val) => { paperSpeed = val; });
+
+        function updateMetrics() {
+            metricFreqS.textContent = freqS.toFixed(1) + " Hz";
+            metricFreq0.textContent = freq0.toFixed(1) + " Hz";
+            metricAmpGround.textContent = groundAmp.toFixed(1) + " cm";
+
+            if (Math.abs(freqS - freq0) < 2) {
+                resonanceAlert.className = "px-3 py-1 bg-red-500/20 text-red-400 text-xs font-semibold rounded-full border border-red-500/30 animate-pulse";
+                resonanceAlert.textContent = "CẢNH BÁO: Xảy ra cộng hưởng cực đại!";
+                theoryExplanation.innerHTML = `
+                    <p>• <strong>Hiện tượng cộng hưởng:</strong> Khi $f_0 \approx f$ (${freqS} Hz), hệ lò xo và vật nặng cộng hưởng với sóng địa chấn, biên độ dao động của vật nặng tăng vọt cực lớn, làm vượt quá giới hạn băng giấy ghi nhận!</p>
+                    <p>• <strong>Kết luận thực tế:</strong> Máy đo địa chấn bắt buộc phải có tần số riêng $f_0 \ll f$ để tránh cộng hưởng nguy hiểm và đo đạc chuẩn xác chuyển động nền đất.</p>
+                `;
+            } else if (freq0 > freqS) {
+                resonanceAlert.className = "px-3 py-1 bg-amber-500/20 text-amber-400 text-xs font-semibold rounded-full border border-amber-500/30";
+                resonanceAlert.textContent = "Cảnh báo: f0 lớn hơn f";
+                theoryExplanation.innerHTML = `
+                    <p>• <strong>Trạng thái $f_0 > f$:</strong> Vật nặng dao động cùng nhịp với nền đất thay vì giữ quán tính ổn định, làm sai lệch kết quả đo đạc sóng địa chấn.</p>
+                `;
+            } else {
+                resonanceAlert.className = "px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-semibold rounded-full border border-emerald-500/30";
+                resonanceAlert.textContent = "Trạng thái: An toàn ($f_0 \ll f$)";
+                theoryExplanation.innerHTML = `
+                    <p>• <strong>Nguyên lý hoạt động chuẩn:</strong> Nền đất dao động điều hòa tần số cao ($30 - 40\text{ Hz}$). Với tần số riêng $f_0$ nhỏ (${freq0} Hz), vật nặng giữ vững quán tính, bút dạ ghi lại đồ thị sóng điều hòa hoàn hảo của nền đất.</p>
+                `;
+            }
+        }
+
+        btnTogglePlay.addEventListener('click', () => {
+            isRunning = !isRunning;
+            if (isRunning) {
+                playText.textContent = 'Dừng mô phỏng';
+                playIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>`;
+                requestAnimationFrame(loop);
+            } else {
+                playText.textContent = 'Tiếp tục';
+                playIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>`;
+            }
+        });
+
+        btnReset.addEventListener('click', () => {
+            paperHistory.length = 0;
+            time = 0;
+        });
+
+        btnEqOn.addEventListener('click', () => {
+            earthquakeActive = true;
+            btnEqOn.className = "py-2 px-3 bg-blue-600 text-white rounded-xl font-medium text-sm transition shadow";
+            btnEqOff.className = "py-2 px-3 bg-slate-700 text-slate-300 rounded-xl font-medium text-sm transition hover:bg-slate-600";
+        });
+
+        btnEqOff.addEventListener('click', () => {
+            earthquakeActive = false;
+            btnEqOff.className = "py-2 px-3 bg-blue-600 text-white rounded-xl font-medium text-sm transition shadow";
+            btnEqOn.className = "py-2 px-3 bg-slate-700 text-slate-300 rounded-xl font-medium text-sm transition hover:bg-slate-600";
+        });
+
+        // Vòng lặp mô phỏng
+        function loop() {
+            if (!isRunning) return;
+
+            const width = canvas.width / window.devicePixelRatio;
+            const height = canvas.height / window.devicePixelRatio;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Tính toán dao động điều hòa của nền đất
+            const omega = freqS * 0.35;
+            const omega0 = freq0 * 0.35;
+
+            let groundDisplacement = 0;
+            if (earthquakeActive) {
+                groundDisplacement = (groundAmp * 0.8) * Math.sin(omega * time);
+            }
+
+            // Biên độ dao động cưỡng bức của vật nặng trên nền đất
+            const ratioW = omega / omega0;
+            const damping = 0.06;
+            const responseFactor = (ratioW * ratioW) / Math.sqrt(Math.pow(1 - ratioW*ratioW, 2) + Math.pow(2 * damping * ratioW, 2));
+            
+            // Chuyển động của vật nặng (tương đối so với nền đất rung chuyển)
+            let massRelDisplacement = groundDisplacement * responseFactor * 0.25;
+            if (massRelDisplacement > 80) massRelDisplacement = 80;
+            if (massRelDisplacement < -80) massRelDisplacement = -80;
+
+            metricAmpRec.textContent = Math.abs(massRelDisplacement * 0.12).toFixed(1) + " cm";
+
+            paperHistory.push(massRelDisplacement);
+            if (paperHistory.length > maxHistoryPoints) {
+                paperHistory.shift();
+            }
+
+            // --- VẼ MẶT ĐẤT & NỀN ĐẤT RUNG LẮC ---
+            const groundY = height * 0.82;
+
+            // Dịch chuyển toàn bộ màn hình theo chuyển động của nền đất
+            ctx.save();
+            ctx.translate(0, groundDisplacement);
+
+            // Vẽ khối nền đất bên dưới
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(0, groundY, width, height - groundY);
+
+            // Vẽ các lớp địa chất & đường nứt ngầm minh họa động đất
+            ctx.strokeStyle = "#334155";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, groundY + 15);
+            ctx.lineTo(width, groundY + 15);
+            ctx.stroke();
+
+            // Nhãn hiển thị mặt đất
+            ctx.fillStyle = "#64748b";
+            ctx.font = "12px Inter";
+            ctx.fillText("Nền đất chịu chấn động sóng địa chấn (Rung lắc theo phương ngang/thẳng đứng)", 30, groundY - 12);
+
+            // --- VẼ MÁY ĐO ĐỊA CHẤN ĐẶT TRỰC TIẾP TRÊN NỀN ĐẤT ---
+            const machineX = width * 0.60;
+            const baseY = groundY;
+
+            // Chân đế máy đo bám chặt trên mặt đất
+            ctx.fillStyle = "#475569";
+            ctx.fillRect(machineX - 50, baseY - 12, 100, 12);
+
+            // Trụ đỡ chính
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.moveTo(machineX - 20, baseY - 12);
+            ctx.lineTo(machineX - 10, baseY - 130);
+            ctx.lineTo(machineX + 10, baseY - 130);
+            ctx.lineTo(machineX + 20, baseY - 12);
+            ctx.fill();
+
+            // Cần vươn treo hệ lò xo
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 10;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(machineX, baseY - 130);
+            ctx.quadraticCurveTo(machineX - 90, baseY - 170, machineX - 150, baseY - 90);
+            ctx.stroke();
+
+            // Lò xo và vật nặng (gắn trên giá đỡ của máy)
+            const springStartX = machineX - 150;
+            const springStartY = baseY - 90;
+            
+            // Vật nặng dao động quán tính ngược/lệch pha so với chuyển động nền đất
+            const massCenterY = springStartY + 60 - massRelDisplacement;
+
+            // Lò xo co giãn
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(springStartX, springStartY);
+            let coils = 10;
+            let coilStep = (massCenterY - springStartY - 20) / coils;
+            for (let i = 0; i < coils; i++) {
+                let cx = springStartX + (i % 2 === 0 ? 10 : -10);
+                let cy = springStartY + (i + 0.5) * coilStep;
+                ctx.lineTo(cx, cy);
+            }
+            ctx.lineTo(springStartX, massCenterY - 20);
+            ctx.stroke();
+
+            // Vật nặng hình cầu
+            ctx.fillStyle = Math.abs(freqS - freq0) < 2 ? "#dc2626" : "#ef4444";
+            ctx.beginPath();
+            ctx.arc(springStartX, massCenterY, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "#991b1b";
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "11px Inter";
+            ctx.textAlign = "center";
+            ctx.fillText("Vật nặng", springStartX, massCenterY + 4);
+
+            // Bút dạ gắn liền với vật nặng vươn sang cuộn giấy
+            const paperX = width * 0.28;
+            ctx.strokeStyle = "#334155";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(springStartX, massCenterY);
+            ctx.lineTo(paperX + 25, massCenterY);
+            ctx.stroke();
+
+            // Đầu bút dạ chấm đỏ
+            ctx.fillStyle = "#dc2626";
+            ctx.beginPath();
+            ctx.arc(paperX + 25, massCenterY, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore(); // Hết phần nền đất dịch chuyển
+
+            // --- VẼ CUỘN GIẤY VÀ ĐỒ THỊ ĐIỀU HÒA (Cố định trên khung đo chuẩn) ---
+            ctx.fillStyle = "#334155";
+            ctx.fillRect(paperX - 35, groundY - 140, 70, 160);
+
+            // Băng giấy trắng
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillRect(paperX - 25, groundY - 130, 50, 140);
+
+            // Kẻ các đường kẻ ngang trên cuộn giấy
+            ctx.strokeStyle = "#e2e8f0";
+            ctx.lineWidth = 1;
+            for (let y = groundY - 120; y < groundY + 10; y += 15) {
+                ctx.beginPath();
+                ctx.moveTo(paperX - 25, y);
+                ctx.lineTo(paperX + 25, y);
+                ctx.stroke();
+            }
+
+            // Vẽ đồ thị sóng điều hòa trên cuộn giấy
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(paperX - 25, groundY - 130, 50, 140);
+            ctx.clip();
+
+            ctx.strokeStyle = "#2563eb";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            
+            for (let i = 0; i < paperHistory.length; i++) {
+                let pY = (groundY - 60) + (i - paperHistory.length) * (0.8 * paperSpeed);
+                let pX = paperX + paperHistory[i];
+                if (i === 0) ctx.moveTo(pX, pY);
+                else ctx.lineTo(pX, pY);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Trục cuộn giấy
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillRect(paperX - 28, groundY - 150, 56, 15);
+            ctx.fillRect(paperX - 28, groundY + 10, 56, 15);
+
+            // Tăng thời gian mô phỏng
+            time += 0.05;
+            requestAnimationFrame(loop);
+        }
+
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>

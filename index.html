@@ -1,1269 +1,247 @@
 <!DOCTYPE html>
-<html lang="vi" class="scroll-smooth">
+<html lang="vi">
 <head>
-    <head>
-    <meta charset="UTF-8">
-        <title>EduSim Games - Trò Chơi Học Tập</title>
-
-        <!-- Thêm biểu tượng Favicon bên cạnh tên trang web -->
-        <link rel="icon" type="image/png" href="logo.png">
-    </head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduHub - Cổng Học Tập & Kho Tài Liệu Giáo Dục</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        primary: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            200: '#bfdbfe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            800: '#1e40af'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Google Fonts & Font Awesome Icons -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            transition: background-color 0.3s, color 0.3s;
-        }
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-        }
-        .dark ::-webkit-scrollbar-track {
-            background: #1f2937;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #94a3b8;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
-        }
-        .glass-header {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-        }
-        .dark .glass-header {
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(12px);
-        }
-        .element-card {
-            transition: all 0.2s ease-in-out;
-        }
-        .element-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>夢の世界 — Dream World</title>
+  <link rel="icon" type="image/png" href="images/logo_icon.png">
+  <link rel="apple-touch-icon" href="images/logo_icon.png">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between selection:bg-blue-500 selection:text-white">
+<body>
 
-    <header class="sticky top-0 z-40 w-full glass-header border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <!-- Logo -->
-            <a href="/index.html" class="flex items-center space-x-3 group">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white text-xl font-black shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform">
-                    <i class="fa-solid fa-graduation-cap"></i>
-                </div>
-                <div>
-                    <span class="text-xl font-black tracking-tight text-slate-900 dark:text-white leading-none block">
-                        Edu<span class="text-blue-600 dark:text-blue-400">Hub</span>
-                    </span>
-                    <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400 dark:text-slate-500">Cổng Học Tập Số</span>
-                </div>
-            </a>
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
 
-            <!-- Navigation Links -->
-            <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold">
-                <a href="#hero" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Trang Chủ</a>
-                <a href="#learning-paths" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Sách Điện Tử</a>
-                <a href="#labs" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Thí Nghiệm Ảo</a>
-                <a href="./game/" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Dự Án </a>
-            </nav>
+  <!-- Sky Background -->
+  <div class="sky-background"></div>
+  <div class="sun-glow"></div>
 
-            <!-- Search Bar & Controls -->
-            <div class="flex items-center space-x-3">
-                <div class="relative hidden sm:block w-48 lg:w-64">
-                    <input type="text" id="globalSearchInput" oninput="handleGlobalSearch(this.value)" placeholder="Tìm bài giảng, sách..." class="w-full bg-slate-100 dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-200 rounded-xl pl-9 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 border border-transparent dark:border-slate-700">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-xs text-slate-400"></i>
-                </div>
+  <!-- HERO IMAGE (thay thế 3D) -->
+  <div class="hero-image-container" id="heroImageContainer">
+    <img src="images/hero_anime_2.jpg" alt="Anime World" class="hero-image active" id="heroImg1">
+    <img src="images/hero_anime.jpg" alt="Anime World 2" class="hero-image" id="heroImg2">
+    <img src="images/hero_anime_3.jpg" alt="Anime World 3" class="hero-image" id="heroImg3">
+    <img src="images/sakura.jpg" alt="Sakura" class="hero-image" id="heroImg4">
+    <div class="hero-image-overlay"></div>
+    <div class="hero-image-vignette"></div>
+  </div>
 
-                <!-- Theme Toggle Button -->
-                <button onclick="toggleDarkMode()" id="themeToggleBtn" aria-label="Toggle Theme" class="w-10 h-10 rounded-xl bg-slate-200/80 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-amber-400 hover:ring-2 hover:ring-blue-500 transition-all">
-                    <i class="fa-solid fa-moon dark:hidden"></i>
-                    <i class="fa-solid fa-sun hidden dark:block"></i>
-                </button>
+  <!-- Sakura Petals -->
+  <div class="sakura-container" id="sakuraContainer"></div>
 
-                <!-- Mobile Menu Button -->
-                <button onclick="toggleMobileNav()" class="md:hidden p-2 text-slate-600 dark:text-slate-300">
-                    <i class="fa-solid fa-bars text-xl"></i>
-                </button>
-            </div>
-        </div>
+  <!-- Floating Kanji -->
+  <div class="floating-kanji">
+    <span class="kanji k1">夢</span>
+    <span class="kanji k2">桜</span>
+    <span class="kanji k3">風</span>
+    <span class="kanji k4">光</span>
+    <span class="kanji k5">星</span>
+  </div>
 
-        <!-- Mobile Nav Dropdown -->
-        <div id="mobileNavMenu" class="hidden md:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-4 space-y-3 font-semibold text-sm">
-            <a href="#hero" onclick="toggleMobileNav()" class="block py-1 hover:text-blue-600">Trang Chủ</a>
-            <a href="#learning-paths" onclick="toggleMobileNav()" class="block py-1 hover:text-blue-600">Lộ Trình Học Tập</a>
-            <a href="#labs" onclick="toggleMobileNav()" class="block py-1 hover:text-blue-600">Phòng Thí Nghiệm</a>
-            <a href="#library" onclick="toggleMobileNav()" class="block py-1 hover:text-blue-600">Kho Tài Liệu PDF</a>
-            <a href="#quiz" onclick="toggleMobileNav()" class="block py-1 hover:text-blue-600">Ôn Luyện Trắc Nghiệm</a>
-            <a href="#planner" onclick="toggleMobileNav()" class="block py-1 hover:text-blue-600">Lịch Học & Task</a>
-        </div>
+  <!-- Atmosphere Fog (bottom) -->
+  <div class="atmosphere-fog"></div>
+
+  <!-- Main Interface -->
+  <main class="hero-viewport">
+
+    <!-- Navbar -->
+    <header class="navbar">
+      <div class="navbar-left">
+        <a href="#" class="brand-logo"><img src="images/logo_icon.png" alt="Logo" class="logo-img"><span>夢世界<span class="logo-dot">.</span></span></a>
+      </div>
+
+      <nav class="navbar-center">
+        <a href="#" class="nav-item active">HOME</a>
+        <a href="#cities" class="nav-item">DISCOVER</a>
+        <a href="game-cua-nlinh/index.html" class="nav-item">GAME</a>
+        <a href="game/ran_san_moi/index.html" class="nav-item">RẮN SĂN MỒI</a>
+        <a href="game/index.html" class="nav-item">KHO GAME</a>
+      </nav>
+
+      <div class="navbar-right">
+        <button class="icon-btn" id="soundToggle" title="Toggle Sound">
+          <i data-lucide="volume-2" id="soundIcon"></i>
+        </button>
+        <a href="#" class="icon-btn" title="Twitter / X">
+          <i data-lucide="twitter"></i>
+        </a>
+        <a href="#" class="icon-btn" title="Instagram">
+          <i data-lucide="instagram"></i>
+        </a>
+      </div>
     </header>
 
-    <main class="flex-grow">
-        <section id="hero" class="relative py-16 sm:py-24 overflow-hidden border-b border-slate-200/60 dark:border-slate-800/60">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                    <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-                        <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold">
-                            <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
-                            <span>Nền Tảng Giáo Dục Mở Tương Tác 4.0</span>
-                        </div>
-
-                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black font-heading tracking-tight leading-tight">
-                            Khám Phá Tri Thức <br class="hidden sm:inline">
-                            <span class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">Không Giới Hạn</span>
-                        </h1>
-
-                        <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                            Cổng thông tin tích hợp kho tài liệu sách giáo khoa, đề thi thử, mô phỏng phòng thí nghiệm Vật lý - Hóa học - Tin học tương tác trực quan và công cụ quản lý lịch học thông minh.
-                        </p>
-
-                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-                            <a href="#labs" class="px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-500/25 hover:scale-105 transition-all flex items-center space-x-2">
-                                <i class="fa-solid fa-flask"></i>
-                                <span>Vào Phòng Thí Nghiệm</span>
-                            </a>
-                            <a href="#library" class="px-6 py-3.5 rounded-2xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm transition-all flex items-center space-x-2">
-                                <i class="fa-solid fa-book-open"></i>
-                                <span>Xem Kho Tài Liệu</span>
-                            </a>
-                        </div>
-
-                        <!-- Stats Bar -->
-                        <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-200 dark:border-slate-800 max-w-lg mx-auto lg:mx-0">
-                            <div>
-                                <span class="block text-2xl sm:text-3xl font-black text-blue-600 dark:text-blue-400">10,000+</span>
-                                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Tài Liệu & Đề Thi</span>
-                            </div>
-                            <div>
-                                <span class="block text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400">50+</span>
-                                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Mô Phỏng Lab</span>
-                            </div>
-                            <div>
-                                <span class="block text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">100%</span>
-                                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Miễn Phí Học</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-5 flex justify-center">
-                        <div class="relative w-full max-w-md aspect-square rounded-3xl bg-gradient-to-tr from-blue-600/20 via-indigo-600/20 to-purple-600/20 p-6 flex items-center justify-center border border-slate-200/50 dark:border-slate-800/50 shadow-2xl">
-                            <div class="w-full h-full rounded-2xl bg-white dark:bg-slate-800/90 shadow-xl p-6 flex flex-col justify-between space-y-4">
-                                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3">
-                                    <div class="flex items-center space-x-3">
-                                        <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center font-bold">
-                                            <i class="fa-solid fa-atom"></i>
-                                        </div>
-                                        <span class="font-bold text-sm">Trải Nghiệm Trực Quan</span>
-                                    </div>
-                                    <span class="text-[10px] font-bold bg-emerald-500/10 text-emerald-600 px-2.5 py-1 rounded-full">Trực tuyến</span>
-                                </div>
-
-                                <div class="space-y-3">
-                                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
-                                        <div class="flex items-center space-x-3">
-                                            <i class="fa-solid fa-chart-line text-blue-500"></i>
-                                            <span class="text-xs font-semibold">Dao động cơ Vật Lý</span>
-                                        </div>
-                                        <span class="text-xs font-bold text-blue-500">HTML5 Canvas</span>
-                                    </div>
-                                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
-                                        <div class="flex items-center space-x-3">
-                                            <i class="fa-solid fa-vial text-purple-500"></i>
-                                            <span class="text-xs font-semibold">Bảng Tuần Hoàn & Đo pH</span>
-                                        </div>
-                                        <span class="text-xs font-bold text-purple-500">Hóa Học</span>
-                                    </div>
-                                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
-                                        <div class="flex items-center space-x-3">
-                                            <i class="fa-solid fa-code text-indigo-500"></i>
-                                            <span class="text-xs font-semibold">Thuật Toán Bubble Sort</span>
-                                        </div>
-                                        <span class="text-xs font-bold text-indigo-500">Tin Học</span>
-                                    </div>
-                                </div>
-
-                                <div class="pt-2">
-                                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-                                        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 h-full w-3/4"></div>
-                                    </div>
-                                    <p class="text-[11px] text-slate-400 mt-2 text-center">Đã cập nhật hệ thống mô phỏng mới nhất 2026</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="learning-paths" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-14">
-                <span class="text-blue-600 dark:text-blue-400 font-bold text-xs uppercase tracking-widest">Định Hướng Tri Thức</span>
-                <h2 class="text-3xl sm:text-4xl font-extrabold mt-1">Lộ Trình Học Tập Cốt Lõi</h2>
-                <p class="text-slate-500 text-sm mt-2">Tổng hợp kiến thức trọng tâm theo từng môn học chuẩn chương trình giáo dục.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Subject Card: Toán -->
-                <div class="bg-white dark:bg-slate-800/80 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all">
-                    <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center text-xl font-bold mb-4">
-                        <i class="fa-solid fa-calculator"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-2">Toán Học</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Giải tích, Đại số, Hình học không gian, Lượng giác & Xác suất thống kê.</p>
-                    <ul class="text-xs space-y-2 mb-4 text-slate-600 dark:text-slate-300">
-                        <li class="flex items-center"><i class="fa-solid fa-check text-blue-500 mr-2"></i>Đạo hàm & Ứng dụng khảo sát</li>
-                        <li class="flex items-center"><i class="fa-solid fa-check text-blue-500 mr-2"></i>Tích phân & Diện tích hình phẳng</li>
-                        <li class="flex items-center"><i class="fa-solid fa-check text-blue-500 mr-2"></i>Hình học tọa độ Oxyz</li>
-                    </ul>
-                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                        <div class="bg-blue-600 h-full w-4/5"></div>
-                    </div>
-                </div>
-
-                <!-- Subject Card: Vật Lý -->
-                <div class="bg-white dark:bg-slate-800/80 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all">
-                    <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center text-xl font-bold mb-4">
-                        <i class="fa-solid fa-atom"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-2">Vật Lý</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Cơ học dao động, Sóng cơ, Dòng điện xoay chiều & Vật lý hạt nhân.</p>
-                    <ul class="text-xs space-y-2 mb-4 text-slate-600 dark:text-slate-300">
-                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-500 mr-2"></i>Dao động điều hòa con lắc</li>
-                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-500 mr-2"></i>Sóng dừng & Giao thoa sóng</li>
-                        <li class="flex items-center"><i class="fa-solid fa-check text-indigo-500 mr-2"></i>Mạch RLC nối tiếp</li>
-                    </ul>
-                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                        <div class="bg-indigo-600 h-full w-2/3"></div>
-                    </div>
-                </div>
-
-                <!-- Subject Card: Hóa Học -->
-                <div class="bg-white dark:bg-slate-800/80 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all">
-                    <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center text-xl font-bold mb-4">
-                        <i class="fa-solid fa-vial"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-2">Hóa Học</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Hóa vô cơ, Este - Lipit, Bảng tuần hoàn & Phản ứng Oxi hóa - Khử.</p>
-                    <ul class="text-xs space-y-2 mb-4 text-slate-600 dark:text-slate-300">
-                        <li class="flex items-center"><i class="fa-solid fa-check text-purple-500 mr-2"></i>Cấu tạo nguyên tử & Bảng tuần hoàn</li>
-                        <li class="flex items-center"><i class="fa-solid fa-check text-purple-500 mr-2"></i>Thí nghiệm chuẩn độ pH</li>
-                        <li class="flex items-center"><i class="fa-solid fa-check text-purple-500 mr-2"></i>Hợp chất Cacbohidrat</li>
-                    </ul>
-                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                        <div class="bg-purple-600 h-full w-3/4"></div>
-                    </div>
-                </div>
-
-                <!-- Subject Card: Ngữ Văn -->
-                <div class="bg-white dark:bg-slate-800/80 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all">
-                    <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-xl font-bold mb-4">
-                        <i class="fa-solid fa-feather"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-2">Ngữ Văn</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Nghị luận xã hội, Nghị luận văn học & Phương pháp phân tích tác phẩm.</p>
-                    <ul class="text-xs space-y-2 mb-4 text-slate-600 dark:text-slate-300">
-                        <li class="flex items-center"><i class="fa-solid fa-check text-amber-500 mr-2"></i>Kỹ năng viết đoạn văn 200 chữ</li>
-                        <li class="flex items-center"><i class="fa-solid fa-check text-amber-500 mr-2"></i>Sơ đồ tư duy tác phẩm trọng tâm</li>
-                        <li class="flex items-center"><i class="fa-solid fa-check text-amber-500 mr-2"></i>Chủ đề văn học hiện đại</li>
-                    </ul>
-                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                        <div class="bg-amber-600 h-full w-1/2"></div>
-                    </div>
-                </div>
-
-                <!-- Subject Card: Tiếng Anh -->
-                <div class="bg-white dark:bg-slate-800/80 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all">
-                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-xl font-bold mb-4">
-                        <i class="fa-solid fa-language"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-2">Tiếng Anh</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Ngữ pháp cốt lõi, Từ vựng theo chủ đề, Đọc hiểu & Luyện thi chứng chỉ.</p>
-                    <ul class="text-xs space-y-2 mb-4 text-slate-600 dark:text-slate-300">
-                        <li class="flex items-center"><i class="fa-solid fa-check text-emerald-500 mr-2"></i>12 Thì tiếng Anh tổng hợp</li>
-                        <li class="flex items-center"><i class="fa-solid fa-check text-emerald-500 mr-2"></i>Mệnh đề quan hệ & Câu bị động</li>
-                        <li class="flex items-center"><i class="fa-solid fa-check text-emerald-500 mr-2"></i>Kỹ năng Reading & Collocations</li>
-                    </ul>
-                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                        <div class="bg-emerald-600 h-full w-5/6"></div>
-                    </div>
-                </div>
-
-                <!-- Subject Card: Tin Học -->
-                <div class="bg-white dark:bg-slate-800/80 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all">
-                    <div class="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-600 flex items-center justify-center text-xl font-bold mb-4">
-                        <i class="fa-solid fa-code"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-2">Tin Học & Lập Trình</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Cấu trúc dữ liệu & Giải thuật, Python, HTML/CSS/JS & Cơ sở dữ liệu.</p>
-                    <ul class="text-xs space-y-2 mb-4 text-slate-600 dark:text-slate-300">
-                        <li class="flex items-center"><i class="fa-solid fa-check text-cyan-500 mr-2"></i>Mô phỏng thuật toán Sắp xếp</li>
-                        <li class="flex items-center"><i class="fa-solid fa-check text-cyan-500 mr-2"></i>Lập trình Python căn bản</li>
-                        <li class="flex items-center"><i class="fa-solid fa-check text-cyan-500 mr-2"></i>Thiết kế giao diện Web</li>
-                    </ul>
-                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                        <div class="bg-cyan-600 h-full w-4/5"></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="labs" class="py-20 bg-slate-100/60 dark:bg-slate-900/40 border-y border-slate-200/60 dark:border-slate-800/60">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-12">
-                    <span class="text-blue-600 dark:text-blue-400 font-bold text-xs uppercase tracking-widest">Trải Nghiệm Trực Quan</span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold mt-1">Phòng Thí Nghiệm & Mô Phỏng Tương Tác</h2>
-                    <p class="text-slate-500 text-sm mt-2">Thực hành trực tiếp các hiện tượng Vật lý, Hóa học và Thuật toán lập trình ngay trên trình duyệt.</p>
-                </div>
-
-                <!-- Tab Buttons -->
-                <div class="flex justify-center space-x-2 sm:space-x-4 mb-8">
-                    <button onclick="switchLabTab('physics')" id="tabPhysicsBtn" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 text-white shadow-md transition-all">
-                        <i class="fa-solid fa-pendulum mr-1.5"></i>Vật Lý: Con Lắc Đơn
-                    </button>
-                    <button onclick="switchLabTab('chemistry')" id="tabChemBtn" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 transition-all">
-                        <i class="fa-solid fa-vial mr-1.5"></i>Hóa Học: Bảng pH & Nguyên Tố
-                    </button>
-                    <button onclick="switchLabTab('algorithm')" id="tabAlgoBtn" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 transition-all">
-                        <i class="fa-solid fa-bars-staggered mr-1.5"></i>Tin Học: Bubble Sort
-                    </button>
-                </div>
-
-                <!-- 1. LAB VẬT LÝ: CON LẮC ĐƠN -->
-                <div id="labPhysicsContent" class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-xl">
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                        <div class="lg:col-span-7 bg-slate-900 rounded-2xl p-4 flex flex-col items-center justify-center relative min-h-[320px]">
-                            <canvas id="pendulumCanvas" width="450" height="320" class="w-full h-auto max-w-[450px]"></canvas>
-                        </div>
-                        <div class="lg:col-span-5 space-y-5">
-                            <h3 class="text-2xl font-bold">Dao Động Con Lắc Đơn</h3>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Điều chỉnh thông số chiều dài dây $L$ và gia tốc trọng trường $g$ để quan sát chu kỳ dao động $T = 2\pi\sqrt{L/g}$.</p>
-
-                            <!-- Controls -->
-                            <div class="space-y-4 text-xs font-semibold">
-                                <div>
-                                    <div class="flex justify-between mb-1">
-                                        <span>Chiều dài dây (L): <strong id="lengthVal">150</strong> cm</span>
-                                    </div>
-                                    <input type="range" id="lengthInput" min="50" max="220" value="150" class="w-full accent-blue-600">
-                                </div>
-
-                                <div>
-                                    <div class="flex justify-between mb-1">
-                                        <span>Gia tốc trọng trường (g): <strong id="gravityVal">9.8</strong> m/s²</span>
-                                    </div>
-                                    <input type="range" id="gravityInput" min="1" max="20" step="0.1" value="9.8" class="w-full accent-blue-600">
-                                </div>
-
-                                <div class="p-4 rounded-xl bg-blue-50 dark:bg-slate-900/60 border border-blue-100 dark:border-slate-700">
-                                    <span class="block text-[11px] text-slate-400 mb-1">Chu kỳ tính toán lý thuyết:</span>
-                                    <span id="calculatedPeriod" class="text-lg font-black text-blue-600 dark:text-blue-400">T ≈ 1.78s</span>
-                                </div>
-                            </div>
-
-                            <div class="flex space-x-3 pt-2">
-                                <button onclick="togglePendulum()" id="pendulumPlayBtn" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-md">
-                                    <i class="fa-solid fa-play mr-1"></i>Bắt Đầu
-                                </button>
-                                <button onclick="resetPendulum()" class="px-5 py-3 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs">
-                                    <i class="fa-solid fa-rotate-right mr-1"></i>Đặt Lại
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. LAB HÓA HỌC: BẢNG TUẦN HOÀN & MÔ PHỎNG PH -->
-                <div id="labChemistryContent" class="hidden bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-xl space-y-8">
-                    <!-- Bảng các nguyên tố tiêu biểu -->
-                    <div>
-                        <h3 class="text-xl font-bold mb-2">1. Tra Cứu Nguyên Tố Hóa Học</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Bấm vào từng nguyên tố để xem thông tin chi tiết nguyên tử khối và tính chất.</p>
-                        
-                        <div class="grid grid-cols-4 sm:grid-cols-7 gap-2 sm:gap-3" id="elementsGrid">
-                            <!-- Elements dynamically populated -->
-                        </div>
-
-                        <!-- Element Detail Box -->
-                        <div id="elementDetailBox" class="mt-4 p-4 rounded-2xl bg-purple-50 dark:bg-slate-900/60 border border-purple-100 dark:border-slate-700 flex items-center justify-between">
-                            <div class="flex items-center space-x-4">
-                                <div id="elemSymbol" class="w-12 h-12 rounded-xl bg-purple-600 text-white font-black text-xl flex items-center justify-center">H</div>
-                                <div>
-                                    <h4 id="elemName" class="font-bold text-sm">Hydro (Hydrogen)</h4>
-                                    <p id="elemDesc" class="text-xs text-slate-500 dark:text-slate-400">Số hiệu nguyên tử: 1 | Nguyên tử khối: 1.008 g/mol</p>
-                                </div>
-                            </div>
-                            <span id="elemGroup" class="text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-200/50 dark:bg-purple-900/40 px-3 py-1 rounded-full">Phi kim</span>
-                        </div>
-                    </div>
-
-                    <!-- Thử nghiệm pH -->
-                    <div class="border-t border-slate-200 dark:border-slate-700 pt-6">
-                        <h3 class="text-xl font-bold mb-2">2. Mô Phỏng Đo Độ pH Dung Dịch</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Kéo thanh trượt để thay đổi nồng độ pH từ Axit (1-6) sang Trung tính (7) đến Bazơ (8-14).</p>
-
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                            <div class="md:col-span-4 flex flex-col items-center justify-center p-6 bg-slate-900 rounded-2xl">
-                                <div id="phFlask" class="w-24 h-32 rounded-b-3xl border-4 border-slate-400 relative overflow-hidden flex items-end justify-center transition-all duration-500" style="background-color: rgba(239, 68, 68, 0.8);">
-                                    <span id="phDisplayValue" class="mb-4 text-white font-black text-xl drop-shadow">pH = 1.0</span>
-                                </div>
-                            </div>
-                            <div class="md:col-span-8 space-y-4">
-                                <div class="flex justify-between text-xs font-bold">
-                                    <span class="text-red-500">Axit mạnh (pH 1)</span>
-                                    <span class="text-emerald-500">Trung tính (pH 7)</span>
-                                    <span class="text-purple-500">Bazơ mạnh (pH 14)</span>
-                                </div>
-                                <input type="range" id="phInput" min="1" max="14" step="0.5" value="1" oninput="updatePhSimulator(this.value)" class="w-full accent-purple-600">
-                                
-                                <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-900/60 text-xs space-y-1">
-                                    <p class="font-bold">Môi trường: <span id="phEnvironmentText" class="text-red-500">Axit Rất Mạnh</span></p>
-                                    <p class="text-slate-500 dark:text-slate-400" id="phExampleText">Ví dụ: Axit Dạ Dày (HCl), Axit Pin Ắc Quy.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. LAB TIN HỌC: BUBBLE SORT VISUALIZER -->
-                <div id="labAlgorithmContent" class="hidden bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-xl">
-                    <div class="space-y-6">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div>
-                                <h3 class="text-2xl font-bold">Trực Quan Thuật Toán Sắp Xếp (Bubble Sort)</h3>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Thuật toán so sánh từng cặp phần tử liền kề và đổi chỗ nếu chúng sai thứ tự.</p>
-                            </div>
-                            <div class="flex space-x-2">
-                                <button onclick="generateNewArray()" class="px-4 py-2.5 bg-slate-200 dark:bg-slate-700 font-bold text-xs rounded-xl">
-                                    <i class="fa-solid fa-shuffle mr-1"></i>Tạo Mảng Mới
-                                </button>
-                                <button onclick="startBubbleSort()" id="sortStartBtn" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md">
-                                    <i class="fa-solid fa-play mr-1"></i>Chạy Thuật Toán
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Bar Visualizer Canvas -->
-                        <div id="barsContainer" class="h-64 bg-slate-900 rounded-2xl p-4 flex items-end justify-center space-x-2 sm:space-x-3 overflow-x-auto">
-                            <!-- Dynamically generated bars -->
-                        </div>
-
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center text-xs">
-                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900/60">
-                                <span class="block text-slate-400">Độ phức tạp TB</span>
-                                <strong class="text-indigo-500 text-sm">O(n²)</strong>
-                            </div>
-                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900/60">
-                                <span class="block text-slate-400">Số phép so sánh</span>
-                                <strong id="compareCount" class="text-blue-500 text-sm">0</strong>
-                            </div>
-                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900/60">
-                                <span class="block text-slate-400">Số lần hoán đổi</span>
-                                <strong id="swapCount" class="text-emerald-500 text-sm">0</strong>
-                            </div>
-                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900/60">
-                                <span class="block text-slate-400">Trạng thái</span>
-                                <strong id="sortStatusText" class="text-amber-500 text-sm">Sẵn sàng</strong>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="library" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-                <div>
-                    <span class="text-blue-600 dark:text-blue-400 font-bold text-xs uppercase tracking-widest">Kho Sách & Tài Liệu</span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold mt-1">Sách Giáo Khoa & Đề Thi Tuyển Chọn</h2>
-                </div>
-                <!-- Filter Pills -->
-                <div class="flex flex-wrap gap-2 text-xs font-bold">
-                    <button onclick="filterDocs('all')" class="doc-filter-btn px-4 py-2 rounded-xl bg-blue-600 text-white shadow-sm">Tất Cả</button>
-                    <button onclick="filterDocs('toan')" class="doc-filter-btn px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Toán</button>
-                    <button onclick="filterDocs('ly')" class="doc-filter-btn px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Lý</button>
-                    <button onclick="filterDocs('hoa')" class="doc-filter-btn px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Hóa</button>
-                    <button onclick="filterDocs('anh')" class="doc-filter-btn px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Tiếng Anh</button>
-                </div>
-            </div>
-
-            <!-- Documents Grid -->
-            <div id="documentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Book Item 1 -->
-                <div class="doc-card bg-white dark:bg-slate-800/80 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between" data-subject="toan">
-                    <div class="space-y-3">
-                        <div class="w-full h-44 rounded-xl bg-gradient-to-tr from-blue-500 to-indigo-600 p-4 flex flex-col justify-between text-white relative overflow-hidden">
-                            <span class="text-[10px] uppercase font-extrabold tracking-wider bg-white/20 px-2.5 py-1 rounded-md w-fit">Toán Học 12</span>
-                            <div>
-                                <h4 class="font-extrabold text-base leading-tight">Chuyên Đề Đạo Hàm & Khảo Sát Hàm Số</h4>
-                                <p class="text-[11px] text-blue-100 mt-1">Ấn bản 2026</p>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-sm line-clamp-1">1000 Câu Trắc Nghiệm Đạo Hàm Có Đáp Án</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Phân loại dạng bài từ nhận biết, thông hiểu đến vận dụng cao thi tốt nghiệp THPT.</p>
-                    </div>
-                    <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
-                        <button onclick="openPdfModal('Chuyên Đề Đạo Hàm & Khảo Sát Hàm Số')" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center">
-                            <i class="fa-solid fa-book-open mr-1.5"></i>Đọc Online
-                        </button>
-                        <a href="javascript:void(0)" onclick="fakeDownloadPDF('Toan_DaoHam_2026.pdf')" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-blue-600 hover:text-white transition-colors">
-                            <i class="fa-solid fa-download text-xs"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Book Item 2 -->
-                <div class="doc-card bg-white dark:bg-slate-800/80 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between" data-subject="ly">
-                    <div class="space-y-3">
-                        <div class="w-full h-44 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 p-4 flex flex-col justify-between text-white relative overflow-hidden">
-                            <span class="text-[10px] uppercase font-extrabold tracking-wider bg-white/20 px-2.5 py-1 rounded-md w-fit">Vật Lý 12</span>
-                            <div>
-                                <h4 class="font-extrabold text-base leading-tight">Sổ Tay Công Thức Dao Động & Sóng Cơ</h4>
-                                <p class="text-[11px] text-indigo-100 mt-1">Tóm tắt ngắn gọn</p>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-sm line-clamp-1">Tổng Hợp Công Thức Vật Lý Thi THPT</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Bao gồm sơ đồ tư duy con lắc, giao thoa sóng và dòng điện xoay chiều RLC.</p>
-                    </div>
-                    <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
-                        <button onclick="openPdfModal('Sổ Tay Công Thức Dao Động & Sóng Cơ')" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center">
-                            <i class="fa-solid fa-book-open mr-1.5"></i>Đọc Online
-                        </button>
-                        <a href="javascript:void(0)" onclick="fakeDownloadPDF('VatLy_SoTayCongThuc.pdf')" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-blue-600 hover:text-white transition-colors">
-                            <i class="fa-solid fa-download text-xs"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Book Item 3 -->
-                <div class="doc-card bg-white dark:bg-slate-800/80 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between" data-subject="hoa">
-                    <div class="space-y-3">
-                        <div class="w-full h-44 rounded-xl bg-gradient-to-tr from-purple-500 to-pink-600 p-4 flex flex-col justify-between text-white relative overflow-hidden">
-                            <span class="text-[10px] uppercase font-extrabold tracking-wider bg-white/20 px-2.5 py-1 rounded-md w-fit">Hóa Học</span>
-                            <div>
-                                <h4 class="font-extrabold text-base leading-tight">Bảng Nhận Biết Chất & Phản Ứng Đặc Trưng</h4>
-                                <p class="text-[11px] text-purple-100 mt-1">Hóa vô cơ & hữu cơ</p>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-sm line-clamp-1">Phương Pháp Giải Nhanh Bài Tập Hóa Học</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Bảo toàn khối lượng, bảo toàn electron và phương pháp đường chéo.</p>
-                    </div>
-                    <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
-                        <button onclick="openPdfModal('Bảng Nhận Biết Chất & Phản Ứng Đặc Trưng')" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center">
-                            <i class="fa-solid fa-book-open mr-1.5"></i>Đọc Online
-                        </button>
-                        <a href="javascript:void(0)" onclick="fakeDownloadPDF('HoaHoc_NhanBietChat.pdf')" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-blue-600 hover:text-white transition-colors">
-                            <i class="fa-solid fa-download text-xs"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Book Item 4 -->
-                <div class="doc-card bg-white dark:bg-slate-800/80 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between" data-subject="anh">
-                    <div class="space-y-3">
-                        <div class="w-full h-44 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 p-4 flex flex-col justify-between text-white relative overflow-hidden">
-                            <span class="text-[10px] uppercase font-extrabold tracking-wider bg-white/20 px-2.5 py-1 rounded-md w-fit">Tiếng Anh</span>
-                            <div>
-                                <h4 class="font-extrabold text-base leading-tight">3000 Từ Vựng Tiếng Anh Thông Dụng</h4>
-                                <p class="text-[11px] text-emerald-100 mt-1">Kèm ví dụ minh họa</p>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-sm line-clamp-1">Bộ Đề Thi Thử Tiếng Anh Chuẩn Cấu Trúc</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">10 đề thi thử đầy đủ đáp án và giải thích đáp án chi tiết từng câu.</p>
-                    </div>
-                    <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
-                        <button onclick="openPdfModal('3000 Từ Vựng Tiếng Anh Thông Dụng')" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center">
-                            <i class="fa-solid fa-book-open mr-1.5"></i>Đọc Online
-                        </button>
-                        <a href="javascript:void(0)" onclick="fakeDownloadPDF('TiengAnh_3000TuVung.pdf')" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-blue-600 hover:text-white transition-colors">
-                            <i class="fa-solid fa-download text-xs"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="quiz" class="py-20 bg-slate-100/60 dark:bg-slate-900/40 border-y border-slate-200/60 dark:border-slate-800/60">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center mb-10">
-                    <span class="text-blue-600 dark:text-blue-400 font-bold text-xs uppercase tracking-widest">Kiểm Tra Trực Tuyến</span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold mt-1">Trắc Nghiệm Đánh Giá Kiến Thức</h2>
-                    <p class="text-slate-500 text-sm mt-2">Thử thách với bộ câu hỏi kiểm tra ngẫu nhiên các môn học.</p>
-                </div>
-
-                <!-- Quiz Card Frame -->
-                <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-700 shadow-xl space-y-6">
-                    <!-- Progress & Timer -->
-                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-4">
-                        <span class="text-xs font-bold text-slate-400">Câu hỏi <strong id="currentQuizIdxText" class="text-blue-600 dark:text-blue-400">1</strong>/3</span>
-                        <div class="flex items-center space-x-2 text-xs font-bold text-amber-500 bg-amber-500/10 px-3 py-1.5 rounded-full">
-                            <i class="fa-regular fa-clock"></i>
-                            <span id="quizTimerText">05:00</span>
-                        </div>
-                    </div>
-
-                    <!-- Question Text -->
-                    <div id="quizQuestionBox">
-                        <h3 id="quizQuestionTitle" class="text-lg sm:text-xl font-bold mb-4">Câu 1: Chu kỳ dao động nhỏ của con lắc đơn phụ thuộc vào yếu tố nào sau đây?</h3>
-                        
-                        <!-- Options list -->
-                        <div id="quizOptionsList" class="space-y-3">
-                            <!-- Populated dynamically -->
-                        </div>
-                    </div>
-
-                    <!-- Explanation Box (Hidden by default) -->
-                    <div id="quizExplanationBox" class="hidden p-4 rounded-2xl bg-blue-50 dark:bg-slate-900/80 border border-blue-200 dark:border-slate-700 text-xs space-y-1">
-                        <p class="font-bold text-blue-600 dark:text-blue-400"><i class="fa-solid fa-circle-info mr-1.5"></i>Giải thích chi tiết:</p>
-                        <p id="quizExplanationText" class="text-slate-600 dark:text-slate-300">Công thức chu kỳ con lắc đơn là T = 2π√(L/g), do đó chu kỳ chỉ phụ thuộc vào chiều dài dây treo L và gia tốc trọng trường g tại nơi đặt con lắc.</p>
-                    </div>
-
-                    <!-- Action Controls -->
-                    <div class="flex justify-between items-center pt-2">
-                        <button onclick="resetQuiz()" class="text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                            <i class="fa-solid fa-rotate-left mr-1"></i>Làm lại
-                        </button>
-                        <button onclick="nextQuizQuestion()" id="quizNextBtn" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-md">
-                            Câu Tiếp Theo <i class="fa-solid fa-arrow-right ml-1.5"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="planner" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                <div class="lg:col-span-5 space-y-4">
-                    <span class="text-blue-600 dark:text-blue-400 font-bold text-xs uppercase tracking-widest">Lập Kế Hoạch Học Tập</span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold">Quản Lý Bài Tập & Công Việc Nhanh Chóng</h2>
-                    <p class="text-slate-500 text-sm leading-relaxed">
-                        Thêm các nhiệm vụ bài tập về nhà, lịch thi thử và danh mục cần hoàn thành. Dữ liệu được lưu trữ trực tiếp trên thiết bị của bạn.
-                    </p>
-
-                    <!-- Add Task Form -->
-                    <form onsubmit="addNewTask(event)" class="space-y-3 pt-2">
-                        <div>
-                            <label class="block text-xs font-bold mb-1">Tên bài tập / Việc cần làm</label>
-                            <input type="text" id="taskTitleInput" required placeholder="Ví dụ: Ôn tập 20 câu đạo hàm..." class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold mb-1">Mức độ ưu tiên</label>
-                            <select id="taskPriorityInput" class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="cao">Ưu tiên Cao (Hạn gấp)</option>
-                                <option value="trungbinh" selected>Ưu tiên Trung bình</option>
-                                <option value="thap">Ưu tiên Thấp</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-md transition-all">
-                            <i class="fa-solid fa-plus mr-1.5"></i>Thêm Công Việc
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Task List Box -->
-                <div class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-lg space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
-                        <h3 class="font-bold text-base">Danh Sách Việc Cần Làm (<span id="taskCounterText">0</span>)</h3>
-                        <button onclick="clearAllTasks()" class="text-xs font-bold text-red-500 hover:underline">Xóa tất cả</button>
-                    </div>
-
-                    <div id="tasksContainer" class="space-y-3 min-h-[200px] max-h-[360px] overflow-y-auto pr-1">
-                        <!-- Dynamic Tasks -->
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="bg-slate-950 text-slate-400 py-12 border-t border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col sm:flex-row justify-between items-center gap-6">
-                <div class="flex items-center space-x-3">
-                    <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-lg">
-                        <i class="fa-solid fa-graduation-cap"></i>
-                    </div>
-                    <span class="text-white font-extrabold text-lg">EduHub Vietnam</span>
-                </div>
-
-                <div class="flex flex-wrap justify-center space-x-6 text-xs font-semibold">
-                    <a href="#hero" class="hover:text-blue-400 transition-colors">Trang Chủ</a>
-                    <a href="#learning-paths" class="hover:text-blue-400 transition-colors">Lộ Trình</a>
-                    <a href="#labs" class="hover:text-blue-400 transition-colors">Thí Nghiệm</a>
-                    <a href="#library" class="hover:text-blue-400 transition-colors">Kho Tài Liệu</a>
-                    <a href="#quiz" class="hover:text-blue-400 transition-colors">Trắc Nghiệm</a>
-                </div>
-
-                <p class="text-xs text-slate-500">&copy; 2026 EduHub. Cổng học tập mở giáo dục Việt Nam.</p>
-            </div>
-        </div>
-    </footer>
-
-    <div id="pdfModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full h-[85vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
-            <!-- Modal Header -->
-            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <div class="flex items-center space-x-3">
-                    <i class="fa-solid fa-file-pdf text-red-500 text-2xl"></i>
-                    <div>
-                        <h3 id="pdfModalTitle" class="font-bold text-sm sm:text-base">Tài liệu học tập PDF</h3>
-                        <span class="text-[11px] text-slate-400">Đang ở chế độ xem trực tuyến</span>
-                    </div>
-                </div>
-                <button onclick="closePdfModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <!-- Simulated Reader Body -->
-            <div class="flex-grow p-6 overflow-y-auto bg-slate-100 dark:bg-slate-950 flex justify-center">
-                <div class="bg-white text-slate-900 w-full max-w-2xl min-h-[600px] p-8 shadow-lg rounded-xl space-y-6 text-sm leading-relaxed">
-                    <div class="border-b pb-4 text-center">
-                        <span class="text-xs font-bold text-blue-600 uppercase tracking-widest">BỘ GIÁO DỤC VÀ ĐÀO TẠO - EDUHUB</span>
-                        <h1 id="pdfReaderDocName" class="text-2xl font-black mt-2">Chuyên Đề Học Tập Mẫu</h1>
-                        <p class="text-xs text-slate-500 mt-1">Trang 1 / 12 • Mã tài liệu: #ED-2026-PDF</p>
-                    </div>
-
-                    <div class="space-y-4 text-xs">
-                        <h3 class="font-bold text-sm text-slate-800">CHƯƠNG 1: TỔNG QUAN KIẾN THỨC CỐT LÕI</h3>
-                        <p>Tài liệu này tổng hợp toàn bộ lý thuyết trọng tâm và phương pháp giải bài tập trắc nghiệm đã được thẩm định. Học sinh có thể theo dõi trực tiếp các công thức bên dưới:</p>
-                        
-                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 font-mono text-center text-blue-700 font-bold">
-                            T = 2π √(L / g) &nbsp;|&nbsp; pH = -log[H+] &nbsp;|&nbsp; f(x)' = lim [f(x+h) - f(x)] / h
-                        </div>
-
-                        <p>Mọi câu hỏi thắc mắc bài tập có thể gửi qua biểu tượng hỗ trợ góc dưới bên phải màn hình để được giải đáp.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Modal Footer Controls -->
-            <div class="px-6 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-bold">
-                <span class="text-slate-400">Trang 1 / 12</span>
-                <div class="flex space-x-2">
-                    <button class="px-4 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl">Trang trước</button>
-                    <button class="px-4 py-2 bg-blue-600 text-white rounded-xl">Trang tiếp</button>
-                </div>
-            </div>
-        </div>
+    <!-- Hero Typography -->
+    <div class="hero-central-text">
+      <h1 class="main-title">
+        <span class="line-1">DREAM</span>
+        <span class="line-2">WORLD</span>
+      </h1>
+      <p class="sub-caption">アニメの美しい世界へようこそ</p>
+      <p class="sub-caption-vi">Chào mừng đến thế giới anime tuyệt đẹp</p>
     </div>
 
-    <div class="fixed bottom-6 right-6 z-40 flex flex-col space-y-3">
-        <a href="https://mail.google.com/mail/?view=cm&fs=1&tf=1&to=support@eduhub.edu.vn&su=Ho%20Tro%20Hoc%20Tap%20EduHub" target="_blank" title="Gửi Mail Hỗ Trợ Qua Gmail Web" class="w-12 h-12 rounded-full bg-red-500 text-white flex items-center justify-center shadow-lg hover:scale-110 transition-transform">
-            <i class="fa-solid fa-envelope text-lg"></i>
-        </a>
-        <a href="https://t.me" target="_blank" title="Kênh Telegram EduHub" class="w-12 h-12 rounded-full bg-sky-500 text-white flex items-center justify-center shadow-lg hover:scale-110 transition-transform">
-            <i class="fa-brands fa-telegram text-lg"></i>
-        </a>
+    <!-- Center Play Button -->
+    <button class="center-play-btn" id="playBtn" title="Next Scene">
+      <div class="play-icon-triangle"></div>
+      <div class="play-pulse-ring"></div>
+    </button>
+
+    <!-- Bottom Cards -->
+    <div class="bottom-gallery-container">
+      <div class="gallery-wrapper">
+
+        <div class="gallery-card active" data-dest="tokyo" data-img="heroImg1">
+          <div class="card-img-wrap"><img src="images/hero_anime_2.jpg" alt="Tokyo Night"></div>
+          <div class="card-overlay">
+            <span class="card-num">01</span>
+            <div class="card-info">
+              <h4>東京の夜</h4>
+              <p>Đêm Tokyo Rực Rỡ</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="gallery-card" data-dest="japan" data-img="heroImg2">
+          <div class="card-img-wrap"><img src="images/hero_anime.jpg" alt="Japan"></div>
+          <div class="card-overlay">
+            <span class="card-num">02</span>
+            <div class="card-info">
+              <h4>日本の風景</h4>
+              <p>Phong Cảnh Nhật Bản</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="gallery-card" data-dest="temple" data-img="heroImg3">
+          <div class="card-img-wrap"><img src="images/hero_anime_3.jpg" alt="Temple"></div>
+          <div class="card-overlay">
+            <span class="card-num">03</span>
+            <div class="card-info">
+              <h4>古都の寺院</h4>
+              <p>Đền Cổ Linh Thiêng</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="gallery-card" data-dest="sakura" data-img="heroImg4">
+          <div class="card-img-wrap"><img src="images/sakura.jpg" alt="Sakura"></div>
+          <div class="card-overlay">
+            <span class="card-num">04</span>
+            <div class="card-info">
+              <h4>桜の季節</h4>
+              <p>Mùa Hoa Anh Đào</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="location-status-bar">
+        <div class="status-left">
+          <span class="status-dot"></span>
+          <span class="status-text" id="activeDestName">東京の夜 — ĐÊM TOKYO RỰC RỠ</span>
+        </div>
+        <div class="status-right">
+          <span id="coordText">ANIME WORLD • 夢の世界</span>
+        </div>
+      </div>
     </div>
 
-    <script>
-        // 1. Dark/Light Mode Switcher
-        function initTheme() {
-            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
-        }
-        function toggleDarkMode() {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('theme', 'light');
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
-            }
-        }
+    <!-- Scroll cue -->
+    <div class="scroll-cue" id="scrollCue">
+      <span>SCROLL</span>
+      <i data-lucide="chevrons-down"></i>
+    </div>
 
-        function toggleMobileNav() {
-            document.getElementById('mobileNavMenu').classList.toggle('hidden');
-        }
+  </main>
 
-        // 2. Physics Pendulum Simulator Logic
-        let canvas = document.getElementById('pendulumCanvas');
-        let ctx = canvas ? canvas.getContext('2d') : null;
-        let isPendulumRunning = false;
-        let angle = Math.PI / 4;
-        let angleVelocity = 0;
-        let angleAcceleration = 0;
-        let lengthVal = 150;
-        let gravityVal = 9.8;
+  <!-- ===== CITIES INFO SECTION ===== -->
+  <section class="cities-section" id="cities">
+    <div class="section-head">
+      <p class="section-kicker">都市紹介 • THÀNH PHỐ</p>
+      <h2 class="section-title">Khám phá các điểm đến</h2>
+      <p class="section-desc">Thông tin tóm tắt về các thành phố và vùng đất xuất hiện trong trang.</p>
+    </div>
 
-        document.getElementById('lengthInput').addEventListener('input', function(e) {
-            lengthVal = parseFloat(e.target.value);
-            document.getElementById('lengthVal').innerText = lengthVal;
-            updatePeriodCalc();
-        });
+    <div class="cities-grid">
 
-        document.getElementById('gravityInput').addEventListener('input', function(e) {
-            gravityVal = parseFloat(e.target.value);
-            document.getElementById('gravityVal').innerText = gravityVal;
-            updatePeriodCalc();
-        });
+      <article class="city-card" data-city="tokyo">
+        <div class="city-img"><img src="images/hero_anime_2.jpg" alt="Tokyo"></div>
+        <div class="city-body">
+          <span class="city-tag">01 • 東京</span>
+          <h3>Tokyo</h3>
+          <p class="city-sub">Thủ đô Nhật Bản • Đêm rực rỡ</p>
+          <p class="city-text">Thành phố sôi động bậc nhất châu Á, nơi công nghệ, anime và truyền thống cùng tồn tại. Nổi tiếng với giao lộ Shibuya, khu Akihabara và chùa Senso-ji.</p>
+          <ul class="city-facts">
+            <li><b>Dân số:</b> ~14 triệu (nội đô)</li>
+            <li><b>Địa điểm:</b> Shibuya, Akihabara, Senso-ji, Tokyo Skytree (634 m)</li>
+            <li><b>Mùa đẹp:</b> Xuân (hoa anh đào), Thu</li>
+          </ul>
+        </div>
+      </article>
 
-        function updatePeriodCalc() {
-            let T = 2 * Math.PI * Math.sqrt((lengthVal / 100) / gravityVal);
-            document.getElementById('calculatedPeriod').innerText = "T ≈ " + T.toFixed(2) + "s";
-        }
+      <article class="city-card" data-city="kyoto">
+        <div class="city-img"><img src="images/hero_anime_3.jpg" alt="Kyoto"></div>
+        <div class="city-body">
+          <span class="city-tag">02 • 京都</span>
+          <h3>Kyoto</h3>
+          <p class="city-sub">Cố đô • Đền chùa linh thiêng</p>
+          <p class="city-text">Kinh đô của Nhật Bản hơn 1.000 năm (794–1868), lưu giữ hàng nghìn đền chùa, khu phố Gion và văn hóa geisha.</p>
+          <ul class="city-facts">
+            <li><b>Dân số:</b> ~1,5 triệu</li>
+            <li><b>Địa điểm:</b> Fushimi Inari, Kinkaku-ji, Kiyomizu-dera, Gion</li>
+            <li><b>Mùa đẹp:</b> Xuân và mùa lá đỏ</li>
+          </ul>
+        </div>
+      </article>
 
-        function togglePendulum() {
-            isPendulumRunning = !isPendulumRunning;
-            let btn = document.getElementById('pendulumPlayBtn');
-            if (isPendulumRunning) {
-                btn.innerHTML = '<i class="fa-solid fa-pause mr-1"></i>Tạm Dừng';
-                btn.classList.replace('bg-blue-600', 'bg-amber-600');
-            } else {
-                btn.innerHTML = '<i class="fa-solid fa-play mr-1"></i>Bắt Đầu';
-                btn.classList.replace('bg-amber-600', 'bg-blue-600');
-            }
-        }
+      <article class="city-card" data-city="nara">
+        <div class="city-img"><img src="images/sakura.jpg" alt="Nara - Yoshino"></div>
+        <div class="city-body">
+          <span class="city-tag">03 • 奈良</span>
+          <h3>Nara &amp; Yoshino</h3>
+          <p class="city-sub">Mùa hoa anh đào</p>
+          <p class="city-text">Nara nổi tiếng với công viên hươu thân thiện và chùa Todai-ji. Núi Yoshino gần đó là một trong những nơi ngắm hoa anh đào đẹp nhất Nhật Bản.</p>
+          <ul class="city-facts">
+            <li><b>Địa điểm:</b> Nara Park, Todai-ji, Kasuga Taisha, núi Yoshino</li>
+            <li><b>Đặc sản:</b> Kakinoha-zushi, mochi Nara</li>
+            <li><b>Mùa đẹp:</b> Cuối tháng 3 – đầu tháng 4</li>
+          </ul>
+        </div>
+      </article>
 
-        function resetPendulum() {
-            isPendulumRunning = false;
-            angle = Math.PI / 4;
-            angleVelocity = 0;
-            angleAcceleration = 0;
-            let btn = document.getElementById('pendulumPlayBtn');
-            btn.innerHTML = '<i class="fa-solid fa-play mr-1"></i>Bắt Đầu';
-            btn.classList.replace('bg-amber-600', 'bg-blue-600');
-            drawPendulum();
-        }
+      <article class="city-card" data-city="hakone">
+        <div class="city-img"><img src="images/hero_anime.jpg" alt="Hakone - Phú Sĩ"></div>
+        <div class="city-body">
+          <span class="city-tag">04 • 箱根</span>
+          <h3>Hakone &amp; Phú Sĩ</h3>
+          <p class="city-sub">Phong cảnh thiên nhiên</p>
+          <p class="city-text">Vùng suối nước nóng (onsen) với hồ Ashi và tầm nhìn tới núi Phú Sĩ, ngọn núi cao nhất Nhật Bản.</p>
+          <ul class="city-facts">
+            <li><b>Núi Phú Sĩ:</b> 3.776 m</li>
+            <li><b>Địa điểm:</b> Hồ Ashi, Owakudani, bảo tàng ngoài trời Hakone</li>
+            <li><b>Mùa đẹp:</b> Thu và đầu đông (trời quang)</li>
+          </ul>
+        </div>
+      </article>
 
-        function drawPendulum() {
-            if (!ctx) return;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+    </div>
 
-            let originX = canvas.width / 2;
-            let originY = 40;
-            let bobX = originX + lengthVal * Math.sin(angle);
-            let bobY = originY + lengthVal * Math.cos(angle);
+    <footer class="site-footer">夢の世界 • Dream World — Ảnh: Unsplash</footer>
+  </section>
 
-            if (isPendulumRunning) {
-                angleAcceleration = (-1 * (gravityVal / (lengthVal / 10))) * Math.sin(angle);
-                angleVelocity += angleAcceleration * 0.05;
-                angle += angleVelocity * 0.05;
-                angleVelocity *= 0.995; // Damping
-            }
-
-            // Draw rod
-            ctx.beginPath();
-            ctx.moveTo(originX, originY);
-            ctx.lineTo(bobX, bobY);
-            ctx.strokeStyle = "#3b82f6";
-            ctx.lineWidth = 3;
-            ctx.stroke();
-
-            // Draw base line
-            ctx.beginPath();
-            ctx.moveTo(originX - 40, originY);
-            ctx.lineTo(originX + 40, originY);
-            ctx.strokeStyle = "#94a3b8";
-            ctx.lineWidth = 4;
-            ctx.stroke();
-
-            // Draw Bob
-            ctx.beginPath();
-            ctx.arc(bobX, bobY, 18, 0, 2 * Math.PI);
-            ctx.fillStyle = "#2563eb";
-            ctx.fill();
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 2;
-            ctx.stroke();
-
-            requestAnimationFrame(drawPendulum);
-        }
-
-        // 3. Chemistry Lab Data & pH Logic
-        const elementsData = [
-            { symbol: 'H', name: 'Hydro', num: 1, mass: '1.008', group: 'Phi kim', color: 'bg-purple-600' },
-            { symbol: 'He', name: 'Heli', num: 2, mass: '4.0026', group: 'Khí hiếm', color: 'bg-blue-600' },
-            { symbol: 'C', name: 'Cacbon', num: 6, mass: '12.011', group: 'Phi kim', color: 'bg-purple-600' },
-            { symbol: 'N', name: 'Nito', num: 7, mass: '14.007', group: 'Phi kim', color: 'bg-purple-600' },
-            { symbol: 'O', name: 'Oxi', num: 8, mass: '15.999', group: 'Phi kim', color: 'bg-purple-600' },
-            { symbol: 'Na', name: 'Natri', num: 11, mass: '22.990', group: 'Kim loại kiềm', color: 'bg-emerald-600' },
-            { symbol: 'Cl', name: 'Clo', num: 17, mass: '35.45', group: 'Halogen', color: 'bg-amber-600' },
-            { symbol: 'Fe', name: 'Sắt', num: 26, mass: '55.845', group: 'Kim loại chuyển tiếp', color: 'bg-indigo-600' }
-        ];
-
-        function initChemistryLab() {
-            const grid = document.getElementById('elementsGrid');
-            if (!grid) return;
-            grid.innerHTML = '';
-            elementsData.forEach(el => {
-                let card = document.createElement('div');
-                card.className = `element-card p-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer text-center`;
-                card.onclick = () => selectElement(el);
-                card.innerHTML = `
-                    <span class="text-[9px] text-slate-400 block">${el.num}</span>
-                    <strong class="text-base block my-0.5">${el.symbol}</strong>
-                    <span class="text-[10px] text-slate-500 truncate block">${el.name}</span>
-                `;
-                grid.appendChild(card);
-            });
-        }
-
-        function selectElement(el) {
-            document.getElementById('elemSymbol').innerText = el.symbol;
-            document.getElementById('elemName').innerText = `${el.name} (${el.symbol})`;
-            document.getElementById('elemDesc').innerText = `Số hiệu nguyên tử: ${el.num} | Nguyên tử khối: ${el.mass} g/mol`;
-            document.getElementById('elemGroup').innerText = el.group;
-        }
-
-        function updatePhSimulator(val) {
-            const ph = parseFloat(val);
-            document.getElementById('phDisplayValue').innerText = `pH = ${ph.toFixed(1)}`;
-            const flask = document.getElementById('phFlask');
-            const envText = document.getElementById('phEnvironmentText');
-            const exText = document.getElementById('phExampleText');
-
-            let color = '';
-            if (ph < 3) {
-                color = 'rgba(239, 68, 68, 0.85)'; // Red
-                envText.innerText = 'Axit Rất Mạnh';
-                envText.className = 'text-red-500';
-                exText.innerText = 'Ví dụ: Axit Dạ Dày (HCl), Pin Ắc Quy.';
-            } else if (ph < 7) {
-                color = 'rgba(245, 158, 11, 0.85)'; // Orange/Yellow
-                envText.innerText = 'Axit Yếu';
-                envText.className = 'text-amber-500';
-                exText.innerText = 'Ví dụ: Nước Cam, Cà Phê, Nước Mưa.';
-            } else if (ph === 7) {
-                color = 'rgba(16, 185, 129, 0.85)'; // Green
-                envText.innerText = 'Dung Dịch Trung Tính';
-                envText.className = 'text-emerald-500';
-                exText.innerText = 'Ví dụ: Nước Tinh Khiết H2O.';
-            } else if (ph <= 11) {
-                color = 'rgba(59, 130, 246, 0.85)'; // Blue
-                envText.innerText = 'Bazơ Yếu';
-                envText.className = 'text-blue-500';
-                exText.innerText = 'Ví dụ: Nước Biển, Baking Soda.';
-            } else {
-                color = 'rgba(147, 51, 234, 0.85)'; // Purple
-                envText.innerText = 'Bazơ Rất Mạnh';
-                envText.className = 'text-purple-500';
-                exText.innerText = 'Ví dụ: Dung Dịch Xà Phòng, Nước Tẩy NaOH.';
-            }
-            flask.style.backgroundColor = color;
-        }
-
-        // 4. Algorithm Visualizer (Bubble Sort)
-        let arrayData = [45, 20, 75, 32, 90, 12, 60, 50];
-        let isSorting = false;
-
-        function renderArrayBars() {
-            const container = document.getElementById('barsContainer');
-            if (!container) return;
-            container.innerHTML = '';
-            arrayData.forEach((val, idx) => {
-                let bar = document.createElement('div');
-                bar.id = `bar-${idx}`;
-                bar.style.height = `${val * 2.2}px`;
-                bar.className = `w-8 sm:w-10 bg-indigo-500 rounded-t-lg transition-all duration-300 flex items-end justify-center pb-1 text-[10px] text-white font-bold`;
-                bar.innerText = val;
-                container.appendChild(bar);
-            });
-        }
-
-        function generateNewArray() {
-            if (isSorting) return;
-            arrayData = Array.from({length: 8}, () => Math.floor(Math.random() * 80) + 15);
-            document.getElementById('compareCount').innerText = '0';
-            document.getElementById('swapCount').innerText = '0';
-            document.getElementById('sortStatusText').innerText = 'Sẵn sàng';
-            renderArrayBars();
-        }
-
-        async function startBubbleSort() {
-            if (isSorting) return;
-            isSorting = true;
-            document.getElementById('sortStatusText').innerText = 'Đang sắp xếp...';
-
-            let compares = 0;
-            let swaps = 0;
-            let len = arrayData.length;
-
-            for (let i = 0; i < len; i++) {
-                for (let j = 0; j < len - i - 1; j++) {
-                    compares++;
-                    document.getElementById('compareCount').innerText = compares;
-
-                    let bar1 = document.getElementById(`bar-${j}`);
-                    let bar2 = document.getElementById(`bar-${j+1}`);
-                    if (bar1 && bar2) {
-                        bar1.classList.replace('bg-indigo-500', 'bg-amber-500');
-                        bar2.classList.replace('bg-indigo-500', 'bg-amber-500');
-                    }
-
-                    await new Promise(r => setTimeout(r, 400));
-
-                    if (arrayData[j] > arrayData[j + 1]) {
-                        swaps++;
-                        document.getElementById('swapCount').innerText = swaps;
-                        let temp = arrayData[j];
-                        arrayData[j] = arrayData[j + 1];
-                        arrayData[j + 1] = temp;
-                        renderArrayBars();
-                    }
-
-                    if (bar1 && bar2) {
-                        bar1.classList.replace('bg-amber-500', 'bg-indigo-500');
-                        bar2.classList.replace('bg-amber-500', 'bg-indigo-500');
-                    }
-                }
-            }
-            document.getElementById('sortStatusText').innerText = 'Hoàn thành!';
-            isSorting = false;
-        }
-
-        // 5. Switch Lab Tabs
-        function switchLabTab(tab) {
-            document.getElementById('labPhysicsContent').classList.add('hidden');
-            document.getElementById('labChemistryContent').classList.add('hidden');
-            document.getElementById('labAlgorithmContent').classList.add('hidden');
-
-            document.getElementById('tabPhysicsBtn').className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
-            document.getElementById('tabChemBtn').className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
-            document.getElementById('tabAlgoBtn').className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
-
-            if (tab === 'physics') {
-                document.getElementById('labPhysicsContent').classList.remove('hidden');
-                document.getElementById('tabPhysicsBtn').className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 text-white shadow-md';
-            } else if (tab === 'chemistry') {
-                document.getElementById('labChemistryContent').classList.remove('hidden');
-                document.getElementById('tabChemBtn').className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-purple-600 text-white shadow-md';
-            } else if (tab === 'algorithm') {
-                document.getElementById('labAlgorithmContent').classList.remove('hidden');
-                document.getElementById('tabAlgoBtn').className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 text-white shadow-md';
-            }
-        }
-
-        // 6. Library Filter & Search
-        function filterDocs(subject) {
-            const cards = document.querySelectorAll('.doc-card');
-            cards.forEach(c => {
-                if (subject === 'all' || c.dataset.subject === subject) {
-                    c.classList.remove('hidden');
-                } else {
-                    c.classList.add('hidden');
-                }
-            });
-        }
-
-        function handleGlobalSearch(query) {
-            const q = query.toLowerCase().trim();
-            const cards = document.querySelectorAll('.doc-card');
-            cards.forEach(c => {
-                const text = c.innerText.toLowerCase();
-                if (text.includes(q)) {
-                    c.classList.remove('hidden');
-                } else {
-                    c.classList.add('hidden');
-                }
-            });
-        }
-
-        function fakeDownloadPDF(fileName) {
-            alert("Đang tải file " + fileName + " về máy tính của bạn!");
-        }
-
-        function openPdfModal(docName) {
-            document.getElementById('pdfReaderDocName').innerText = docName;
-            document.getElementById('pdfModal').classList.remove('hidden');
-        }
-
-        function closePdfModal() {
-            document.getElementById('pdfModal').classList.add('hidden');
-        }
-
-        // 7. Interactive Quiz Module
-        const quizData = [
-            {
-                q: "Câu 1: Chu kỳ dao động nhỏ của con lắc đơn phụ thuộc vào yếu tố nào sau đây?",
-                options: ["Chiều dài dây L và gia tốc g", "Khối lượng vật nặng m", "Biên độ dao động", "Nhiệt độ môi trường"],
-                ans: 0,
-                exp: "Công thức T = 2π√(L/g), do đó chu kỳ chỉ phụ thuộc chiều dài dây L và gia tốc trọng trường g."
-            },
-            {
-                q: "Câu 2: Dung dịch nào sau đây làm quỳ tím chuyển sang màu đỏ?",
-                options: ["NaOH", "HCl", "NaCl", "Ethanol"],
-                ans: 1,
-                exp: "Axit HCl phân ly ra ion H+ làm quỳ tím chuyển đỏ, còn NaOH là bazơ làm quỳ tím chuyển xanh."
-            },
-            {
-                q: "Câu 3: Độ phức tạp thời gian trung bình của thuật toán Sắp xếp nổi bọt (Bubble Sort) là gì?",
-                options: ["O(n)", "O(n log n)", "O(n²)", "O(1)"],
-                ans: 2,
-                exp: "Bubble Sort sử dụng 2 vòng lặp lồng nhau nên độ phức tạp trung bình là O(n²)."
-            }
-        ];
-        let currentQuizIdx = 0;
-
-        function loadQuizQuestion() {
-            const item = quizData[currentQuizIdx];
-            document.getElementById('currentQuizIdxText').innerText = currentQuizIdx + 1;
-            document.getElementById('quizQuestionTitle').innerText = item.q;
-            document.getElementById('quizExplanationBox').classList.add('hidden');
-
-            const list = document.getElementById('quizOptionsList');
-            list.innerHTML = '';
-            item.options.forEach((opt, idx) => {
-                let btn = document.createElement('button');
-                btn.className = 'w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-all flex items-center justify-between';
-                btn.innerHTML = `<span>${opt}</span> <i class="fa-regular fa-circle text-slate-300"></i>`;
-                btn.onclick = () => checkQuizAnswer(idx, btn);
-                list.appendChild(btn);
-            });
-        }
-
-        function checkQuizAnswer(selectedIdx, btnEl) {
-            const item = quizData[currentQuizIdx];
-            const list = document.getElementById('quizOptionsList').children;
-            
-            for (let i = 0; i < list.length; i++) {
-                list[i].disabled = true;
-            }
-
-            if (selectedIdx === item.ans) {
-                btnEl.classList.add('bg-emerald-500/10', 'border-emerald-500', 'text-emerald-600');
-                btnEl.querySelector('i').className = 'fa-solid fa-circle-check text-emerald-500';
-            } else {
-                btnEl.classList.add('bg-red-500/10', 'border-red-500', 'text-red-500');
-                btnEl.querySelector('i').className = 'fa-solid fa-circle-xmark text-red-500';
-                
-                // Highlight correct one
-                list[item.ans].classList.add('bg-emerald-500/10', 'border-emerald-500', 'text-emerald-600');
-            }
-
-            document.getElementById('quizExplanationText').innerText = item.exp;
-            document.getElementById('quizExplanationBox').classList.remove('hidden');
-        }
-
-        function nextQuizQuestion() {
-            currentQuizIdx = (currentQuizIdx + 1) % quizData.length;
-            loadQuizQuestion();
-        }
-
-        function resetQuiz() {
-            currentQuizIdx = 0;
-            loadQuizQuestion();
-        }
-
-        // 8. Study Planner / LocalStorage Tasks
-        let tasks = JSON.parse(localStorage.getItem('eduhub_tasks')) || [
-            { id: 1, title: 'Hoàn thành 10 câu trắc nghiệm Toán Đạo Hàm', priority: 'cao', completed: false }
-        ];
-
-        function saveAndRenderTasks() {
-            localStorage.setItem('eduhub_tasks', JSON.stringify(tasks));
-            const container = document.getElementById('tasksContainer');
-            document.getElementById('taskCounterText').innerText = tasks.length;
-            if (!container) return;
-            container.innerHTML = '';
-
-            if (tasks.length === 0) {
-                container.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Chưa có bài tập nào. Hãy thêm công việc mới!</p>';
-                return;
-            }
-
-            tasks.forEach(t => {
-                let div = document.createElement('div');
-                div.className = `p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs`;
-                
-                let priorityBadge = t.priority === 'cao' ? '<span class="text-[10px] bg-red-500/10 text-red-500 font-bold px-2 py-0.5 rounded-md">Cao</span>' : '<span class="text-[10px] bg-blue-500/10 text-blue-500 font-bold px-2 py-0.5 rounded-md">Thường</span>';
-
-                div.innerHTML = `
-                    <div class="flex items-center space-x-3">
-                        <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTaskState(${t.id})" class="accent-blue-600 w-4 h-4 rounded">
-                        <span class="${t.completed ? 'line-through text-slate-400' : 'font-semibold'}">${t.title}</span>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        ${priorityBadge}
-                        <button onclick="deleteTask(${t.id})" class="text-slate-400 hover:text-red-500 p-1"><i class="fa-solid fa-trash-can"></i></button>
-                    </div>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        function addNewTask(e) {
-            e.preventDefault();
-            const input = document.getElementById('taskTitleInput');
-            const priority = document.getElementById('taskPriorityInput').value;
-            if (!input.value.trim()) return;
-
-            tasks.push({
-                id: Date.now(),
-                title: input.value.trim(),
-                priority: priority,
-                completed: false
-            });
-            input.value = '';
-            saveAndRenderTasks();
-        }
-
-        function toggleTaskState(id) {
-            tasks = tasks.map(t => t.id === id ? {...t, completed: !t.completed} : t);
-            saveAndRenderTasks();
-        }
-
-        function deleteTask(id) {
-            tasks = tasks.filter(t => t.id !== id);
-            saveAndRenderTasks();
-        }
-
-        function clearAllTasks() {
-            tasks = [];
-            saveAndRenderTasks();
-        }
-
-        // Initialize Application
-        window.onload = function() {
-            initTheme();
-            drawPendulum();
-            initChemistryLab();
-            renderArrayBars();
-            loadQuizQuestion();
-            saveAndRenderTasks();
-            updatePeriodCalc();
-        };
-    </script>
+  <script src="app.js"></script>
+  <script>lucide.createIcons();</script>
 </body>
 </html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập Hệ Thống - 11A2 Pro</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="quanly.css">
+</head>
+<body class="bg-[#030712] text-slate-100 min-h-screen flex items-center justify-center p-4 selection:bg-indigo-500 selection:text-white">
+    
+    <!-- Hiệu ứng nền ánh sáng -->
+    <div class="fixed top-0 left-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="fixed bottom-0 right-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="glass-card border border-slate-700/60 rounded-3xl w-full max-w-md p-8 space-y-6 shadow-2xl relative z-10">
+        <div class="text-center space-y-2">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 text-2xl mx-auto">
+                🎓
+            </div>
+            <h1 class="text-2xl font-extrabold text-white">Đăng Nhập Lớp 11A2</h1>
+            <p class="text-xs text-slate-400">Nhập thông tin cá nhân để vào hệ thống quản lý</p>
+        </div>
+
+        <div class="space-y-4">
+            <div>
+                <label class="text-xs text-slate-400 mb-1.5 block font-medium">Mã số học sinh (MSHS)</label>
+                <input type="text" id="login-code" placeholder="Ví dụ: HS01" class="w-full bg-slate-900/90 border border-slate-700/80 p-3.5 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <div>
+                <label class="text-xs text-slate-400 mb-1.5 block font-medium">Họ và tên đầy đủ</label>
+                <input type="text" id="login-name" placeholder="Ví dụ: Nguyễn Văn A" class="w-full bg-slate-900/90 border border-slate-700/80 p-3.5 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="text-xs text-slate-400 mb-1.5 block font-medium">Thuộc tổ</label>
+                    <select id="login-org" class="w-full bg-slate-900/90 border border-slate-700/80 p-3.5 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <option value="1">Tổ 1</option>
+                        <option value="2">Tổ 2</option>
+                        <option value="3">Tổ 3</option>
+                        <option value="4">Tổ 4</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 mb-1.5 block font-medium">Vai trò</label>
+                    <select id="login-role" class="w-full bg-slate-900/90 border border-slate-700/80 p-3.5 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <option value="member">Thành viên</option>
+                        <option value="officer">Cán bộ lớp / Tổ trưởng</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <button id="btn-submit-login" class="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-xl text-sm font-semibold shadow-lg shadow-indigo-600/30 transition cursor-pointer active:scale-95">
+            Vào Hệ Thống Lớp Học 🚀
+        </button>
+    </div>
+
+    <!-- Script xử lý lưu vào Firebase và LocalStorage -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, query, where, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAA-sTBGwq2GMysZVkuxtbgJoBcGdhMdfI",
+            authDomain: "hoctap-e539a.firebaseapp.com",
+            databaseURL: "https://hoctap-e539a-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "hoctap-e539a",
+            storageBucket: "hoctap-e539a.firebasestorage.app",
+            messagingSenderId: "1068368079200",
+            appId: "1:1068368079200:web:d788c031458597b4865605",
+            measurementId: "G-RSZT621V6T"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        document.getElementById('btn-submit-login').addEventListener('click', async () => {
+            const code = document.getElementById('login-code').value.trim();
+            const name = document.getElementById('login-name').value.trim();
+            const org = document.getElementById('login-org').value;
+            const role = document.getElementById('login-role').value;
+
+            if (!code || !name) {
+                alert('Vui lòng nhập đầy đủ Mã số học sinh và Họ tên!');
+                return;
+            }
+
+            try {
+                // Kiểm tra xem học sinh này đã tồn tại trong cơ sở dữ liệu chưa dựa vào mã code
+                const q = query(collection(db, "students"), where("code", "==", code));
+                const querySnapshot = await getDocs(q);
+
+                let studentId = "";
+                if (querySnapshot.empty) {
+                    // Nếu chưa có, tự động thêm mới học sinh vào Firestore
+                    const docRef = await addDoc(collection(db, "students"), {
+                        code,
+                        name,
+                        org,
+                        role,
+                        conductScore: 100,
+                        createdAt: new Date().toISOString()
+                    });
+                    studentId = docRef.id;
+                } else {
+                    // Nếu đã có, lấy ID và cập nhật lại thông tin mới nhất
+                    const docData = querySnapshot.docs[0];
+                    studentId = docData.id;
+                    await updateDoc(doc(db, "students", studentId), { name, org, role });
+                }
+
+                // Lưu phiên đăng nhập vào trình duyệt (LocalStorage)
+                const userData = { id: studentId, code, name, org, role };
+                localStorage.setItem('current_user', JSON.stringify(userData));
+
+                // Chuyển hướng sang trang chủ quản lý lớp học
+                window.location.href = "index.html";
+
+            } catch (error) {
+                console.error("Lỗi đăng nhập: ", error);
+                alert("Đã xảy ra lỗi kết nối cơ sở dữ liệu!");
+            }
+        });
+    </script>
+</body>
+</html>

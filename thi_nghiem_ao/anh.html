@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 4 Project: The Colours of ASEAN - Malaysia</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Lobster&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS for Interactive Satellite Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
+                        script: ['Lobster', 'cursive'],
+                    },
+                    colors: {
+                        aseanBlue: '#0032A1',
+                        aseanRed: '#EF3240',
+                        aseanYellow: '#F8E702',
+                        aseanOrange: '#E86A24',
+                        aseanGreen: '#1E8E5E',
+                        malaysiaRed: '#CC0001',
+                        malaysiaBlue: '#010066',
+                        malaysiaYellow: '#FFCC00',
+                        ribbonRed: '#D9534F',
+                        ribbonPurple: '#7E57C2',
+                        ribbonTeal: '#0F766E',
+                        ribbonNavy: '#1E293B',
+                        cardCream: '#FFFDF8',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background:
+                radial-gradient(circle at 10% 10%, rgba(254, 215, 170, 0.45), transparent 38%),
+                radial-gradient(circle at 90% 15%, rgba(191, 219, 254, 0.5), transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(167, 243, 208, 0.35), transparent 45%),
+                #f1f5f9;
+        }
+
+        /* Warm textbook poster backdrop */
+        .poster-pattern {
+            background-color: #FFF4E0;
+            background-image:
+                radial-gradient(circle at 22px 22px, rgba(255, 255, 255, 0.72) 2px, transparent 0),
+                radial-gradient(circle at 66px 66px, rgba(251, 191, 36, 0.14) 2.5px, transparent 0),
+                linear-gradient(135deg, rgba(255, 255, 255, 0.35) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0.35) 75%, transparent 75%, transparent);
+            background-size: 88px 88px, 88px 88px, 44px 44px;
+        }
+
+        .ribbon-badge {
+            border-radius: 8px 20px 20px 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+        }
+
+        .scrapbook-card {
+            transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s ease;
+            box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.2);
+        }
+        .scrapbook-card:hover {
+            transform: rotate(0deg) scale(1.03);
+            box-shadow: 0 20px 32px -6px rgba(15, 23, 42, 0.28);
+            z-index: 20;
+        }
+
+        .slide-panel {
+            animation: fadeSlideIn 0.35s ease-out;
+        }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .poster-section-reveal {
+            animation: cardEntrance 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes cardEntrance {
+            from { opacity: 0; transform: translateY(16px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .poster-section-reveal:nth-child(2) { animation-delay: 0.06s; }
+        .poster-section-reveal:nth-child(3) { animation-delay: 0.12s; }
+        .poster-section-reveal:nth-child(4) { animation-delay: 0.18s; }
+        .poster-section-reveal:nth-child(5) { animation-delay: 0.24s; }
+
+        /* Expandable Drawer */
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.38s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+            opacity: 0;
+        }
+        .accordion-content.open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+        .accordion-inner {
+            overflow: hidden;
+        }
+
+        .photo-zoom-wrap img {
+            transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .photo-zoom-wrap:hover img {
+            transform: scale(1.08);
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+            .poster-container { box-shadow: none !important; border: none !important; }
+            .accordion-content { grid-template-rows: 1fr !important; opacity: 1 !important; }
+        }
+
+        /* Satellite Map Styling */
+        #malaysia-satellite-map {
+            height: 190px;
+            width: 100%;
+            border-radius: 0.65rem;
+            z-index: 1;
+            background-color: #0b2948;
+        }
+        .leaflet-control-attribution {
+            font-size: 8px !important;
+            background: rgba(255, 255, 255, 0.78) !important;
+            padding: 0 4px !important;
+        }
+        .map-label-pill {
+            background: rgba(15, 23, 42, 0.82);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 9999px;
+            padding: 1px 6px;
+            font-size: 9px;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+            text-align: center;
+        }
+        .map-label-capital {
+            background: rgba(204, 0, 1, 0.94);
+            color: #FFCC00;
+            border: 1px solid #ffffff;
+            border-radius: 9999px;
+            padding: 1px 6px;
+            font-size: 9px;
+            font-weight: 800;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+        .map-label-sea {
+            color: rgba(224, 242, 254, 0.95);
+            font-size: 9px;
+            font-style: italic;
+            font-weight: 600;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Classroom Presenter Toolbar -->
+    <header class="no-print sticky top-0 z-40 bg-white/90 backdrop-blur-lg border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="bg-gradient-to-r from-aseanBlue to-indigo-700 text-white font-display font-bold px-3.5 py-1 rounded-xl text-xs sm:text-sm tracking-wide shadow-sm">
+                    UNIT 4 PROJECT
+                </span>
+                <h1 class="font-display font-bold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+                    <span>The Colours of ASEAN:</span>
+                    <span class="text-malaysiaRed font-extrabold">Malaysia</span>
+                    <span class="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                        Truly Asia
+                    </span>
+                </h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200" role="group" aria-label="View Mode">
+                    <button id="btn-poster-mode" onclick="setViewMode('poster')"
+                        class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-image text-aseanOrange"></i>
+                        <span>Poster View</span>
+                    </button>
+                    <button id="btn-slide-mode" onclick="setViewMode('slides')"
+                        class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
+                        <i class="fa-solid fa-chalkboard-user text-indigo-600"></i>
+                        <span>Presentation Slides</span>
+                    </button>
+                </div>
+
+                <button onclick="openQuizModal()"
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-500 text-slate-900 shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span>Class Quiz</span>
+                </button>
+
+                <button onclick="window.print()" title="Print or Save as PDF"
+                    class="hidden sm:flex px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-white transition-all items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Print</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- MODE 1: INFOGRAPHIC POSTER VIEW                                       -->
+        <!-- ===================================================================== -->
+        <div id="poster-view" class="poster-container bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden">
+
+            <!-- 12-COLUMN GRID -->
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+
+                <!-- LEFT COLUMN: Official ASEAN Emblem & Textbook Project Guide (4 cols) -->
+                <aside class="lg:col-span-4 bg-gradient-to-b from-slate-50 via-white to-blue-50/60 p-6 sm:p-7 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-aseanBlue bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+                                <i class="fa-solid fa-earth-asia"></i> Official ASEAN Emblem
+                            </span>
+                            <span class="text-[11px] font-bold text-aseanGreen bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                                Est. 1967
+                            </span>
+                        </div>
+
+                        <!-- Official ASEAN Seal (Verified Wikimedia Commons SVG + Exact Official Inline SVG Fallback) -->
+                        <div class="my-4 flex flex-col items-center justify-center">
+                            <div class="relative w-48 h-48 sm:w-52 sm:h-52 rounded-full p-2 bg-white shadow-lg ring-4 ring-blue-100 flex items-center justify-center">
+                                <img
+                                    src="https://upload.wikimedia.org/wikipedia/en/4/49/Seal_of_ASEAN.svg"
+                                    alt="Official Emblem of ASEAN (Association of Southeast Asian Nations)"
+                                    class="w-full h-full object-contain drop-shadow-sm"
+                                    onerror="this.classList.add('hidden'); document.getElementById('asean-svg-fallback').classList.remove('hidden');"
+                                >
+                                <!-- Exact Official ASEAN Seal Fallback SVG -->
+                                <svg id="asean-svg-fallback" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 307 307" class="hidden w-full h-full drop-shadow-sm" role="img" aria-label="Official ASEAN Emblem">
+                                    <circle cx="153.5" cy="153.5" r="153.5" fill="#0032a1"/>
+                                    <path fill="#fff" d="M153.04 6.68C71.78 6.68 5.85 72.63 5.85 153.88s65.93 147.2 147.19 147.2 147.22-65.95 147.22-147.2S234.3 6.68 153.04 6.68"/>
+                                    <path fill="#ef3240" d="M153.04 12.16c-78.3 0-141.71 63.44-141.71 141.73s63.42 141.73 141.71 141.73 141.74-63.44 141.74-141.73S231.34 12.16 153.04 12.16"/>
+                                    <text fill="#0032a1" font-family="Helvetica, Arial, sans-serif" font-size="58.65" font-weight="700" transform="matrix(1.04 0 0 1 67.28 257.32)"><tspan x="0" y="0">asean</tspan></text>
+                                    <path fill="#f8e702" d="M70.98 58.01h10.88s-1.88 61.14 34.52 81.49c-36.39 20.35-34.52 81.51-34.52 81.51H70.98s-1.05-61.25 41.58-81.51c-42.63-20.26-41.58-81.49-41.58-81.49m49.4 81.5C86.5 159.47 86.42 221 86.42 221H97.3s-1.65-60.81 27.26-81.49C95.8 119.25 97.3 58 97.3 58H86.42s.5 61.26 33.96 81.51m7.82 0C102.88 161.79 101.73 221 101.73 221h10.88s-1.3-59.41 19.66-81.49C111.9 117.93 112.61 58 112.61 58h-10.88s.13 58.95 26.47 81.51m7.84 0C117.03 162.38 117.33 221 117.33 221h10.88s-1.62-59.69 11.85-81.49C126.25 117.9 128.21 58 128.21 58h-10.88s-.86 58.81 18.71 81.51m7.9 0C132.33 162.57 132.55 221 132.55 221h10.88s-1.51-59.4 4.1-81.49c-5.93-21.27-4.1-81.51-4.1-81.51h-10.88s-.22 59.26 11.39 81.51m7.08 0c-1.8 21.06-3.15 81.49-3.15 81.49h10.94s-1.94-62.81-3.61-81.49c2.42-25.38 3.24-81.51 3.24-81.51h-10.88s1.89 60.2 3.46 81.51m84.37-81.5h-10.88s1.88 61.14-34.52 81.49c36.39 20.35 34.52 81.51 34.52 81.51h10.88s1.05-61.25-41.58-81.51c42.63-20.26 41.58-81.49 41.58-81.49m-15.44 0h-10.88s1.49 61.23-27.26 81.49c28.92 20.69 27.26 81.51 27.26 81.51h10.88s-.08-61.55-33.96-81.51c33.46-20.25 33.96-81.49 33.96-81.49m-15.31 0h-10.88s.71 59.92-19.66 81.49c20.96 22.08 19.66 81.51 19.66 81.51h10.88s-1.15-59.23-26.47-81.51c26.34-22.55 26.47-81.49 26.47-81.49m-15.6 0h-10.88s1.96 59.89-11.85 81.49c13.47 21.8 11.85 81.51 11.85 81.51h10.88s.3-58.63-18.71-81.51c19.57-22.7 18.71-81.49 18.71-81.49m-15.22 0h-10.88s1.83 60.22-4.1 81.49c5.61 22.09 4.1 81.51 4.1 81.51h10.88s.22-58.44-11.39-81.51c11.61-22.24 11.39-81.49 11.39-81.49"/>
+                                </svg>
+                            </div>
+                            <!-- Emblem Symbolism Pills -->
+                            <div class="mt-3 text-center max-w-xs">
+                                <p class="text-[11px] font-semibold text-slate-600 leading-snug">
+                                    <strong>10 Golden Rice Stalks:</strong> Solidarity &amp; friendship of Southeast Asian nations.
+                                </p>
+                                <div class="flex flex-wrap justify-center gap-1.5 mt-2">
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-aseanBlue">Blue: Peace</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-aseanRed">Red: Courage</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">White: Purity</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Yellow: Prosperity</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Green Textbook Title -->
+                        <h2 class="font-display font-bold text-aseanGreen text-2xl sm:text-3xl tracking-tight uppercase mb-3 mt-4 leading-tight">
+                            THE COLOURS OF ASEAN
+                        </h2>
+
+                        <p class="text-slate-700 font-medium text-sm leading-relaxed mb-5">
+                            Work in groups. Find information about a member country of ASEAN. Present your research to the class using a poster, video, or presentation slides.
+                        </p>
+
+                        <!-- Checklist -->
+                        <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm mb-5">
+                            <p class="font-bold text-slate-900 text-sm mb-2.5 flex items-center gap-2">
+                                <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                                Research Checklist:
+                            </p>
+                            <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-circle-check text-ribbonRed mt-1"></i>
+                                    <span><strong>General information</strong> <em class="text-slate-500">(capital, currency, flag, national symbols)</em></span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-circle-check text-ribbonPurple mt-1"></i>
+                                    <span><strong>Geography</strong> <em class="text-slate-500">(total area, location, landscapes)</em></span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-circle-check text-ribbonTeal mt-1"></i>
+                                    <span><strong>Holidays</strong> <em class="text-slate-500">(Merdeka Day, Malaysia Day, festivals)</em></span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-circle-check text-ribbonNavy mt-1"></i>
+                                    <span><strong>People &amp; Culture</strong> <em class="text-slate-500">(population, attire, cuisine, languages)</em></span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Malaysia National Symbols Mini Photo Strip -->
+                        <div class="bg-gradient-to-br from-amber-50 to-rose-50 rounded-2xl p-3.5 border border-amber-200/80 shadow-xs">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-900 mb-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-award text-malaysiaRed"></i> National Symbols Preview
+                            </p>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div onclick="openLightboxByUrl('https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Tiger-2.jpg/960px-Tiger-2.jpg', 'Malayan Tiger (Harimau Malaya) — Malaysia National Animal')"
+                                     class="photo-zoom-wrap relative rounded-xl overflow-hidden h-24 cursor-pointer border-2 border-white shadow-sm">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Tiger-2.jpg/960px-Tiger-2.jpg"
+                                         alt="Malayan Tiger"
+                                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1508817628294-5a453fa0b8fb?auto=format&fit=crop&w=600&q=80';"
+                                         class="w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-1.5">
+                                        <span class="text-[10px] font-bold text-white">🐯 Malayan Tiger</span>
+                                    </div>
+                                </div>
+                                <div onclick="openLightboxByUrl('https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Bunga_Raya_%28Hibiscus_rosa-sinensis%29.jpg/960px-Bunga_Raya_%28Hibiscus_rosa-sinensis%29.jpg', 'Bunga Raya (Red Hibiscus) — Malaysia National Flower')"
+                                     class="photo-zoom-wrap relative rounded-xl overflow-hidden h-24 cursor-pointer border-2 border-white shadow-sm">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Bunga_Raya_%28Hibiscus_rosa-sinensis%29.jpg/960px-Bunga_Raya_%28Hibiscus_rosa-sinensis%29.jpg"
+                                         alt="Bunga Raya Red Hibiscus"
+                                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1517162028430-9fec801e1a6b?auto=format&fit=crop&w=600&q=80';"
+                                         class="w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-1.5">
+                                        <span class="text-[10px] font-bold text-white">🌺 Bunga Raya</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Speaker / Presenter Tip Box -->
+                    <div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                        <span><i class="fa-solid fa-star text-amber-400 mr-1"></i> ASEAN Founding Member (1967)</span>
+                        <button onclick="setViewMode('slides')" class="text-indigo-600 font-bold hover:underline cursor-pointer">
+                            Start Slideshow &rarr;
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- RIGHT COLUMN: THE MALAYSIA POSTER BOARD (8 cols) -->
+                <div class="lg:col-span-8 poster-pattern p-5 sm:p-8 relative">
+
+                    <!-- Scenic Hero Banner for Malaysia -->
+                    <div class="relative rounded-2xl overflow-hidden shadow-lg border-2 border-white mb-6 bg-slate-900">
+                        <img
+                            src="https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1400&q=85"
+                            onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Petronas_Panorama_II.jpg/960px-Petronas_Panorama_II.jpg';"
+                            alt="Kuala Lumpur Skyline & Petronas Twin Towers"
+                            class="w-full h-44 sm:h-52 object-cover opacity-85"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/60 to-transparent"></div>
+                        <div class="absolute inset-0 p-5 sm:p-6 flex flex-col justify-between">
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md text-amber-300 text-[11px] font-bold px-3 py-1 rounded-full border border-white/25">
+                                    <i class="fa-solid fa-location-dot"></i> Kuala Lumpur • Putrajaya • Borneo
+                                </span>
+                                <div class="hidden sm:flex items-center gap-1.5 bg-aseanGreen text-white font-display font-bold px-3.5 py-1 rounded-full text-xs shadow">
+                                    <span>Unit</span>
+                                    <span class="text-base leading-none">4</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-end justify-between gap-4">
+                                <div class="flex items-center gap-4">
+                                    <!-- Accurate SVG Malaysian Flag (Jalur Gemilang) -->
+                                    <div class="w-24 sm:w-32 aspect-[2/1] rounded-lg overflow-hidden shadow-lg border-2 border-white shrink-0" title="Jalur Gemilang - National Flag of Malaysia">
+                                        <svg viewBox="0 0 280 140" class="w-full h-full">
+                                            <rect width="280" height="140" fill="#FFFFFF"/>
+                                            <g fill="#CC0001">
+                                                <rect y="0" width="280" height="10"/>
+                                                <rect y="20" width="280" height="10"/>
+                                                <rect y="40" width="280" height="10"/>
+                                                <rect y="60" width="280" height="10"/>
+                                                <rect y="80" width="280" height="10"/>
+                                                <rect y="100" width="280" height="10"/>
+                                                <rect y="120" width="280" height="10"/>
+                                            </g>
+                                            <rect x="0" y="0" width="140" height="80" fill="#010066"/>
+                                            <circle cx="58" cy="40" r="24" fill="#FFCC00"/>
+                                            <circle cx="65" cy="40" r="21" fill="#010066"/>
+                                            <polygon fill="#FFCC00" points="
+                                                94,18 97.2,30.1 107.7,23.2 102.6,34.6 115.1,34.4 104.2,40.8 113.8,48.8
+                                                101.4,47.2 104.7,59.3 95.8,50.5 91.2,62.1 89.6,49.7 78.6,55.9 85.7,45.5
+                                                73.3,43.7 85.1,39.3 76.7,30.1 88.8,33.6 87.3,21.2 94,31.8"
+                                                transform="translate(0, -1)"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h2 class="font-script text-4xl sm:text-6xl text-white drop-shadow-md tracking-wide leading-none">
+                                            Malaysia
+                                        </h2>
+                                        <p class="text-[11px] sm:text-xs text-slate-200 mt-1 font-medium">
+                                            Flag: <strong class="text-malaysiaYellow">Jalur Gemilang</strong> (Stripes of Glory)
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <button onclick="openLightboxByUrl('https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1400&q=85', 'Kuala Lumpur Skyline & Petronas Twin Towers, Malaysia')"
+                                    class="no-print px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-semibold border border-white/30 transition cursor-pointer">
+                                    <i class="fa-solid fa-expand mr-1"></i> View Hero Photo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Key Facts Strip -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
+                        <div class="bg-white/90 rounded-xl p-2.5 border border-amber-200/70 shadow-xs text-center">
+                            <span class="block text-[10px] uppercase font-bold text-slate-500">Capital</span>
+                            <span class="font-display font-bold text-xs sm:text-sm text-malaysiaBlue">Kuala Lumpur</span>
+                        </div>
+                        <div class="bg-white/90 rounded-xl p-2.5 border border-amber-200/70 shadow-xs text-center">
+                            <span class="block text-[10px] uppercase font-bold text-slate-500">Currency</span>
+                            <span class="font-display font-bold text-xs sm:text-sm text-aseanGreen">Ringgit (MYR)</span>
+                        </div>
+                        <div class="bg-white/90 rounded-xl p-2.5 border border-amber-200/70 shadow-xs text-center">
+                            <span class="block text-[10px] uppercase font-bold text-slate-500">Total Area</span>
+                            <span class="font-display font-bold text-xs sm:text-sm text-ribbonPurple">330,803 km²</span>
+                        </div>
+                        <div class="bg-white/90 rounded-xl p-2.5 border border-amber-200/70 shadow-xs text-center">
+                            <span class="block text-[10px] uppercase font-bold text-slate-500">Population</span>
+                            <span class="font-display font-bold text-xs sm:text-sm text-malaysiaRed">&gt; 34 Million</span>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 1 & 2: GENERAL INFORMATION + SATELLITE MAP -->
+                    <div class="poster-section-reveal grid grid-cols-1 md:grid-cols-12 gap-5 items-start mb-6">
+
+                        <!-- General Information Card (7 cols) -->
+                        <div class="md:col-span-7 relative pt-4">
+                            <div class="flex items-center justify-between pr-2">
+                                <div class="ribbon-badge inline-flex items-center gap-2 bg-ribbonRed text-white font-display font-semibold text-base sm:text-lg px-5 py-1.5 z-10 relative ml-2">
+                                    <span>General information</span>
+                                </div>
+                                <button onclick="toggleSection('sec-general')" class="no-print z-10 text-xs font-bold text-ribbonRed bg-white/95 hover:bg-red-50 px-3 py-1 rounded-full border border-red-200 shadow-xs transition cursor-pointer flex items-center gap-1">
+                                    <span>Capital Photos</span>
+                                    <i id="icon-sec-general" class="fa-solid fa-chevron-down transition-transform duration-300 rotate-180"></i>
+                                </button>
+                            </div>
+                            <div class="bg-cardCream/95 rounded-2xl p-5 pt-6 -mt-3 shadow-md border border-orange-100">
+                                <ul class="space-y-1.5 text-sm text-slate-800">
+                                    <li><span class="font-bold text-slate-900">Official name:</span> Malaysia</li>
+                                    <li><span class="font-bold text-slate-900">Government:</span> Federal constitutional monarchy</li>
+                                    <li><span class="font-bold text-slate-900">Capital Cities:</span> Kuala Lumpur (Royal) &amp; Putrajaya (Admin.)</li>
+                                    <li><span class="font-bold text-slate-900">Currency:</span> Malaysian Ringgit (RM, MYR)</li>
+                                    <li><span class="font-bold text-slate-900">National animal:</span> Malayan tiger 🐯</li>
+                                    <li><span class="font-bold text-slate-900">National flower:</span> Hibiscus (Bunga Raya) 🌺</li>
+                                </ul>
+
+                                <!-- Open by default so Malaysia capital photos shine immediately -->
+                                <div id="sec-general" class="accordion-content open">
+                                    <div class="accordion-inner">
+                                        <div class="mt-4 pt-3 border-t border-orange-200/70 space-y-2.5">
+                                            <div class="grid grid-cols-2 gap-2.5">
+                                                <div onclick="openLightboxByUrl('https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Petronas_Panorama_II.jpg/960px-Petronas_Panorama_II.jpg', 'Petronas Twin Towers & Kuala Lumpur City Centre')"
+                                                     class="photo-zoom-wrap relative rounded-xl overflow-hidden h-24 cursor-pointer border border-orange-200 shadow-xs">
+                                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Petronas_Panorama_II.jpg/960px-Petronas_Panorama_II.jpg"
+                                                         alt="Petronas Twin Towers Kuala Lumpur"
+                                                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1508062878650-88b52897f298?auto=format&fit=crop&w=600&q=80';"
+                                                         class="w-full h-full object-cover">
+                                                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2">
+                                                        <span class="text-[10px] font-bold text-white"><i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Kuala Lumpur</span>
+                                                    </div>
+                                                </div>
+                                                <div onclick="openLightboxByUrl('https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Putra_Mosque_being_reflected_in_the_lake_%28crop%29.jpg/960px-Putra_Mosque_being_reflected_in_the_lake_%28crop%29.jpg', 'Putra Mosque (Masjid Putra) — Putrajaya Administrative Capital')"
+                                                     class="photo-zoom-wrap relative rounded-xl overflow-hidden h-24 cursor-pointer border border-orange-200 shadow-xs">
+                                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Putra_Mosque_being_reflected_in_the_lake_%28crop%29.jpg/960px-Putra_Mosque_being_reflected_in_the_lake_%28crop%29.jpg"
+                                                         alt="Putra Mosque Putrajaya"
+                                                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1709271555801-0cd8dd01bbb1?auto=format&fit=crop&w=600&q=80';"
+                                                         class="w-full h-full object-cover">
+                                                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2">
+                                                        <span class="text-[10px] font-bold text-white"><i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Putra Mosque</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tilted Satellite Map Card (5 cols) -->
+                        <div class="md:col-span-5 flex justify-center">
+                            <div class="scrapbook-card bg-white p-2.5 rounded-2xl border-4 border-white transform rotate-2 w-full max-w-xs">
+                                <div class="relative rounded-xl overflow-hidden border border-slate-200">
+                                    <div id="malaysia-satellite-map"></div>
+                                    <div class="absolute top-2 left-2 right-2 z-10 flex items-center justify-between pointer-events-none">
+                                        <span class="bg-slate-900/80 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow">
+                                            <i class="fa-solid fa-satellite text-amber-400 mr-1"></i>Satellite Map
+                                        </span>
+                                        <button onclick="resetMalaysiaMap()" title="Reset Satellite Map View"
+                                            class="pointer-events-auto bg-white/95 hover:bg-white text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-md shadow cursor-pointer transition">
+                                            <i class="fa-solid fa-compress-arrows-alt mr-0.5"></i> Reset
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="text-center text-[11px] font-semibold text-slate-600 mt-2">
+                                    Peninsular Malaysia &amp; East Malaysia (Borneo)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 3: GEOGRAPHY (Melaka Floating Mosque Photo Left + Purple Ribbon Info Right) -->
+                    <div class="poster-section-reveal grid grid-cols-1 md:grid-cols-12 gap-5 items-center mb-6">
+
+                        <!-- Authentic Malaysian Heritage Card: Masjid Selat Melaka (5 cols) -->
+                        <div class="md:col-span-5 order-2 md:order-1 flex justify-center">
+                            <div onclick="openLightboxByUrl('https://images.unsplash.com/photo-1636979563673-559071c4691b?auto=format&fit=crop&w=1200&q=85', 'Masjid Selat Melaka (Melaka Straits Mosque) on the Strait of Malacca')"
+                                 class="scrapbook-card photo-zoom-wrap bg-white p-2.5 rounded-2xl border-4 border-white transform -rotate-2 w-full max-w-xs cursor-pointer">
+                                <div class="rounded-xl relative overflow-hidden h-48 flex flex-col justify-end bg-indigo-950">
+                                    <img src="https://images.unsplash.com/photo-1636979563673-559071c4691b?auto=format&fit=crop&w=700&q=80"
+                                         alt="Melaka Straits Mosque Malaysia"
+                                         onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Skyline_of_George_Town%2C_Penang_at_night_January_2025_02-01.jpg/960px-Skyline_of_George_Town%2C_Penang_at_night_January_2025_02-01.jpg';"
+                                         class="absolute inset-0 w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"></div>
+                                    <div class="relative z-10 p-3 flex items-center justify-between">
+                                        <div>
+                                            <span class="block text-[11px] font-bold text-white">Masjid Selat Melaka</span>
+                                            <span class="block text-[10px] text-amber-200">Strait of Malacca Coastline</span>
+                                        </div>
+                                        <span class="bg-white/25 backdrop-blur-xs text-white text-[10px] px-2 py-1 rounded-full">
+                                            <i class="fa-solid fa-expand"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Geography Card (7 cols) -->
+                        <div class="md:col-span-7 order-1 md:order-2 relative pt-4">
+                            <div class="flex items-center justify-between pr-2">
+                                <div class="ribbon-badge inline-block bg-ribbonPurple text-white font-display font-semibold text-base sm:text-lg px-5 py-1.5 z-10 relative ml-2">
+                                    Geography
+                                </div>
+                                <button onclick="toggleSection('sec-geo')" class="no-print z-10 text-xs font-bold text-ribbonPurple bg-white/95 hover:bg-purple-50 px-3 py-1 rounded-full border border-purple-200 shadow-xs transition cursor-pointer flex items-center gap-1">
+                                    <span>Landscapes</span>
+                                    <i id="icon-sec-geo" class="fa-solid fa-chevron-down transition-transform duration-300 rotate-180"></i>
+                                </button>
+                            </div>
+                            <div class="bg-cardCream/95 rounded-2xl p-5 pt-6 -mt-3 shadow-md border border-purple-100">
+                                <ul class="space-y-1.5 text-sm text-slate-800">
+                                    <li><span class="font-bold text-slate-900">Total area:</span> 330,803 square km</li>
+                                    <li><span class="font-bold text-slate-900">Location:</span> Southeast Asia, divided by the <strong>South China Sea</strong> into Peninsular Malaysia and East Malaysia (on Borneo).</li>
+                                    <li><span class="font-bold text-slate-900">Population:</span> Approximately 33 million (2021)</li>
+                                </ul>
+
+                                <div id="sec-geo" class="accordion-content open">
+                                    <div class="accordion-inner">
+                                        <div class="mt-4 pt-3 border-t border-purple-200/70 space-y-2.5">
+                                            <div class="grid grid-cols-3 gap-2">
+                                                <div onclick="openLightboxByUrl('https://images.unsplash.com/photo-1622665645573-b0b5dea09d98?auto=format&fit=crop&w=1200&q=85', 'Langkawi Archipelago & Lush Coastal Mountains, Kedah')"
+                                                     class="photo-zoom-wrap relative rounded-xl overflow-hidden h-24 cursor-pointer border border-purple-200 shadow-xs">
+                                                    <img src="https://images.unsplash.com/photo-1622665645573-b0b5dea09d98?auto=format&fit=crop&w=500&q=80"
+                                                         alt="Langkawi Islands Malaysia"
+                                                         class="w-full h-full object-cover">
+                                                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-1.5">
+                                                        <span class="text-[10px] font-bold text-white">Langkawi</span>
+                                                    </div>
+                                                </div>
+                                                <div onclick="openLightboxByUrl('https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/St._John%27s_Peak_Mount_Kinabalu_3.jpg/960px-St._John%27s_Peak_Mount_Kinabalu_3.jpg', 'Mount Kinabalu (4,095 m) — Highest Peak in Malaysia, Sabah')"
+                                                     class="photo-zoom-wrap relative rounded-xl overflow-hidden h-24 cursor-pointer border border-purple-200 shadow-xs">
+                                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/St._John%27s_Peak_Mount_Kinabalu_3.jpg/960px-St._John%27s_Peak_Mount_Kinabalu_3.jpg"
+                                                         alt="Mount Kinabalu Sabah"
+                                                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1663168074436-c6fc315bfd61?auto=format&fit=crop&w=500&q=80';"
+                                                         class="w-full h-full object-cover">
+                                                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-1.5">
+                                                        <span class="text-[10px] font-bold text-white">Mt. Kinabalu</span>
+                                                    </div>
+                                                </div>
+                                                <div onclick="openLightboxByUrl('https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Cameron_Bharat_Tea_Plantation%2C_Cameron_Highlands%2C_Malaysia%2C_20250829_1535_4120.jpg/960px-Cameron_Bharat_Tea_Plantation%2C_Cameron_Highlands%2C_Malaysia%2C_20250829_1535_4120.jpg', 'Cameron Highlands Tea Plantations, Pahang, Malaysia')"
+                                                     class="photo-zoom-wrap relative rounded-xl overflow-hidden h-24 cursor-pointer border border-purple-200 shadow-xs">
+                                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Cameron_Bharat_Tea_Plantation%2C_Cameron_Highlands%2C_Malaysia%2C_20250829_1535_4120.jpg/960px-Cameron_Bharat_Tea_Plantation%2C_Cameron_Highlands%2C_Malaysia%2C_20250829_1535_4120.jpg"
+                                                         alt="Cameron Highlands Tea Plantations"
+                                                         class="w-full h-full object-cover">
+                                                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-1.5">
+                                                        <span class="text-[10px] font-bold text-white">Cameron Hills</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 4: HOLIDAYS & FESTIVALS + BATU CAVES & PENANG -->
+                    <div class="poster-section-reveal grid grid-cols-1 md:grid-cols-12 gap-5 items-center mb-6">
+
+                        <!-- Holidays & Festivals Card (7 cols) -->
+                        <div class="md:col-span-7 relative pt-4">
+                            <div class="flex items-center justify-between pr-2">
+                                <div class="ribbon-badge inline-block bg-ribbonTeal text-white font-display font-semibold text-base sm:text-lg px-5 py-1.5 z-10 relative ml-2">
+                                    Holidays &amp; Festivals
+                                </div>
+                                <button onclick="toggleSection('sec-holidays')" class="no-print z-10 text-xs font-bold text-ribbonTeal bg-white/95 hover:bg-teal-50 px-3 py-1 rounded-full border border-teal-200 shadow-xs transition cursor-pointer flex items-center gap-1">
+                                    <span>Festival Photos</span>
+                                    <i id="icon-sec-holidays" class="fa-solid fa-chevron-down transition-transform duration-300 rotate-180"></i>
+                                </button>
+                            </div>
+                            <div class="bg-cardCream/95 rounded-2xl p-5 pt-6 -mt-3 shadow-md border border-teal-100">
+                                <ul class="space-y-1.5 text-sm text-slate-800">
+                                    <li><span class="font-bold text-slate-900">Merdeka Day (National Day):</span> 31 August</li>
+                                    <li><span class="font-bold text-slate-900">Malaysia Day:</span> 16 September</li>
+                                    <li><span class="font-bold text-slate-900">Festivals:</span> Hari Raya Aidilfitri, Lunar New Year, Deepavali, Thaipusam</li>
+                                </ul>
+
+                                <div id="sec-holidays" class="accordion-content open">
+                                    <div class="accordion-inner">
+                                        <div class="mt-4 pt-3 border-t border-teal-200/70 space-y-2.5">
+                                            <div class="grid grid-cols-2 gap-2.5">
+                                                <div onclick="openLightboxByUrl('https://images.unsplash.com/photo-1561176162-0b01b0df76ed?auto=format&fit=crop&w=1200&q=85', 'Batu Caves & Golden Statue of Lord Murugan — Thaipusam Celebration, Selangor')"
+                                                     class="photo-zoom-wrap relative rounded-xl overflow-hidden h-24 cursor-pointer border border-teal-200 shadow-xs">
+                                                    <img src="https://images.unsplash.com/photo-1561176162-0b01b0df76ed?auto=format&fit=crop&w=600&q=80"
+                                                         alt="Batu Caves Lord Murugan Malaysia"
+                                                         onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Gombak_Selangor_Batu-Caves-01.jpg/960px-Gombak_Selangor_Batu-Caves-01.jpg';"
+                                                         class="w-full h-full object-cover">
+                                                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2">
+                                                        <span class="text-[10px] font-bold text-white"><i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Batu Caves (Thaipusam)</span>
+                                                    </div>
+                                                </div>
+                                                <div onclick="openLightboxByUrl('https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Skyline_of_George_Town%2C_Penang_at_night_January_2025_02-01.jpg/960px-Skyline_of_George_Town%2C_Penang_at_night_January_2025_02-01.jpg', 'George Town, Penang — UNESCO World Heritage City Illuminated at Night')"
+                                                     class="photo-zoom-wrap relative rounded-xl overflow-hidden h-24 cursor-pointer border border-teal-200 shadow-xs">
+                                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Skyline_of_George_Town%2C_Penang_at_night_January_2025_02-01.jpg/960px-Skyline_of_George_Town%2C_Penang_at_night_January_2025_02-01.jpg"
+                                                         alt="George Town Penang Malaysia"
+                                                         class="w-full h-full object-cover">
+                                                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2">
+                                                        <span class="text-[10px] font-bold text-white"><i class="fa-solid fa-magnifying-glass-plus mr-1"></i>George Town, Penang</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tilted Landmarks Card: Batu Caves Rainbow Stairs (5 cols) -->
+                        <div class="md:col-span-5 flex justify-center">
+                            <div onclick="openLightboxByUrl('https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Gombak_Selangor_Batu-Caves-01.jpg/960px-Gombak_Selangor_Batu-Caves-01.jpg', 'Batu Caves Rainbow Stairs & Temple Complex, Gombak, Selangor')"
+                                 class="scrapbook-card photo-zoom-wrap bg-white p-2.5 rounded-2xl border-4 border-white transform rotate-2 w-full max-w-xs cursor-pointer">
+                                <div class="rounded-xl relative overflow-hidden h-48 flex flex-col justify-between bg-sky-950">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Gombak_Selangor_Batu-Caves-01.jpg/960px-Gombak_Selangor_Batu-Caves-01.jpg"
+                                         alt="Batu Caves Rainbow Steps Malaysia"
+                                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1558659616-d9e19df955bb?auto=format&fit=crop&w=600&q=80';"
+                                         class="absolute inset-0 w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent"></div>
+                                    <div class="relative z-10 p-2.5 flex justify-end">
+                                        <span class="bg-amber-500/90 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
+                                            🛕 272 Rainbow Steps
+                                        </span>
+                                    </div>
+                                    <div class="relative z-10 p-3 text-white">
+                                        <p class="font-display font-bold text-xs tracking-wide">Batu Caves Heritage</p>
+                                        <p class="text-[10px] text-amber-200">Iconic Limestone Cave Shrine, Selangor</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 5: TRADITIONAL COSTUMES & CUISINE -->
+                    <div class="poster-section-reveal grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch mb-7">
+
+                        <!-- Traditional Costumes (5 cols) -->
+                        <div class="md:col-span-5 flex">
+                            <div class="scrapbook-card bg-cardCream/95 p-4 rounded-2xl border-2 border-amber-200/80 transform -rotate-1 w-full flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h3 class="font-display font-bold text-lg text-slate-900">Traditional Costumes & Customs</h3>
+                                        <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Heritage</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                                        Men wear <em>Baju Melayu</em> (long-sleeved shirt, trousers &amp; <em>Samping</em>); women wear <em>Baju Kurung</em> (graceful knee-length blouse &amp; long skirt).
+                                    </p>
+                                    <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                                        People greet each other with <em>Salam</em> (peace).
+                                        
+                                    </p>
+                                     <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                                        <em>take off their shoes before entering homes or temples </em>
+                                        
+                                    </p>
+                                </div>
+                                <div onclick="openLightboxByUrl('https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Baju_kurung_Melayu.JPG/960px-Baju_kurung_Melayu.JPG', 'Traditional Malaysian Baju Kurung Melayu Attire')"
+                                     class="photo-zoom-wrap mt-3 relative rounded-xl overflow-hidden h-32 cursor-pointer border border-amber-200">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Baju_kurung_Melayu.JPG/960px-Baju_kurung_Melayu.JPG"
+                                         alt="Traditional Malaysian Baju Kurung"
+                                         class="w-full h-full object-cover object-top">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2">
+                                        <span class="text-[10px] font-bold text-white"><i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Baju Kurung Melayu</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cuisine & People (7 cols) -->
+                        <div class="md:col-span-7 relative pt-4 flex flex-col">
+                            <div class="flex items-center justify-between pr-2">
+                                <div class="ribbon-badge inline-block bg-ribbonNavy text-white font-display font-semibold text-base sm:text-lg px-5 py-1.5 z-10 relative ml-2">
+                                    People &amp; Cuisine
+                                </div>
+                                <button onclick="toggleSection('sec-people')" class="no-print z-10 text-xs font-bold text-ribbonNavy bg-white/95 hover:bg-slate-100 px-3 py-1 rounded-full border border-slate-300 shadow-xs transition cursor-pointer flex items-center gap-1">
+                                    <span>Food &amp; People</span>
+                                    <i id="icon-sec-people" class="fa-solid fa-chevron-down transition-transform duration-300 rotate-180"></i>
+                                </button>
+                            </div>
+                            <div class="bg-cardCream/95 rounded-2xl p-5 pt-6 -mt-3 shadow-md border border-slate-200 flex-grow flex flex-col justify-between">
+                                <div class="space-y-2 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                                    <p>
+                                        <strong>People (&gt; 34M):</strong> Multicultural harmony of Malay, Chinese, Indian &amp; Indigenous peoples. Languages: <em>Bahasa Melayu</em> (official), English, Chinese, Tamil.
+                                    </p>
+                                    <p>
+                                        <strong>Cuisine:</strong> <strong>Nasi Lemak</strong> (coconut rice &amp; sambal), <strong>Satay</strong>, <strong>Char Kway Teow</strong>, and <strong>Laksa</strong>.
+                                    </p>
+                                </div>
+
+                                <div id="sec-people" class="accordion-content open">
+                                    <div class="accordion-inner">
+                                        <div class="mt-3 pt-3 border-t border-slate-200 grid grid-cols-2 gap-2.5">
+                                            <div onclick="openLightboxByUrl('https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Nasi_lemak_joh.jpg/960px-Nasi_lemak_joh.jpg', 'Nasi Lemak — Malaysia National Dish (Coconut Rice, Sambal, Anchovies & Egg)')"
+                                                 class="photo-zoom-wrap relative rounded-xl overflow-hidden h-28 cursor-pointer border border-slate-200 shadow-xs">
+                                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Nasi_lemak_joh.jpg/960px-Nasi_lemak_joh.jpg"
+                                                     alt="Malaysian Nasi Lemak"
+                                                     onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1626804475297-41608ea09aeb?auto=format&fit=crop&w=600&q=80';"
+                                                     class="w-full h-full object-cover">
+                                                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2">
+                                                    <span class="text-[10px] font-bold text-white"><i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Nasi Lemak</span>
+                                                </div>
+                                            </div>
+                                            <div onclick="openLightboxByUrl('https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=1200&q=85', 'Malaysian Laksa & Street Food Heritage')"
+                                                 class="photo-zoom-wrap relative rounded-xl overflow-hidden h-28 cursor-pointer border border-slate-200 shadow-xs">
+                                                <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80"
+                                                     alt="Malaysian Laksa Noodles"
+                                                     class="w-full h-full object-cover">
+                                                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2">
+                                                    <span class="text-[10px] font-bold text-white"><i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Laksa &amp; Satay</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- NEW: INTERACTIVE MALAYSIA PHOTO SHOWCASE GALLERY      -->
+                    <!-- ===================================================== -->
+                    <div class="bg-white/95 rounded-2xl p-5 border border-amber-200 shadow-md">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-malaysiaRed">Photo Showcase</span>
+                                <h3 class="font-display font-bold text-xl text-slate-900">
+                                    Discover Malaysia in Pictures
+                                </h3>
+                            </div>
+                            <div class="no-print flex flex-wrap gap-1.5" id="gallery-filters">
+                                <button onclick="filterGallery('all', this)" class="gal-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-malaysiaBlue text-white cursor-pointer transition">All (10)</button>
+                                <button onclick="filterGallery('landmarks', this)" class="gal-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">Landmarks</button>
+                                <button onclick="filterGallery('nature', this)" class="gal-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">Nature</button>
+                                <button onclick="filterGallery('culture', this)" class="gal-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">Culture &amp; Symbols</button>
+                                <button onclick="filterGallery('cuisine', this)" class="gal-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">Cuisine</button>
+                            </div>
+                        </div>
+
+                        <div id="malaysia-gallery-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- MODE 2: INTERACTIVE PRESENTATION SLIDES VIEW                          -->
+        <!-- ===================================================================== -->
+        <div id="slides-view" class="hidden max-w-4xl mx-auto">
+            <div class="poster-pattern rounded-3xl shadow-2xl border border-slate-200 overflow-hidden p-6 sm:p-10 min-h-[500px] flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-4">
+                    <span id="slide-counter" class="text-xs font-bold uppercase tracking-wider bg-white/95 text-slate-700 px-3.5 py-1 rounded-full shadow-xs">
+                        Slide 1 of 6
+                    </span>
+                    <div class="flex gap-1.5" id="slide-dots"></div>
+                </div>
+
+                <div id="slide-stage" class="my-auto py-3"></div>
+
+                <div class="mt-5 bg-white/95 rounded-2xl p-4 border border-amber-200 shadow-sm">
+                    <div class="flex items-center gap-2 text-xs font-bold text-amber-700 uppercase tracking-wide mb-1">
+                        <i class="fa-solid fa-microphone-lines"></i>
+                        <span>Speaking Script Tip (What to say to your class):</span>
+                    </div>
+                    <p id="speaker-note" class="text-sm text-slate-700 italic"></p>
+                </div>
+
+                <div class="mt-5 flex items-center justify-between">
+                    <button id="prev-slide-btn" onclick="changeSlide(-1)"
+                        class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm shadow-sm border border-slate-200 disabled:opacity-40 cursor-pointer flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Previous</span>
+                    </button>
+
+                    <button id="next-slide-btn" onclick="changeSlide(1)"
+                        class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md cursor-pointer flex items-center gap-2">
+                        <span>Next</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- CLASSROOM INTERACTIVE QUIZ MODAL                                      -->
+    <!-- ===================================================================== -->
+    <div id="quiz-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-[fadeSlideIn_0.25s_ease-out]">
+            <div class="bg-gradient-to-r from-malaysiaBlue to-indigo-800 px-6 py-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-trophy text-amber-400 text-lg"></i>
+                    <h3 class="font-display font-bold text-lg">ASEAN Mini Quiz: Malaysia</h3>
+                </div>
+                <button onclick="closeQuizModal()" class="text-white/80 hover:text-white text-xl cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="quiz-body" class="p-6"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- IMAGE LIGHTBOX MODAL (Zoom Photo Viewer with Next / Prev)             -->
+    <!-- ===================================================================== -->
+    <div id="lightbox-modal" onclick="closeLightbox(event)" class="hidden fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
+        <div class="relative max-w-3xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl border-4 border-white transform transition-transform duration-300 scale-95" id="lightbox-card">
+            <button onclick="closeLightbox()" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/65 hover:bg-black text-white flex items-center justify-center cursor-pointer transition" title="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <button onclick="stepLightbox(-1, event)" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center cursor-pointer transition" title="Previous Photo">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button onclick="stepLightbox(1, event)" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center cursor-pointer transition" title="Next Photo">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <img id="lightbox-img" src="" alt="Malaysia Preview" class="w-full max-h-[70vh] object-cover bg-slate-900">
+            <div class="p-4 bg-white flex items-center justify-between gap-3">
+                <p id="lightbox-caption" class="font-display font-semibold text-slate-900 text-sm sm:text-base"></p>
+                <span id="lightbox-badge" class="shrink-0 text-xs font-bold text-aseanGreen bg-emerald-50 px-2.5 py-1 rounded-full">Malaysia Gallery</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="no-print text-center py-5 text-xs text-slate-500">
+        Unit 4: ASEAN and Viet Nam • Project: The Colours of ASEAN (Malaysia)
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <script>
+        // ==========================================
+        // 0. VERIFIED MALAYSIA GALLERY DATASET
+        // ==========================================
+        const malaysiaPhotos = [
+            {
+                category: 'landmarks',
+                title: 'Petronas Twin Towers',
+                caption: 'Petronas Twin Towers & Kuala Lumpur Skyline, Malaysia',
+                url: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1000&q=85',
+                fallback: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Petronas_Panorama_II.jpg/960px-Petronas_Panorama_II.jpg'
+            },
+            {
+                category: 'landmarks',
+                title: 'Putra Mosque',
+                caption: 'Putra Mosque (Masjid Putra) — Putrajaya Administrative Capital',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Putra_Mosque_being_reflected_in_the_lake_%28crop%29.jpg/960px-Putra_Mosque_being_reflected_in_the_lake_%28crop%29.jpg',
+                fallback: 'https://images.unsplash.com/photo-1709271555801-0cd8dd01bbb1?auto=format&fit=crop&w=1000&q=85'
+            },
+            {
+                category: 'landmarks',
+                title: 'Batu Caves',
+                caption: 'Batu Caves Rainbow Stairs & Lord Murugan Statue, Selangor',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Gombak_Selangor_Batu-Caves-01.jpg/960px-Gombak_Selangor_Batu-Caves-01.jpg',
+                fallback: 'https://images.unsplash.com/photo-1561176162-0b01b0df76ed?auto=format&fit=crop&w=1000&q=85'
+            },
+            {
+                category: 'landmarks',
+                title: 'Melaka Straits Mosque',
+                caption: 'Masjid Selat Melaka — Floating Mosque of Melaka',
+                url: 'https://images.unsplash.com/photo-1636979563673-559071c4691b?auto=format&fit=crop&w=1000&q=85',
+                fallback: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Skyline_of_George_Town%2C_Penang_at_night_January_2025_02-01.jpg/960px-Skyline_of_George_Town%2C_Penang_at_night_January_2025_02-01.jpg'
+            },
+            {
+                category: 'nature',
+                title: 'Mount Kinabalu',
+                caption: 'Mount Kinabalu (4,095 m) — Highest Peak in Malaysia, Sabah',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/St._John%27s_Peak_Mount_Kinabalu_3.jpg/960px-St._John%27s_Peak_Mount_Kinabalu_3.jpg',
+                fallback: 'https://images.unsplash.com/photo-1663168074436-c6fc315bfd61?auto=format&fit=crop&w=1000&q=85'
+            },
+            {
+                category: 'nature',
+                title: 'Cameron Highlands',
+                caption: 'Cameron Highlands Emerald Tea Plantations, Pahang',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Cameron_Bharat_Tea_Plantation%2C_Cameron_Highlands%2C_Malaysia%2C_20250829_1535_4120.jpg/960px-Cameron_Bharat_Tea_Plantation%2C_Cameron_Highlands%2C_Malaysia%2C_20250829_1535_4120.jpg',
+                fallback: 'https://images.unsplash.com/photo-1683858222142-e5596d680fe3?auto=format&fit=crop&w=1000&q=85'
+            },
+            {
+                category: 'nature',
+                title: 'Langkawi Islands',
+                caption: 'Langkawi Tropical Archipelago & Beaches, Kedah',
+                url: 'https://images.unsplash.com/photo-1622665645573-b0b5dea09d98?auto=format&fit=crop&w=1000&q=85',
+                fallback: 'https://images.unsplash.com/photo-1568277414872-371cbf17222a?auto=format&fit=crop&w=1000&q=85'
+            },
+            {
+                category: 'culture',
+                title: 'Baju Kurung Melayu',
+                caption: 'Traditional Malaysian Baju Kurung Cultural Attire',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Baju_kurung_Melayu.JPG/960px-Baju_kurung_Melayu.JPG',
+                fallback: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Skyline_of_George_Town%2C_Penang_at_night_January_2025_02-01.jpg/960px-Skyline_of_George_Town%2C_Penang_at_night_January_2025_02-01.jpg'
+            },
+            {
+                category: 'culture',
+                title: 'Bunga Raya & Tiger',
+                caption: 'Bunga Raya (Red Hibiscus) — Malaysia National Flower',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Bunga_Raya_%28Hibiscus_rosa-sinensis%29.jpg/960px-Bunga_Raya_%28Hibiscus_rosa-sinensis%29.jpg',
+                fallback: 'https://images.unsplash.com/photo-1517162028430-9fec801e1a6b?auto=format&fit=crop&w=1000&q=85'
+            },
+            {
+                category: 'cuisine',
+                title: 'Nasi Lemak',
+                caption: 'Nasi Lemak — Malaysia Beloved National Dish',
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Nasi_lemak_joh.jpg/960px-Nasi_lemak_joh.jpg',
+                fallback: 'https://images.unsplash.com/photo-1626804475297-41608ea09aeb?auto=format&fit=crop&w=1000&q=85'
+            }
+        ];
+
+        let currentGalleryFilter = 'all';
+        let currentLightboxIndex = 0;
+
+        function renderGallery() {
+            const grid = document.getElementById('malaysia-gallery-grid');
+            if (!grid) return;
+
+            const items = malaysiaPhotos
+                .map((p, idx) => ({ ...p, origIdx: idx }))
+                .filter(p => currentGalleryFilter === 'all' || p.category === currentGalleryFilter);
+
+            grid.innerHTML = items.map(item => `
+                <div onclick="openLightboxIndex(${item.origIdx})"
+                     class="photo-zoom-wrap group relative rounded-xl overflow-hidden h-28 sm:h-32 cursor-pointer border-2 border-white shadow-sm hover:shadow-lg transition-all bg-slate-900">
+                    <img src="${item.url}"
+                         alt="${item.title}"
+                         onerror="this.onerror=null;this.src='${item.fallback}';"
+                         class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent flex flex-col justify-end p-2">
+                        <span class="text-[10px] sm:text-[11px] font-bold text-white leading-tight">${item.title}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterGallery(category, btnEl) {
+            currentGalleryFilter = category;
+            document.querySelectorAll('.gal-filter-btn').forEach(btn => {
+                btn.className = 'gal-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition';
+            });
+            if (btnEl) {
+                btnEl.className = 'gal-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-malaysiaBlue text-white cursor-pointer transition';
+            }
+            renderGallery();
+        }
+
+        // ==========================================
+        // A. SECTION ACCORDIONS & LIGHTBOX
+        // ==========================================
+        function toggleSection(sectionId) {
+            const drawer = document.getElementById(sectionId);
+            const icon = document.getElementById('icon-' + sectionId);
+            if (!drawer) return;
+
+            const isOpen = drawer.classList.toggle('open');
+            if (icon) {
+                icon.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+        }
+
+        function openLightboxIndex(idx) {
+            currentLightboxIndex = (idx + malaysiaPhotos.length) % malaysiaPhotos.length;
+            const item = malaysiaPhotos[currentLightboxIndex];
+            openLightboxByUrl(item.url, item.caption, item.fallback, `${currentLightboxIndex + 1} / ${malaysiaPhotos.length}`);
+        }
+
+        function openLightboxByUrl(imgUrl, caption, fallbackUrl = '', badgeTxt = 'Malaysia Gallery') {
+            const matchedIdx = malaysiaPhotos.findIndex(p => p.url === imgUrl);
+            if (matchedIdx !== -1) {
+                currentLightboxIndex = matchedIdx;
+                badgeTxt = `${matchedIdx + 1} / ${malaysiaPhotos.length}`;
+            }
+
+            const modal = document.getElementById('lightbox-modal');
+            const card = document.getElementById('lightbox-card');
+            const img = document.getElementById('lightbox-img');
+            const cap = document.getElementById('lightbox-caption');
+            const badge = document.getElementById('lightbox-badge');
+
+            img.onerror = fallbackUrl ? () => { img.onerror = null; img.src = fallbackUrl; } : null;
+            img.src = imgUrl;
+            cap.textContent = caption;
+            if (badge) badge.textContent = badgeTxt;
+
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                card.classList.remove('scale-95');
+                card.classList.add('scale-100');
+            });
+        }
+
+        function stepLightbox(delta, event) {
+            if (event) event.stopPropagation();
+            openLightboxIndex(currentLightboxIndex + delta);
+        }
+
+        function closeLightbox(event) {
+            if (event && event.target.id !== 'lightbox-modal') return;
+            const modal = document.getElementById('lightbox-modal');
+            const card = document.getElementById('lightbox-card');
+            card.classList.remove('scale-100');
+            card.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 150);
+        }
+
+        // ==========================================
+        // B. INTERACTIVE SATELLITE MAP OF MALAYSIA
+        // ==========================================
+        let malaysiaMap = null;
+        const MALAYSIA_BOUNDS = [
+            [0.8, 99.5],
+            [7.5, 119.5]
+        ];
+
+        function initMalaysiaSatelliteMap() {
+            const mapEl = document.getElementById('malaysia-satellite-map');
+            if (!mapEl || typeof L === 'undefined' || malaysiaMap) return;
+
+            malaysiaMap = L.map('malaysia-satellite-map', {
+                zoomControl: false,
+                attributionControl: true,
+                scrollWheelZoom: false
+            });
+
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Esri Satellite',
+                maxZoom: 17
+            }).addTo(malaysiaMap);
+
+            L.control.zoom({ position: 'bottomright' }).addTo(malaysiaMap);
+            malaysiaMap.fitBounds(MALAYSIA_BOUNDS, { padding: [8, 8] });
+
+            const labels = [
+                { coords: [3.1390, 101.6869], html: '<div class="map-label-capital">★ Kuala Lumpur</div>', anchor: [45, 10] },
+                { coords: [4.6, 102.2], html: '<div class="map-label-pill">Peninsular Malaysia</div>', anchor: [48, 8] },
+                { coords: [2.5, 113.2], html: '<div class="map-label-pill">Sarawak</div>', anchor: [24, 8] },
+                { coords: [5.5, 117.0], html: '<div class="map-label-pill">Sabah</div>', anchor: [20, 8] },
+                { coords: [1.3, 114.8], html: '<div class="map-label-pill" style="background:rgba(6,95,70,0.85);">East Malaysia (Borneo)</div>', anchor: [55, 8] },
+                { coords: [5.2, 108.5], html: '<div class="map-label-sea">South China Sea</div>', anchor: [38, 6] }
+            ];
+
+            labels.forEach(item => {
+                L.marker(item.coords, {
+                    icon: L.divIcon({ className: 'custom-sat-label', html: item.html, iconAnchor: item.anchor }),
+                    interactive: false
+                }).addTo(malaysiaMap);
+            });
+        }
+
+        function resetMalaysiaMap() {
+            if (malaysiaMap) {
+                malaysiaMap.fitBounds(MALAYSIA_BOUNDS, { padding: [8, 8] });
+            }
+        }
+
+        window.addEventListener('load', () => {
+            renderGallery();
+            initMalaysiaSatelliteMap();
+            setTimeout(() => {
+                if (malaysiaMap) malaysiaMap.invalidateSize();
+            }, 250);
+        });
+
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            setTimeout(() => {
+                renderGallery();
+                if (!malaysiaMap) initMalaysiaSatelliteMap();
+            }, 80);
+        }
+
+        // ==========================================
+        // 1. PRESENTATION SLIDES DATA & LOGIC
+        // ==========================================
+        const slides = [
+            {
+                badge: "INTRODUCTION",
+                badgeColor: "bg-aseanBlue",
+                title: "Malaysia: The Colours of ASEAN",
+                subtitle: "Unit 4 Project Presentation",
+                content: `
+                    <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-6 bg-white/95 p-6 rounded-2xl shadow-md border border-orange-100">
+                        <div class="md:col-span-5 space-y-3">
+                            <img src="https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=700&q=80"
+                                 onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Petronas_Panorama_II.jpg/960px-Petronas_Panorama_II.jpg';"
+                                 alt="Kuala Lumpur"
+                                 class="w-full h-44 object-cover rounded-xl shadow-md border-2 border-white">
+                        </div>
+                        <div class="md:col-span-7 space-y-3 text-center md:text-left">
+                            <div class="flex items-center justify-center md:justify-start gap-3">
+                                <img src="https://upload.wikimedia.org/wikipedia/en/4/49/Seal_of_ASEAN.svg" alt="ASEAN Seal" class="w-11 h-11 object-contain">
+                                <span class="text-xs font-bold text-aseanBlue uppercase tracking-wider">Founding ASEAN Member (1967)</span>
+                            </div>
+                            <h3 class="font-script text-4xl text-malaysiaRed">Selamat Datang to Malaysia!</h3>
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                Malaysia is a vibrant Southeast Asian nation famous for the Petronas Twin Towers, ancient rainforests, and harmonious multicultural heritage.
+                            </p>
+                        </div>
+                    </div>
+                `,
+                note: "Good morning teacher and classmates! Today we would like to introduce Malaysia, one of the founding members of ASEAN since 1967."
+            },
+            {
+                badge: "1. GENERAL INFORMATION",
+                badgeColor: "bg-ribbonRed",
+                title: "Key Facts & National Symbols",
+                subtitle: "Official identity of Malaysia",
+                content: `
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-white/95 p-6 rounded-2xl shadow-md border border-orange-100 items-center">
+                        <div class="sm:col-span-7 space-y-2.5 text-sm sm:text-base">
+                            <p><strong class="text-ribbonRed">Official name:</strong> Malaysia</p>
+                            <p><strong class="text-ribbonRed">Capital:</strong> Kuala Lumpur <em>(Admin: Putrajaya)</em></p>
+                            <p><strong class="text-ribbonRed">Currency:</strong> Malaysian Ringgit (MYR / RM)</p>
+                            <p><strong class="text-ribbonRed">National Flag:</strong> <em>Jalur Gemilang</em> (14 stripes, yellow crescent &amp; 14-point star)</p>
+                        </div>
+                        <div class="sm:col-span-5 grid grid-cols-2 gap-2.5">
+                            <div class="rounded-xl overflow-hidden border border-amber-200 bg-amber-50 text-center">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Tiger-2.jpg/960px-Tiger-2.jpg" alt="Malayan Tiger" class="w-full h-24 object-cover">
+                                <p class="text-[11px] font-bold text-slate-900 py-1.5">Malayan Tiger</p>
+                            </div>
+                            <div class="rounded-xl overflow-hidden border border-rose-200 bg-rose-50 text-center">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Bunga_Raya_%28Hibiscus_rosa-sinensis%29.jpg/960px-Bunga_Raya_%28Hibiscus_rosa-sinensis%29.jpg" alt="Bunga Raya" class="w-full h-24 object-cover">
+                                <p class="text-[11px] font-bold text-slate-900 py-1.5">Bunga Raya</p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                note: "First, let's look at general information. Malaysia's capital is Kuala Lumpur, its currency is the Ringgit, and its national symbols are the Malayan Tiger and the Hibiscus flower."
+            },
+            {
+                badge: "2. GEOGRAPHY",
+                badgeColor: "bg-ribbonPurple",
+                title: "Two Regions Divided by the Sea",
+                subtitle: "330,803 km² across Peninsula & Borneo",
+                content: `
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center bg-white/95 p-6 rounded-2xl shadow-md border border-purple-100">
+                        <div class="sm:col-span-6 space-y-3 text-sm sm:text-base">
+                            <p><strong class="text-ribbonPurple">Total area:</strong> About <strong>330,803 square km</strong></p>
+                            <p><strong class="text-ribbonPurple">Location:</strong> Separated by the <strong>South China Sea</strong> into two parts:</p>
+                            <ul class="list-disc pl-5 space-y-1 text-slate-700 text-sm">
+                                <li><strong>Peninsular Malaysia:</strong> Borders Thailand &amp; Singapore.</li>
+                                <li><strong>East Malaysia (Sabah &amp; Sarawak):</strong> On Borneo, bordering Indonesia &amp; Brunei.</li>
+                            </ul>
+                        </div>
+                        <div class="sm:col-span-6 grid grid-cols-2 gap-2.5">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/St._John%27s_Peak_Mount_Kinabalu_3.jpg/960px-St._John%27s_Peak_Mount_Kinabalu_3.jpg" alt="Mount Kinabalu" class="w-full h-36 object-cover rounded-xl shadow">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Cameron_Bharat_Tea_Plantation%2C_Cameron_Highlands%2C_Malaysia%2C_20250829_1535_4120.jpg/960px-Cameron_Bharat_Tea_Plantation%2C_Cameron_Highlands%2C_Malaysia%2C_20250829_1535_4120.jpg" alt="Cameron Highlands" class="w-full h-36 object-cover rounded-xl shadow">
+                        </div>
+                    </div>
+                `,
+                note: "Regarding geography, Malaysia covers 330,803 square kilometers and features stunning landscapes such as Mount Kinabalu in Sabah and the Cameron Highlands."
+            },
+            {
+                badge: "3. HOLIDAYS & LANDMARKS",
+                badgeColor: "bg-ribbonTeal",
+                title: "National Days & Colourful Festivals",
+                subtitle: "Celebrations across the year",
+                content: `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-white/95 p-5 rounded-2xl shadow-md border border-sky-100">
+                        <div class="rounded-xl overflow-hidden border border-red-200 bg-red-50">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Putra_Mosque_being_reflected_in_the_lake_%28crop%29.jpg/960px-Putra_Mosque_being_reflected_in_the_lake_%28crop%29.jpg" alt="Putra Mosque" class="w-full h-24 object-cover">
+                            <div class="p-3">
+                                <span class="text-[11px] font-bold uppercase text-red-700">31 August</span>
+                                <h4 class="font-display font-bold text-base text-slate-900">Merdeka Day</h4>
+                                <p class="text-xs text-slate-700 mt-1">National Independence Day (since 1957).</p>
+                            </div>
+                        </div>
+                        <div class="rounded-xl overflow-hidden border border-blue-200 bg-blue-50">
+                            <img src="https://images.unsplash.com/photo-1636979563673-559071c4691b?auto=format&fit=crop&w=600&q=80" alt="Melaka Straits Mosque" class="w-full h-24 object-cover">
+                            <div class="p-3">
+                                <span class="text-[11px] font-bold uppercase text-blue-700">16 September</span>
+                                <h4 class="font-display font-bold text-base text-slate-900">Malaysia Day</h4>
+                                <p class="text-xs text-slate-700 mt-1">Formation of the Malaysian federation (1963).</p>
+                            </div>
+                        </div>
+                        <div class="rounded-xl overflow-hidden border border-amber-200 bg-amber-50">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Gombak_Selangor_Batu-Caves-01.jpg/960px-Gombak_Selangor_Batu-Caves-01.jpg" alt="Batu Caves" class="w-full h-24 object-cover">
+                            <div class="p-3">
+                                <span class="text-[11px] font-bold uppercase text-amber-700">Multicultural</span>
+                                <h4 class="font-display font-bold text-base text-slate-900">Festivals</h4>
+                                <p class="text-xs text-slate-700 mt-1">Hari Raya, Chinese New Year, Deepavali &amp; Thaipusam.</p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                note: "Malaysia has two major national days: Merdeka Day on August 31st and Malaysia Day on September 16th, alongside vibrant multicultural festivals."
+            },
+            {
+                badge: "4. PEOPLE & CUISINE",
+                badgeColor: "bg-ribbonNavy",
+                title: "Culture, Traditional Attire & Food",
+                subtitle: "Over 34 million people in harmony",
+                content: `
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-white/95 p-5 rounded-2xl shadow-md border border-slate-200 items-center">
+                        <div class="sm:col-span-6 space-y-2.5 text-xs sm:text-sm text-slate-700">
+                            <p><strong>Languages:</strong> <em>Bahasa Melayu</em> (official), English, Chinese, and Tamil.</p>
+                            <p><strong>Attire:</strong> <em>Baju Melayu</em> &amp; <em>Baju Kurung</em>.</p>
+                            <p><strong>Famous Dishes:</strong> <em>Nasi Lemak</em> (national dish), <em>Satay</em>, <em>Char Kway Teow</em>, and <em>Laksa</em>.</p>
+                        </div>
+                        <div class="sm:col-span-6 grid grid-cols-2 gap-2.5">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Baju_kurung_Melayu.JPG/960px-Baju_kurung_Melayu.JPG" alt="Baju Kurung" class="w-full h-32 object-cover object-top rounded-xl shadow">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Nasi_lemak_joh.jpg/960px-Nasi_lemak_joh.jpg" alt="Nasi Lemak" class="w-full h-32 object-cover rounded-xl shadow">
+                        </div>
+                    </div>
+                `,
+                note: "Finally, Malaysia has over 34 million people with delicious signature dishes like Nasi Lemak and traditional attire such as Baju Kurung."
+            },
+            {
+                badge: "CONCLUSION",
+                badgeColor: "bg-aseanGreen",
+                title: "Terima Kasih! (Thank You!)",
+                subtitle: "Thank you for listening to our presentation",
+                content: `
+                    <div class="text-center bg-white/95 p-7 rounded-2xl shadow-md border border-emerald-100 space-y-4">
+                        <div class="flex justify-center items-center gap-3">
+                            <img src="https://upload.wikimedia.org/wikipedia/en/4/49/Seal_of_ASEAN.svg" alt="ASEAN Seal" class="w-12 h-12 object-contain">
+                            <span class="text-3xl">🤝</span>
+                            <span class="text-4xl">🇲🇾</span>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl sm:text-3xl text-slate-900">Ready to test your knowledge?</h3>
+                        <p class="text-slate-600 text-sm sm:text-base max-w-lg mx-auto">
+                            We hope you enjoyed discovering the colours of Malaysia! Click below to start our interactive class quiz.
+                        </p>
+                        <div class="pt-1 flex flex-wrap justify-center gap-3">
+                            <button onclick="openQuizModal()" class="px-5 py-2.5 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold rounded-xl shadow cursor-pointer transition">
+                                <i class="fa-solid fa-play mr-1.5"></i> Start Class Quiz
+                            </button>
+                            <button onclick="setViewMode('poster')" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl cursor-pointer transition">
+                                <i class="fa-solid fa-image mr-1.5"></i> Back to Poster View
+                            </button>
+                        </div>
+                    </div>
+                `,
+                note: "Terima kasih! Thank you for listening. Do you have any questions about Malaysia?"
+            }
+        ];
+
+        let currentSlide = 0;
+
+        function setViewMode(mode) {
+            const posterView = document.getElementById('poster-view');
+            const slidesView = document.getElementById('slides-view');
+            const btnPoster = document.getElementById('btn-poster-mode');
+            const btnSlide = document.getElementById('btn-slide-mode');
+
+            if (mode === 'poster') {
+                posterView.classList.remove('hidden');
+                slidesView.classList.add('hidden');
+                btnPoster.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm cursor-pointer";
+                btnSlide.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer";
+                if (malaysiaMap) {
+                    setTimeout(() => {
+                        malaysiaMap.invalidateSize();
+                        resetMalaysiaMap();
+                    }, 100);
+                }
+            } else {
+                posterView.classList.add('hidden');
+                slidesView.classList.remove('hidden');
+                btnSlide.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm cursor-pointer";
+                btnPoster.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer";
+                renderSlide();
+            }
+        }
+
+        function renderSlide() {
+            const slide = slides[currentSlide];
+            const stage = document.getElementById('slide-stage');
+            const counter = document.getElementById('slide-counter');
+            const note = document.getElementById('speaker-note');
+            const prevBtn = document.getElementById('prev-slide-btn');
+            const nextBtn = document.getElementById('next-slide-btn');
+            const dotsContainer = document.getElementById('slide-dots');
+
+            counter.textContent = `Slide ${currentSlide + 1} of ${slides.length}`;
+            note.textContent = slide.note;
+
+            stage.innerHTML = `
+                <div class="slide-panel space-y-4">
+                    <div>
+                        <span class="inline-block ${slide.badgeColor} text-white font-display font-bold text-xs px-3.5 py-1 rounded-full tracking-wider uppercase shadow-xs">
+                            ${slide.badge}
+                        </span>
+                        <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 mt-2">${slide.title}</h2>
+                        <p class="text-sm text-slate-600">${slide.subtitle}</p>
+                    </div>
+                    <div>${slide.content}</div>
+                </div>
+            `;
+
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.innerHTML = currentSlide === slides.length - 1
+                ? `<span>Restart</span> <i class="fa-solid fa-rotate-right"></i>`
+                : `<span>Next</span> <i class="fa-solid fa-arrow-right"></i>`;
+
+            dotsContainer.innerHTML = slides.map((_, idx) => `
+                <button onclick="goToSlide(${idx})" aria-label="Go to slide ${idx + 1}"
+                    class="h-2.5 rounded-full transition-all cursor-pointer ${idx === currentSlide ? 'w-7 bg-indigo-600' : 'w-2.5 bg-slate-300 hover:bg-slate-400'}">
+                </button>
+            `).join('');
+        }
+
+        function changeSlide(delta) {
+            if (currentSlide + delta >= slides.length) currentSlide = 0;
+            else if (currentSlide + delta >= 0) currentSlide += delta;
+            renderSlide();
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            renderSlide();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const slidesView = document.getElementById('slides-view');
+            const quizModal = document.getElementById('quiz-modal');
+            const lightboxModal = document.getElementById('lightbox-modal');
+            if (lightboxModal && !lightboxModal.classList.contains('hidden')) {
+                if (e.key === 'ArrowRight') stepLightbox(1);
+                if (e.key === 'ArrowLeft') stepLightbox(-1);
+                if (e.key === 'Escape') closeLightbox();
+                return;
+            }
+            if (slidesView && quizModal && !slidesView.classList.contains('hidden') && quizModal.classList.contains('hidden')) {
+                if (e.key === 'ArrowRight') changeSlide(1);
+                if (e.key === 'ArrowLeft') changeSlide(-1);
+            }
+            if (e.key === 'Escape') closeQuizModal();
+        });
+
+        // ==========================================
+        // 2. INTERACTIVE CLASSROOM QUIZ LOGIC
+        // ==========================================
+        const quizQuestions = [
+            {
+                q: "1. What is the capital city of Malaysia?",
+                options: ["Bangkok", "Kuala Lumpur", "Jakarta", "Bandar Seri Begawan"],
+                answer: 1
+            },
+            {
+                q: "2. What is Malaysia's national flower?",
+                options: ["Lotus", "Jasmine", "Hibiscus (Bunga Raya)", "Orchid"],
+                answer: 2
+            },
+            {
+                q: "3. Which sea separates Peninsular Malaysia from East Malaysia?",
+                options: ["Andaman Sea", "South China Sea", "Java Sea", "Sulu Sea"],
+                answer: 1
+            },
+            {
+                q: "4. When does Malaysia celebrate Merdeka Day (Independence Day)?",
+                options: ["31 August", "2 September", "16 September", "5 December"],
+                answer: 0
+            },
+            {
+                q: "5. What do the 10 bound rice stalks in the ASEAN Emblem symbolize?",
+                options: ["10 mountains in Asia", "10 Southeast Asian countries united in solidarity", "10 traditional dishes", "10 major rivers"],
+                answer: 1
+            }
+        ];
+
+        let qIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        function openQuizModal() {
+            qIndex = 0;
+            score = 0;
+            answered = false;
+            document.getElementById('quiz-modal').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        function closeQuizModal() {
+            document.getElementById('quiz-modal').classList.add('hidden');
+        }
+
+        function renderQuizQuestion() {
+            const body = document.getElementById('quiz-body');
+            if (qIndex >= quizQuestions.length) {
+                body.innerHTML = `
+                    <div class="text-center py-4 space-y-4">
+                        <div class="text-5xl">🎉</div>
+                        <h4 class="font-display font-bold text-2xl text-slate-900">Quiz Completed!</h4>
+                        <p class="text-slate-700 text-base">
+                            You scored <span class="font-bold text-indigo-600 text-xl">${score} / ${quizQuestions.length}</span>!
+                        </p>
+                        <div class="flex justify-center gap-3 pt-2">
+                            <button onclick="openQuizModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl cursor-pointer">
+                                Play Again
+                            </button>
+                            <button onclick="closeQuizModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold rounded-xl cursor-pointer">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const item = quizQuestions[qIndex];
+            answered = false;
+
+            body.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex justify-between text-xs font-bold text-slate-500 uppercase">
+                        <span>Question ${qIndex + 1} of ${quizQuestions.length}</span>
+                        <span>Score: ${score}</span>
+                    </div>
+                    <p class="font-bold text-slate-900 text-base sm:text-lg">${item.q}</p>
+                    <div class="space-y-2.5" id="quiz-options">
+                        ${item.options.map((opt, idx) => `
+                            <button onclick="selectAnswer(${idx})" id="opt-${idx}"
+                                class="w-full text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 font-medium text-sm sm:text-base transition-all cursor-pointer flex items-center justify-between">
+                                <span>${opt}</span>
+                                <span id="icon-${idx}"></span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="quiz-feedback" class="hidden pt-2 flex justify-end">
+                        <button onclick="nextQuestion()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm cursor-pointer">
+                            Next Question &rarr;
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectAnswer(selectedIdx) {
+            if (answered) return;
+            answered = true;
+
+            const correctIdx = quizQuestions[qIndex].answer;
+            if (selectedIdx === correctIdx) score++;
+
+            quizQuestions[qIndex].options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-${idx}`);
+                const icon = document.getElementById(`icon-${idx}`);
+                btn.disabled = true;
+
+                if (idx === correctIdx) {
+                    btn.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-sm sm:text-base flex items-center justify-between";
+                    icon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i>`;
+                } else if (idx === selectedIdx) {
+                    btn.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-medium text-sm sm:text-base flex items-center justify-between";
+                    icon.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600"></i>`;
+                } else {
+                    btn.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-slate-100 text-slate-400 text-sm sm:text-base flex items-center justify-between";
+                }
+            });
+
+            document.getElementById('quiz-feedback').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            qIndex++;
+            renderQuizQuestion();
+        }
+    </script>
+</body>
+</html>

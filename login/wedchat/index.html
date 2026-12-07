@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mạng Xã Hội Trực Tuyến</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Trạng thái kết nối Database -->
+  <div id="db-badge" class="db-badge">⏳ Đang kết nối...</div>
+
+  <!-- MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ -->
+  <div id="auth-screen" class="card">
+    <h2 id="auth-title">Đăng Nhập Mạng Xã Hội</h2>
+    <input type="text" id="username" placeholder="Tên tài khoản (viết liền)..." required>
+    <input type="password" id="password" placeholder="Mật khẩu..." required>
+    <input type="text" id="display-name" placeholder="Tên hiển thị của bạn..." class="hidden">
+    
+    <button id="auth-btn" onclick="handleAuth()">Đăng Nhập</button>
+    <p id="auth-error" class="error"></p>
+    <p class="switch-text">
+      <span id="switch-label">Chưa có tài khoản?</span>
+      <a href="#" onclick="toggleAuthMode()">Đăng ký ngay</a>
+    </p>
+  </div>
+
+  <!-- MÀN HÌNH CHÍNH MẠNG XÃ HỘI -->
+  <div id="main-screen" class="main-container hidden">
+    <!-- Thanh điều hướng trái -->
+    <nav class="sidebar">
+      <div class="logo">🌐 SocialNet</div>
+      <div class="menu-items">
+        <button class="menu-btn active" onclick="switchTab('feed')">🏠 Bảng Tin</button>
+        <button class="menu-btn" onclick="switchTab('chat')">💬 Tin Nhắn</button>
+      </div>
+      <div class="user-footer">
+        <span id="current-user-label">👤 Tài khoản</span>
+        <button class="logout-btn" onclick="logout()">Thoát</button>
+      </div>
+    </nav>
+
+    <!-- Khu vực hiển thị nội dung động -->
+    <main class="content-area">
+      
+      <!-- TAB 1: BẢNG TIN (NEWSFEED - ĐĂNG BÀI VIẾT) -->
+      <div id="tab-feed" class="tab-content">
+        <div class="post-creator">
+          <textarea id="post-input" placeholder="Hôm nay bạn nghĩ gì? Chia sẻ ngay..."></textarea>
+          <button onclick="createPost()">Đăng Bài</button>
+        </div>
+        <div id="posts-container" class="posts-list">
+          <!-- Danh sách bài viết sẽ hiện ở đây -->
+        </div>
+      </div>
+
+      <!-- TAB 2: NHẮN TIN TRỰC TUYẾN -->
+      <div id="tab-chat" class="tab-content hidden">
+        <div class="chat-layout">
+          <div class="chat-sidebar">
+            <div class="section-title">Danh sách thành viên</div>
+            <ul id="user-list"></ul>
+          </div>
+          <div class="chat-window">
+            <header id="chat-header">🌐 Phòng Chat Chung</header>
+            <div id="message-box" class="messages"></div>
+            <form class="input-area" onsubmit="sendMessage(event)">
+              <input type="text" id="msg-input" placeholder="Nhập tin nhắn..." autocomplete="off">
+              <button type="submit">Gửi</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Thư viện Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,267 +1,347 @@
 <!DOCTYPE html>
-<html lang="vi" class="h-full">
+<html lang="vi">
 <head>
-    <head>
-    <meta charset="UTF-8">
-        <title>EduSim Games - Trò Chơi Học Tập</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>夢のゲーム — Kho Game Dream World</title>
+  <link rel="icon" type="image/png" href="../images/logo_icon.png">
+  <link rel="apple-touch-icon" href="../images/logo_icon.png">
 
-        <!-- Thêm biểu tượng Favicon bên cạnh tên trang web -->
-        <link rel="icon" type="image/png" href="../logo.png">
-    </head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduSim Games - Trò Chơi Học Tập Tương Tác</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .game-card {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .game-card:hover {
-            transform: translateY(-8px);
-        }
-    </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <link rel="stylesheet" href="dream-theme.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-full flex flex-col selection:bg-purple-500 selection:text-white">
+<body data-sakura-count="14">
 
-    <!-- Header Navigation -->
-    <header class="sticky top-0 z-50 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <!-- Nút Quay lại EduSim -->
-            <a href="../" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-medium text-sm transition-all border border-slate-700">
-                <i class="fas fa-arrow-left"></i>
-                <span>Quay lại Trang Chủ EduSim</span>
-            </a>
+  <!-- Dream World Atmosphere -->
+  <div class="dw-backdrop"></div>
+  <img src="../images/hero_anime_2.jpg" alt="" class="bg-hero-art">
+  <div class="dw-sun-glow"></div>
 
-            <!-- Logo Game Hub -->
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/30">
-                    <i class="fas fa-gamepad text-xl"></i>
-                </div>
-                <span class="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                    EduSim GameHub
-                </span>
+  <div class="dw-floating-kanji">
+    <span class="dw-kanji dw-k1">遊</span>
+    <span class="dw-kanji dw-k2">夢</span>
+    <span class="dw-kanji dw-k3">勝</span>
+    <span class="dw-kanji dw-k4">星</span>
+  </div>
+
+  <!-- Header Navbar đồng bộ Trang Chính -->
+  <header class="dw-navbar">
+    <a href="../index.html" class="dw-brand">
+      <img src="../images/logo_icon.png" alt="Logo" class="dw-logo-img" onerror="this.src='../logo.png'">
+      <span>夢世界<span class="dw-logo-dot">.</span></span>
+    </a>
+
+    <nav class="dw-nav-center">
+      <a href="../index.html" class="dw-nav-link">HOME</a>
+      <a href="../index.html#cities" class="dw-nav-link">DISCOVER</a>
+      <a href="../game-cua-nlinh/index.html" class="dw-nav-link">GAME</a>
+      <a href="./ran_san_moi/index.html" class="dw-nav-link">RẮN SĂN MỒI</a>
+      <a href="#" class="dw-nav-link active">KHO GAME</a>
+    </nav>
+
+    <div class="dw-nav-right">
+      <button class="dw-icon-btn" id="soundToggle" title="Bật / Tắt âm thanh">
+        <i data-lucide="volume-2"></i>
+      </button>
+      <a href="../index.html" class="dw-pill-btn">
+        <i data-lucide="arrow-left"></i>
+        <span>TRANG CHÍNH</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Hub Content -->
+  <main class="hub-container">
+    <section class="hub-hero">
+      <div class="hero-kicker">
+        <span class="kicker-dot"></span>
+        <span>ゲームの世界 • HOANGNHATTUAN.GAME</span>
+      </div>
+      <h1 class="hub-title dw-gradient-text">DREAM ARCADE</h1>
+      <p class="hub-sub-jp">知恵と冒険のゲームワールド</p>
+      <p class="hub-desc">
+        Khám phá kho trò chơi 2D, hành động đối kháng và mô phỏng tương tác trực quan trong không gian Anime Dream World.
+      </p>
+    </section>
+
+    <!-- Filter & Search Bar -->
+    <section class="toolbar dw-glass">
+      <div class="filter-pills">
+        <button class="filter-btn active" data-filter="all">Tất Cả (7)</button>
+        <button class="filter-btn" data-filter="arcade">🐍 2D Arcade</button>
+        <button class="filter-btn" data-filter="hanh-dong">⚔️ Hành Động &amp; Đối Kháng</button>
+        <button class="filter-btn" data-filter="vat-ly">⚡ Vật Lý &amp; Thể Thao</button>
+        <button class="filter-btn" data-filter="giai-tri">🎧 Giải Trí</button>
+      </div>
+
+      <div class="search-box">
+        <i data-lucide="search" class="search-icon"></i>
+        <input type="text" id="gameSearch" placeholder="Tìm tên game, tác giả...">
+      </div>
+    </section>
+
+    <!-- Games Grid -->
+    <section class="games-grid" id="gamesGrid">
+
+      <!-- 01: Rắn Săn Mồi 2D Neon -->
+      <article class="game-card game-item dw-glass" data-category="arcade" data-search="ran san moi 2d neon snake arcade">
+        <div>
+          <div class="card-thumb">
+            <img
+              src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=85"
+              onerror="this.onerror=null;this.src='../images/hero_anime_2.jpg';"
+              alt="Rắn Săn Mồi 2D Neon">
+            <div class="thumb-overlay"></div>
+            <div class="badge-row">
+              <span class="cat-badge">2D Arcade</span>
+              <span class="hot-badge">MỚI ★</span>
             </div>
+            <span class="card-num-watermark">01</span>
+          </div>
 
-            <!-- Profile / Info -->
-            <div class="text-xs text-slate-400 hidden sm:block">
-                <i class="fas fa-trophy text-amber-400 mr-1"></i> Kho Game Tri Thức
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Content Area -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
-        <!-- Hero Banner -->
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-purple-900/60 via-slate-800 to-indigo-900/60 border border-purple-500/20 p-8 mb-10 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div class="space-y-3 max-w-2xl">
-                <span class="px-3 py-1 text-xs font-semibold uppercase tracking-wider text-purple-300 bg-purple-500/20 rounded-full border border-purple-500/30">
-                    Vừa học vừa chơi
-                </span>
-                <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                    Thử Thách Trí Tuệ & Giải Trí Học Tập
-                </h1>
-                <p class="text-slate-300 text-sm sm:text-base">
-                    Lựa chọn các trò chơi mô phỏng và câu hỏi ôn tập tương tác dưới đây để củng cố kiến thức môn học một cách thú vị nhất.
-                </p>
-            </div>
-            <div class="w-24 h-24 sm:w-32 sm:h-32 flex-shrink-0 flex items-center justify-center bg-purple-500/10 rounded-2xl border border-purple-500/30 animate-pulse">
-                <i class="fas fa-dice text-5xl sm:text-6xl text-purple-400"></i>
-            </div>
-        </div>
-
-        <!-- Filter Controls -->
-        <div class="flex flex-col sm:flex-row gap-4 items-center justify-between mb-8">
-            <div class="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0">
-                <button onclick="filterGames('all')" class="filter-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-purple-600 text-white transition-all whitespace-nowrap">
-                    Tất cả Game
-                </button>
-                <button onclick="filterGames('vat-ly')" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all whitespace-nowrap">
-                    <i class="fas fa-atom mr-1 text-blue-400"></i> Vật Lý
-                </button>
-                <button onclick="filterGames('hoa-hoc')" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all whitespace-nowrap">
-                    <i class="fas fa-flask mr-1 text-emerald-400"></i> Hóa Học
-                </button>
-                <button onclick="filterGames('sinh-hoc')" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all whitespace-nowrap">
-                    <i class="fas fa-dna mr-1 text-rose-400"></i> Sinh Học
-                </button>
-            </div>
-        </div>
-
-        <!-- Games Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
-            <!-- Game 1: Vật Lý -->
-            <div class="game-card game-item vat-ly bg-slate-800/80 border border-slate-700/80 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-purple-500/50 shadow-lg">
-                <div>
-                    <div class="h-44 bg-gradient-to-br from-blue-900 to-slate-900 flex items-center justify-center relative overflow-hidden">
-                        <i class="fas fa-car-side text-6xl text-blue-400/50 transform -rotate-12"></i>
-                        <span class="absolute top-3 left-3 px-2.5 py-1 text-xs font-semibold bg-blue-500/20 text-blue-300 rounded-md border border-blue-500/30">
-                            Vật Lý
-                        </span>
-                    </div>
-                    <div class="p-5 space-y-2">
-                        <h3 class="text-lg font-bold text-white"> Trốn Thoát Khỏi Teaming </h3>
-                        <p class="text-slate-400 text-xs leading-relaxed">
-                            Hù Linh Đắc
-                        </p>
-                    </div>
-                </div>
-                <div class="p-5 pt-0">
-                    <!-- Link tới file html game vật lý của bạn -->
-                    <a href="./doikhang/" class="block w-full text-center py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm transition-all shadow-md shadow-purple-600/30">
-                        <i class="fas fa-play mr-2"></i>Chơi Ngay
-                    </a>
-                </div>
-            </div>
-
-            <!-- Game 2: Hóa Học -->
-            <!-- Thẻ Game toàn bộ có thể nhấp chuột -->
-        <a href="./ngoclinh/moi_lien_he_cdtd_dao_dong_dong_pha.html" class="game-card game-item vat-ly bg-slate-800/80 border border-slate-700/80 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-purple-500/50 shadow-lg block">
+          <div class="card-content">
             <div>
-                <!-- Phần Hình ảnh -->
-                <!-- Phần Hình ảnh -->
-            <div class="h-44 relative overflow-hidden rounded-t-2xl">
-                 <!-- Ảnh hiển thị full khung -->
-                <img src="../images/bongda.jpg" alt="Vật Lý" class="w-full h-full object-cover">
-
-                    <!-- Nhãn Vật Lý đè lên ảnh -->
-                     <span class="absolute top-3 left-3 px-2.5 py-1 text-xs font-semibold bg-blue-500/30 text-blue-300 rounded-full border border-blue-500/40 backdrop-blur-md">
-                        Vật Lý
-                     </span>
-            </div>
-        
-                    
-                <div class="p-5 space-y-2">
-                    <h3 class="text-lg font-bold text-white">Mối liên hệ giữa dao động điều hòa và chuyển động tròn đều</h3>
-                    <p class="text-slate-400 text-xs leading-relaxed">
-                        Trương Bảo Ngọc Linh
-                    </p>
-                 </div>
-            </div>
-    
-                    <!-- Nút bấm -->
-                        <div class="p-5 pt-0">
-                             <div class="w-full text-center py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm transition-all shadow-md shadow-purple-600/30">
-                                <i class="fas fa-play mr-2"></i>Chơi Ngay
-                            </div>
-                         </div>
-        </a>
-            <a href="./ngoclinh/HAI DAO DONG LECH PHA_CHUAN.html" class="game-card game-item vat-ly bg-slate-800/80 border border-slate-700/80 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-purple-500/50 shadow-lg block">
-            <div>
-                <!-- Phần Hình ảnh -->
-                <!-- Phần Hình ảnh -->
-            <div class="h-44 relative overflow-hidden rounded-t-2xl">
-                 <!-- Ảnh hiển thị full khung -->
-                <img src="../images/bongda.jpg" alt="Vật Lý" class="w-full h-full object-cover">
-
-                    <!-- Nhãn Vật Lý đè lên ảnh -->
-                     <span class="absolute top-3 left-3 px-2.5 py-1 text-xs font-semibold bg-blue-500/30 text-blue-300 rounded-full border border-blue-500/40 backdrop-blur-md">
-                        Vật Lý
-                     </span>
-            </div>
-        
-                    
-                <div class="p-5 space-y-2">
-                    <h3 class="text-lg font-bold text-white">Hai dao động lệch pha </h3>
-                    <p class="text-slate-400 text-xs leading-relaxed">
-                        Trương Bảo Ngọc Linh
-                    </p>
-                 </div>
-            </div>
-    
-                    <!-- Nút bấm -->
-                        <div class="p-5 pt-0">
-                             <div class="w-full text-center py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm transition-all shadow-md shadow-purple-600/30">
-                                <i class="fas fa-play mr-2"></i>Chơi Ngay
-                            </div>
-                         </div>
-        </a>
-
-            <!-- Game 3: Sinh Học -->
-            <div class="game-card game-item sinh-hoc bg-slate-800/80 border border-slate-700/80 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-purple-500/50 shadow-lg">
-                <div>
-                    <div class="h-44 bg-gradient-to-br from-rose-900 to-slate-900 flex items-center justify-center relative overflow-hidden">
-                        <i class="fas fa-puzzle-piece text-6xl text-rose-400/50"></i>
-                        <span class="absolute top-3 left-3 px-2.5 py-1 text-xs font-semibold bg-rose-500/20 text-rose-300 rounded-md border border-rose-500/30">
-                            Sinh Học
-                        </span>
-                    </div>
-                    <div class="p-5 space-y-2">
-                        <h3 class="text-lg font-bold text-white">DỐI KHÁNG HAI NGƯỜI</h3>
-                        <p class="text-slate-400 text-xs leading-relaxed">
-                            Hù Linh Đắc
-                        </p>
-                    </div>
-                </div>
-                <div class="p-5 pt-0">
-                    <!-- Link tới file html game sinh học của bạn -->
-                    <a href="./doi_khang-hai/" class="block w-full text-center py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm transition-all shadow-md shadow-purple-600/30">
-                        <i class="fas fa-play mr-2"></i>Chơi Ngay
-                    </a>
-                </div>
-            </div>
-            <div class="game-card game-item sinh-hoc bg-slate-800/80 border border-slate-700/80 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-purple-500/50 shadow-lg">
-                <div>
-                    <div class="h-44 bg-gradient-to-br from-rose-900 to-slate-900 flex items-center justify-center relative overflow-hidden">
-                        <i class="fas fa-puzzle-piece text-6xl text-rose-400/50"></i>
-                        <span class="absolute top-3 left-3 px-2.5 py-1 text-xs font-semibold bg-rose-500/20 text-rose-300 rounded-md border border-rose-500/30">
-                            Giải Trí
-                        </span>
-                    </div>
-                    <div class="p-5 space-y-2">
-                        <h3 class="text-lg font-bold text-white">Trang Nghe Nhạc</h3>
-                        <p class="text-slate-400 text-xs leading-relaxed">
-                            Đinh Kiến Huy
-                        </p>
-                    </div>
-                </div>
-                <div class="p-5 pt-0">
-                    <!-- Link tới file html game sinh học của bạn -->
-                    <a href="../du_an_tu_tao/nghe_nhac/" class="block w-full text-center py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm transition-all shadow-md shadow-purple-600/30">
-                        <i class="fas fa-play mr-2"></i>Chơi Ngay
-                    </a>
-                </div>
+              <p class="card-jp">ネオンスネーク • 2D ARCADE</p>
+              <h3 class="card-title">Rắn Săn Mồi 2D Neon</h3>
+              <p class="card-desc">
+                Điều khiển chú rắn ánh sáng săn táo năng lượng, sao hoàng kim và tinh thể X2 qua 3 chế độ: Cổ Điển, Xuyên Tường và Mê Cung.
+              </p>
             </div>
 
+            <div class="card-footer">
+              <span class="author-meta"><i data-lucide="sparkles"></i> Dream World Studio</span>
+              <a href="./ran_san_moi/index.html" class="play-btn">
+                <i data-lucide="play"></i> CHƠI NGAY
+              </a>
+            </div>
+          </div>
         </div>
-    </main>
+      </article>
 
-    <!-- Footer -->
-    <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
-        <p>© EduSim Game Hub - Hệ thống Trò chơi Giáo dục Tương tác</p>
-    </footer>
+      <!-- 02: Hoang Thiên Đế - Côn Bằng Pháp -->
+      <article class="game-card game-item dw-glass" data-category="hanh-dong" data-search="hoang thien de con bang phap nhap vai tien hiep">
+        <div>
+          <div class="card-thumb">
+            <img
+              src="https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=900&q=85"
+              onerror="this.onerror=null;this.src='../game-cua-nlinh/image_780750.jpg';"
+              alt="Hoang Thiên Đế — Côn Bằng Pháp">
+            <div class="thumb-overlay"></div>
+            <div class="badge-row">
+              <span class="cat-badge">Nhập Vai 2D</span>
+              <span class="hot-badge">SIÊU PHẨM</span>
+            </div>
+            <span class="card-num-watermark">02</span>
+          </div>
 
-    <!-- Filter Script -->
-    <script>
-        function filterGames(category) {
-            const items = document.querySelectorAll('.game-item');
-            const buttons = document.querySelectorAll('.filter-btn');
+          <div class="card-content">
+            <div>
+              <p class="card-jp">荒天帝 • FANTASY RPG</p>
+              <h3 class="card-title">Hoang Thiên Đế — Côn Bằng Pháp</h3>
+              <p class="card-desc">
+                Đại chiến thế giới thái cổ, đột phá cảnh giới tu vi, thi triển Côn Bằng Pháp 3 giai đoạn và khai mở Lãnh Địa Vũ Trụ.
+              </p>
+            </div>
 
-            buttons.forEach(btn => {
-                btn.classList.remove('bg-purple-600', 'text-white');
-                btn.classList.add('bg-slate-800', 'text-slate-300');
-            });
+            <div class="card-footer">
+              <span class="author-meta"><i data-lucide="user"></i> Ngọc Linh</span>
+              <a href="../game-cua-nlinh/index.html" class="play-btn">
+                <i data-lucide="play"></i> CHƠI NGAY
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
 
-            event.currentTarget.classList.remove('bg-slate-800', 'text-slate-300');
-            event.currentTarget.classList.add('bg-purple-600', 'text-white');
+      <!-- 03: Đá Bóng Haxball Pro -->
+      <article class="game-card game-item dw-glass" data-category="vat-ly" data-search="da bong haxball pro bong da the thao vat ly hu linh dac">
+        <div>
+          <div class="card-thumb">
+            <img
+              src="https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?auto=format&fit=crop&w=900&q=85"
+              onerror="this.onerror=null;this.src='../images/bongda.jpg';"
+              alt="Siêu Cúp Đá Bóng Haxball Pro">
+            <div class="thumb-overlay"></div>
+            <div class="badge-row">
+              <span class="cat-badge">Thể Thao • Vật Lý</span>
+              <span class="hot-badge">HOT</span>
+            </div>
+            <span class="card-num-watermark">03</span>
+          </div>
 
-            items.forEach(item => {
-                if (category === 'all' || item.classList.contains(category)) {
-                    item.style.display = 'flex';
-                } else {
-                    item.style.display = 'none';
-                }
-            });
-        }
-    </script>
+          <div class="card-content">
+            <div>
+              <p class="card-jp">サッカー • SPORTS PHYSICS</p>
+              <h3 class="card-title">Siêu Cúp Đá Bóng — Haxball Pro</h3>
+              <p class="card-desc">
+                Tranh tài trên sân cỏ rực sáng ánh đèn đêm với cơ chế va chạm vật lý chân thực, hỗ trợ đấu đội hình sôi động.
+              </p>
+            </div>
+
+            <div class="card-footer">
+              <span class="author-meta"><i data-lucide="user"></i> Hù Linh Đắc</span>
+              <a href="./dabongd/index.html" class="play-btn">
+                <i data-lucide="play"></i> CHƠI NGAY
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 04: Đối Kháng Hai Người - Cyber Fighters -->
+      <article class="game-card game-item dw-glass" data-category="hanh-dong" data-search="doi khang hai nguoi cyber fighters 2p hu linh dac">
+        <div>
+          <div class="card-thumb">
+            <img
+              src="https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=900&q=85"
+              onerror="this.onerror=null;this.src='../images/hero_anime_3.jpg';"
+              alt="Đối Kháng Hai Người Cyber Fighters">
+            <div class="thumb-overlay"></div>
+            <div class="badge-row">
+              <span class="cat-badge">Đối Kháng 2P</span>
+            </div>
+            <span class="card-num-watermark">04</span>
+          </div>
+
+          <div class="card-content">
+            <div>
+              <p class="card-jp">サイバーファイター • 2P VERSUS</p>
+              <h3 class="card-title">Đối Kháng Hai Người — Cyber Fighters</h3>
+              <p class="card-desc">
+                So tài kỹ năng cùng bạn bè ngay trên một bàn phím với nhịp độ chiến đấu tốc độ cao và hiệu ứng chiêu thức mãn nhãn.
+              </p>
+            </div>
+
+            <div class="card-footer">
+              <span class="author-meta"><i data-lucide="user"></i> Hù Linh Đắc</span>
+              <a href="./doi_khang-hai/index.html" class="play-btn">
+                <i data-lucide="play"></i> CHƠI NGAY
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 05: Trốn Thoát Khỏi Teaming -->
+      <article class="game-card game-item dw-glass" data-category="hanh-dong vat-ly" data-search="tron thoat khoi teaming sinh ton hu linh dac">
+        <div>
+          <div class="card-thumb">
+            <img
+              src="https://images.unsplash.com/photo-1616588589676-62b3bd4ff6d2?auto=format&fit=crop&w=900&q=85"
+              onerror="this.onerror=null;this.src='../images/night_stars.jpg';"
+              alt="Trốn Thoát Khỏi Teaming">
+            <div class="thumb-overlay"></div>
+            <div class="badge-row">
+              <span class="cat-badge">Sinh Tồn • Vật Lý</span>
+            </div>
+            <span class="card-num-watermark">05</span>
+          </div>
+
+          <div class="card-content">
+            <div>
+              <p class="card-jp">脱出ゲーム • SURVIVAL ESCAPE</p>
+              <h3 class="card-title">Trốn Thoát Khỏi Teaming</h3>
+              <p class="card-desc">
+                Vận dụng phản xạ nhạy bén và tư duy di chuyển khéo léo để vượt qua căn phòng tối đầy thử thách kịch tính.
+              </p>
+            </div>
+
+            <div class="card-footer">
+              <span class="author-meta"><i data-lucide="user"></i> Hù Linh Đắc</span>
+              <a href="./doikhang/index.html" class="play-btn">
+                <i data-lucide="play"></i> CHƠI NGAY
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 06: Mô Phỏng Dao Động Điều Hòa -->
+      <article class="game-card game-item dw-glass" data-category="vat-ly" data-search="mo phong hai dao dong lech pha vat ly ngoc linh">
+        <div>
+          <div class="card-thumb">
+            <img
+              src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=85"
+              onerror="this.onerror=null;this.src='../images/ocean_anime.jpg';"
+              alt="Mô Phỏng Hai Dao Động Lệch Pha">
+            <div class="thumb-overlay"></div>
+            <div class="badge-row">
+              <span class="cat-badge">Mô Phỏng Vật Lý</span>
+            </div>
+            <span class="card-num-watermark">06</span>
+          </div>
+
+          <div class="card-content">
+            <div>
+              <p class="card-jp">物理シミュレーション • PHYSICS LAB</p>
+              <h3 class="card-title">Mô Phỏng Hai Dao Động Lệch Pha</h3>
+              <p class="card-desc">
+                Trực quan hóa đường tròn lượng giác, độ lệch pha và xác định chính xác thời điểm hai vật gặp nhau trong dao động điều hòa.
+              </p>
+            </div>
+
+            <div class="card-footer">
+              <span class="author-meta"><i data-lucide="atom"></i> Tổ Vật Lý</span>
+              <a href="./ngoclinh/HAI%20DAO%20DONG%20LECH%20PHA_CHUAN.html" class="play-btn">
+                <i data-lucide="play"></i> MỞ MÔ PHỎNG
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 07: Trang Nghe Nhạc Giải Trí -->
+      <article class="game-card game-item dw-glass" data-category="giai-tri" data-search="trang nghe nhac giai tri dinh kien huy chill">
+        <div>
+          <div class="card-thumb">
+            <img
+              src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85"
+              onerror="this.onerror=null;this.src='../images/sakura.jpg';"
+              alt="Không Gian Nghe Nhạc Giải Trí">
+            <div class="thumb-overlay"></div>
+            <div class="badge-row">
+              <span class="cat-badge">Âm Nhạc • Chill</span>
+            </div>
+            <span class="card-num-watermark">07</span>
+          </div>
+
+          <div class="card-content">
+            <div>
+              <p class="card-jp">音楽ラウンジ • MUSIC LOUNGE</p>
+              <h3 class="card-title">Không Gian Nghe Nhạc Giải Trí</h3>
+              <p class="card-desc">
+                Thư giãn sau những giờ học và thi đấu căng thẳng với giai điệu âm nhạc êm dịu trong không gian đậm chất nghệ thuật.
+              </p>
+            </div>
+
+            <div class="card-footer">
+              <span class="author-meta"><i data-lucide="headphones"></i> Đinh Kiến Huy</span>
+              <a href="../du_an_tu_tao/nghe_nhac/" class="play-btn">
+                <i data-lucide="play"></i> TRẢI NGHIỆM
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="empty-state" id="emptyState">
+        Không tìm thấy trò chơi nào khớp với từ khóa của bạn.
+      </div>
+    </section>
+  </main>
+
+  <footer class="hub-footer">
+    夢の世界 • DREAM WORLD ARCADE — KHO GAME TRI THỨC &amp; GIẢI TRÍ
+  </footer>
+
+  <script src="dream-fx.js"></script>
+  <script src="hub.js"></script>
 </body>
 </html>

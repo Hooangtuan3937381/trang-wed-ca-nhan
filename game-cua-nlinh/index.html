@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hoàng Thiên Đế — Côn Bằng Pháp | Dream World</title>
+  <link rel="icon" type="image/png" href="../images/logo_icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Outfit:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Video intro Lãnh Địa Vũ Trụ -->
+    <video id="introVideo" preload="auto">
+      <source src="intro.mp4" type="video/mp4">
+    </video>
+
+    <!-- Khung thông tin HUD người chơi chuẩn Dream World -->
+    <div class="hud-panel">
+      <div class="hud-header-row">
+        <div class="hud-title">HOANG THIÊN ĐẾ</div>
+        <span class="hud-kicker">荒天帝 • 夢世界</span>
+      </div>
+      <div class="hud-sub" id="hudStage">Tu Vi: Tôn Giả Cảnh</div>
+
+      <div class="bars-group">
+        <div class="bar-row">
+          <span>HP</span>
+          <div class="bar-wrap">
+            <div class="hp-bar-fill" id="hpFill"></div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span>EXP</span>
+          <div class="bar-wrap">
+            <div class="exp-bar-fill" id="expFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-skill-info">
+        <div><strong>[SPACE]</strong> Côn Bằng Pháp (3 Giai Đoạn) — <span id="skillCdTxt" class="cd-ready">Sẵn sàng</span></div>
+        <div><strong>[E]</strong> Lãnh Địa Vũ Trụ + Intro — <span id="domainCdTxt" class="cd-ready">Sẵn sàng</span></div>
+      </div>
+    </div>
+
+    <!-- Hướng dẫn điều khiển ở góc trên -->
+    <div class="top-controls-info">
+      <div class="info-badge">Di chuyển: <strong>W, A, S, D</strong> / <strong>Mũi tên</strong></div>
+      <div class="info-badge">Toàn màn hình: <strong>F</strong></div>
+    </div>
+
+    <!-- Điều hướng quay lại Trang Chính & Kho Game -->
+    <div class="nav-overlay-left">
+      <a href="../index.html" class="btn-back-home">← Trang Chủ Chính</a>
+      <a href="../game/index.html" class="btn-back-home">🎮 Kho Game</a>
+    </div>
+
+    <!-- Nút kỹ năng & Âm thanh -->
+    <div class="controls-overlay">
+      <button class="game-btn" id="btnSound">🔊 Âm thanh</button>
+      <button class="game-btn" id="btnSkill">Côn Bằng [SPACE]</button>
+      <button class="game-btn" id="btnDomain">Lãnh Địa [E]</button>
+      <button class="game-btn btn-fs" id="btnFullscreen">⛶ Toàn Màn Hình [F]</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

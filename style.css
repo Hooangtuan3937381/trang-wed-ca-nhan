@@ -1,0 +1,677 @@
+/* ============================================
+   ANIME DREAM WORLD — 夢の世界
+   Image-based Hero with Anime UI
+   ============================================ */
+
+:root {
+  --accent-primary: #ff6b9d;
+  --accent-secondary: #c084fc;
+  --accent-glow: rgba(255, 107, 157, 0.5);
+  --text-white: #ffffff;
+  --text-dim: rgba(255, 255, 255, 0.6);
+  --card-border-active: rgba(255, 107, 157, 0.9);
+  --card-border-inactive: rgba(255, 255, 255, 0.12);
+  --transition-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; cursor: default; }
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  font-family: 'Outfit', 'Noto Sans JP', sans-serif;
+  background: #050010;
+  color: var(--text-white);
+  user-select: none;
+}
+
+/* ==========================================
+   1. Sky Background
+   ========================================== */
+.sky-background {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  z-index: 0;
+  background: linear-gradient(180deg, #0a0020 0%, #1a0a3e 30%, #2d1b5e44 55%, #ff6b9d15 75%, #050010 100%);
+  transition: background 1.8s ease;
+}
+
+.sun-glow {
+  position: absolute;
+  top: 25%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 900px; height: 550px;
+  background: radial-gradient(ellipse at center, rgba(255,107,157,0.18) 0%, rgba(192,132,252,0.08) 40%, transparent 70%);
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 1;
+  transition: all 1.5s ease;
+}
+
+/* ==========================================
+   2. HERO IMAGE (thay thế 3D)
+   ========================================== */
+.hero-image-container {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.hero-image {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.08);
+  transition: opacity 1.5s ease, transform 8s ease;
+  will-change: opacity, transform;
+  filter: brightness(0.55) saturate(1.3) contrast(1.05);
+}
+
+.hero-image.active {
+  opacity: 1;
+  transform: scale(1.0);
+}
+
+/* Anime-style color overlay */
+.hero-image-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(26, 10, 62, 0.45) 0%,
+    rgba(255, 107, 157, 0.08) 40%,
+    rgba(192, 132, 252, 0.1) 60%,
+    rgba(5, 0, 16, 0.7) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: normal;
+  transition: background 1.5s ease;
+}
+
+/* Vignette effect */
+.hero-image-vignette {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(5,0,16,0.6) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ==========================================
+   3. Atmosphere Fog (bottom)
+   ========================================== */
+.atmosphere-fog {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100vw; height: 45vh;
+  background: linear-gradient(0deg, rgba(5,0,16,0.95) 0%, rgba(5,0,16,0.4) 50%, transparent 100%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ==========================================
+   4. Sakura Petals
+   ========================================== */
+.sakura-container {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  pointer-events: none;
+  z-index: 6;
+  overflow: hidden;
+}
+
+.sakura-petal {
+  position: absolute;
+  top: -30px;
+  width: 12px; height: 12px;
+  background: radial-gradient(ellipse at 30% 30%, #ffb7d5 0%, #ff6b9d 50%, #ff4081 100%);
+  border-radius: 50% 0 50% 0;
+  opacity: 0.7;
+  animation: sakuraFall linear infinite;
+  filter: blur(0.3px);
+  box-shadow: 0 0 8px rgba(255,107,157,0.4);
+}
+
+@keyframes sakuraFall {
+  0% { transform: translateY(-30px) rotate(0deg) translateX(0); opacity: 0; }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.5; }
+  100% { transform: translateY(100vh) rotate(720deg) translateX(120px); opacity: 0; }
+}
+
+/* ==========================================
+   5. Floating Kanji
+   ========================================== */
+.floating-kanji {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.kanji {
+  position: absolute;
+  font-family: 'Noto Sans JP', serif;
+  font-weight: 900;
+  color: rgba(255,255,255,0.03);
+  font-size: clamp(5rem, 12vw, 14rem);
+  animation: floatKanji 20s ease-in-out infinite;
+}
+
+.k1 { top: 8%; left: 5%; animation-delay: 0s; }
+.k2 { top: 28%; right: 8%; animation-delay: -4s; }
+.k3 { top: 55%; left: 12%; animation-delay: -8s; }
+.k4 { top: 72%; right: 18%; animation-delay: -12s; }
+.k5 { top: 12%; left: 58%; animation-delay: -16s; }
+
+@keyframes floatKanji {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-20px) rotate(2deg); }
+  50% { transform: translateY(10px) rotate(-1deg); }
+  75% { transform: translateY(-15px) rotate(1deg); }
+}
+
+/* ==========================================
+   6. Custom Cursor — Pink Anime
+   ========================================== */
+.cursor-dot {
+  position: fixed;
+  width: 7px; height: 7px;
+  background: #ff6b9d;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 12px #ff6b9d, 0 0 25px rgba(255,107,157,0.6);
+  transition: transform 0.05s linear;
+}
+
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(255,107,157,0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: width 0.25s, height 0.25s, border-color 0.25s, transform 0.1s ease-out;
+}
+
+/* ==========================================
+   7. Navbar
+   ========================================== */
+.hero-viewport {
+  position: relative;
+  width: 100vw; height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.navbar {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 48px;
+  z-index: 20;
+}
+
+.brand-logo {
+  font-family: 'Noto Sans JP', serif;
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #fff;
+  text-decoration: none;
+  text-shadow: 0 0 20px rgba(255,107,157,0.5);
+  transition: text-shadow 0.3s;
+}
+
+.brand-logo:hover {
+  text-shadow: 0 0 30px rgba(255,107,157,0.8), 0 0 60px rgba(192,132,252,0.4);
+}
+
+.logo-dot { color: #ff6b9d; }
+
+.navbar-center {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+.nav-item {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  transition: color 0.3s, text-shadow 0.3s;
+  padding: 6px 0;
+}
+
+.nav-item:hover, .nav-item.active {
+  color: #fff;
+  text-shadow: 0 0 15px rgba(255,107,157,0.5);
+}
+
+.nav-item.active { border-bottom: 2px solid #ff6b9d; }
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.icon-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: rgba(255,107,157,0.08);
+  border: 1px solid rgba(255,107,157,0.2);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: all 0.3s;
+  backdrop-filter: blur(8px);
+}
+
+.icon-btn:hover {
+  background: rgba(255,107,157,0.25);
+  border-color: #ff6b9d;
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(255,107,157,0.3);
+}
+
+.icon-btn i { width: 17px; height: 17px; }
+
+/* ==========================================
+   8. Hero Typography
+   ========================================== */
+.hero-central-text {
+  position: absolute;
+  top: 38%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  text-align: center;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.main-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(4rem, 9.5vw, 9.5rem);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: 8px;
+  color: #fff;
+  opacity: 0.95;
+  text-transform: uppercase;
+}
+
+.main-title .line-1 {
+  letter-spacing: 16px;
+  background: linear-gradient(135deg, #ffffff 0%, #ffb7d5 50%, #c084fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 0 30px rgba(255,107,157,0.3));
+}
+
+.main-title .line-2 {
+  letter-spacing: 12px;
+  background: linear-gradient(135deg, #c084fc 0%, #ff6b9d 50%, #ffffff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 0 30px rgba(192,132,252,0.3));
+}
+
+.sub-caption {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 6px;
+  color: rgba(255,183,213,0.85);
+  font-weight: 500;
+  margin-top: 22px;
+  text-shadow: 0 0 15px rgba(255,107,157,0.3);
+}
+
+.sub-caption-vi {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+  font-weight: 400;
+  margin-top: 8px;
+  text-transform: uppercase;
+}
+
+/* ==========================================
+   9. Center Play Button
+   ========================================== */
+.center-play-btn {
+  position: absolute;
+  top: 52%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b9d 0%, #c084fc 100%);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 15;
+  box-shadow: 0 0 35px rgba(255,107,157,0.5), 0 0 70px rgba(192,132,252,0.2);
+  transition: transform 0.3s var(--transition-smooth), box-shadow 0.3s;
+}
+
+.center-play-btn:hover {
+  transform: translate(-50%, -50%) scale(1.15);
+  box-shadow: 0 0 55px rgba(255,107,157,0.7), 0 0 110px rgba(192,132,252,0.4);
+}
+
+.play-icon-triangle {
+  width: 0; height: 0;
+  border-top: 13px solid transparent;
+  border-bottom: 13px solid transparent;
+  border-left: 20px solid #fff;
+  margin-left: 5px;
+  filter: drop-shadow(0 0 5px rgba(255,255,255,0.5));
+}
+
+.play-pulse-ring {
+  position: absolute;
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,107,157,0.6);
+  animation: pulseRing 2s infinite ease-out;
+  pointer-events: none;
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* ==========================================
+   10. Bottom Cards
+   ========================================== */
+.bottom-gallery-container {
+  position: absolute;
+  bottom: 24px; left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  z-index: 20;
+  padding: 0 24px;
+}
+
+.gallery-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  max-width: 1100px;
+}
+
+.gallery-card {
+  position: relative;
+  width: 220px; height: 125px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid var(--card-border-inactive);
+  background: rgba(10,5,25,0.6);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  transition: transform 0.35s var(--transition-smooth), border-color 0.35s, box-shadow 0.35s;
+}
+
+.gallery-card:hover {
+  transform: translateY(-8px) scale(1.04);
+  border-color: rgba(255,107,157,0.5);
+  box-shadow: 0 0 30px rgba(255,107,157,0.2), 0 15px 35px rgba(0,0,0,0.6);
+}
+
+.gallery-card.active {
+  border-color: var(--card-border-active);
+  box-shadow: 0 0 30px rgba(255,107,157,0.4), 0 15px 35px rgba(0,0,0,0.6);
+  transform: translateY(-4px);
+}
+
+.card-img-wrap { width: 100%; height: 100%; }
+
+.card-img-wrap img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+  filter: brightness(0.8) saturate(1.2);
+}
+
+.gallery-card:hover .card-img-wrap img {
+  transform: scale(1.12);
+  filter: brightness(1) saturate(1.3);
+}
+
+.card-overlay {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%; height: 100%;
+  background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.75) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 14px;
+}
+
+.card-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.7);
+  font-family: monospace;
+}
+
+.card-info h4 {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff;
+  margin-bottom: 2px;
+  text-shadow: 0 0 10px rgba(255,107,157,0.3);
+}
+
+.card-info p {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+/* Status Bar */
+.location-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 900px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+  padding: 4px 8px;
+}
+
+.status-left { display: flex; align-items: center; gap: 8px; }
+
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #ff6b9d;
+  box-shadow: 0 0 12px #ff6b9d;
+  animation: pulseAnim 2s infinite ease-in-out;
+}
+
+@keyframes pulseAnim {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.5); }
+}
+
+/* ==========================================
+   11. Responsive
+   ========================================== */
+@media (max-width: 900px) {
+  .navbar { padding: 20px 24px; }
+  .navbar-center { display: none; }
+  .main-title { font-size: 3.6rem; letter-spacing: 3px; }
+  .gallery-card { width: 155px; height: 100px; }
+  .center-play-btn { width: 58px; height: 58px; }
+}
+
+@media (max-width: 650px) {
+  .gallery-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .gallery-card { width: 100%; height: 90px; }
+  .location-status-bar { flex-direction: column; gap: 4px; text-align: center; }
+  .sub-caption { font-size: 0.8rem; letter-spacing: 3px; }
+}
+
+/* ==========================================
+   12. Cities Info Section
+   ========================================== */
+.scroll-cue {
+  position: absolute;
+  bottom: 4px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 21;
+  display: flex; flex-direction: column; align-items: center;
+  font-size: 0.62rem; letter-spacing: 3px;
+  color: var(--text-dim);
+  animation: cueBounce 2s infinite ease-in-out;
+  pointer-events: none;
+}
+.scroll-cue i { width: 16px; height: 16px; }
+@keyframes cueBounce {
+  0%, 100% { transform: translate(-50%, 0); opacity: 0.8; }
+  50% { transform: translate(-50%, 5px); opacity: 0.4; }
+}
+
+.cities-section {
+  position: relative;
+  z-index: 30;
+  padding: 100px 48px 40px;
+  background: linear-gradient(180deg, #050010 0%, #120726 50%, #050010 100%);
+}
+
+.section-head { text-align: center; max-width: 700px; margin: 0 auto 56px; }
+.section-kicker {
+  font-family: 'Noto Sans JP', sans-serif;
+  letter-spacing: 5px; font-size: 0.8rem;
+  color: #ff6b9d; margin-bottom: 14px;
+}
+.section-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+  font-weight: 700;
+  background: linear-gradient(135deg, #fff 0%, #ffb7d5 50%, #c084fc 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.section-desc { margin-top: 14px; color: var(--text-dim); font-size: 0.95rem; }
+
+.cities-grid {
+  max-width: 1200px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+  gap: 28px;
+}
+
+.city-card {
+  display: flex;
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,107,157,0.15);
+  backdrop-filter: blur(12px);
+  transition: transform 0.4s var(--transition-smooth), border-color 0.4s, box-shadow 0.4s;
+}
+.city-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255,107,157,0.6);
+  box-shadow: 0 0 35px rgba(255,107,157,0.2), 0 20px 40px rgba(0,0,0,0.5);
+}
+.city-img { flex: 0 0 38%; overflow: hidden; }
+.city-img img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: saturate(1.2) brightness(0.9);
+  transition: transform 0.6s ease;
+}
+.city-card:hover .city-img img { transform: scale(1.1); }
+
+.city-body { padding: 22px 24px; }
+.city-tag {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 0.72rem; letter-spacing: 2px; color: #c084fc;
+}
+.city-body h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.6rem; margin: 6px 0 2px;
+}
+.city-sub { color: #ffb7d5; font-size: 0.8rem; letter-spacing: 1px; margin-bottom: 10px; }
+.city-text { font-size: 0.86rem; line-height: 1.6; color: rgba(255,255,255,0.78); margin-bottom: 12px; }
+.city-facts { list-style: none; font-size: 0.78rem; line-height: 1.7; color: var(--text-dim); }
+.city-facts b { color: #fff; font-weight: 600; }
+
+.site-footer {
+  text-align: center; margin-top: 70px; padding: 24px 0 8px;
+  font-size: 0.75rem; letter-spacing: 2px; color: rgba(255,255,255,0.4);
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+@media (max-width: 600px) {
+  .cities-section { padding: 70px 18px 30px; }
+  .cities-grid { grid-template-columns: 1fr; }
+  .city-card { flex-direction: column; }
+  .city-img { flex: none; height: 180px; }
+}
+
+/* Logo image */
+.brand-logo { display: inline-flex; align-items: center; gap: 10px; }
+.logo-img {
+  width: 44px; height: 44px;
+  object-fit: contain;
+  border-radius: 10px;
+  filter: drop-shadow(0 0 10px rgba(192,132,252,0.6));
+  transition: transform 0.3s var(--transition-smooth), filter 0.3s;
+}
+.brand-logo:hover .logo-img {
+  transform: scale(1.12) rotate(-4deg);
+  filter: drop-shadow(0 0 16px rgba(255,107,157,0.8));
+}

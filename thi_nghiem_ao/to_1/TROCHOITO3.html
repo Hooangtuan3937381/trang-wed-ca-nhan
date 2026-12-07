@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giải Cứu Trạm Vũ Trụ | Vật lý 11</title>
+<style>
+:root{
+  --bg:#050816;--panel:#101a32;--panel2:#152342;--cyan:#54eaff;
+  --blue:#6388ff;--gold:#ffd166;--text:#f3f7ff;--muted:#a8b8d8;
+  --green:#52e0a0;--red:#ff647c;--line:#31476f;
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+background:radial-gradient(ellipse at 50% -15%,#1e4c7d 0%,#101b38 32%,#050816 72%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.42;background-image:
+radial-gradient(2px 2px at 12% 22%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 76% 16%,#fff 50%,transparent 60%),
+radial-gradient(2px 2px at 89% 71%,#a9eaff 50%,transparent 60%),radial-gradient(1px 1px at 36% 82%,#fff 50%,transparent 60%),
+radial-gradient(1px 1px at 59% 45%,#fff 50%,transparent 60%),radial-gradient(2px 2px at 7% 67%,#a9eaff 50%,transparent 60%)}
+button{font:inherit}
+header{position:relative;text-align:center;padding:22px 16px 8px}
+.kicker{font-size:.72rem;letter-spacing:.25em;font-weight:900;color:var(--cyan)}
+h1{font-size:clamp(1.7rem,4vw,3.1rem);line-height:1.1;margin:9px 0;color:#f4fbff;text-shadow:0 0 25px #54eaff70}
+h1 span{color:var(--cyan)}
+.subtitle{color:var(--muted);margin:0 auto;max-width:740px;font-size:.94rem;line-height:1.5}
+.wrap{width:min(1160px,95vw);margin:0 auto 24px;position:relative}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+.stat{border:1px solid #54eaff35;background:#0c1530dc;border-radius:13px;padding:10px 14px;box-shadow:inset 0 0 18px #54eaff08}
+.stat small{display:block;color:var(--muted);font-size:.69rem;letter-spacing:.08em;text-transform:uppercase}
+.stat strong{display:block;font-size:1.2rem;color:var(--gold);margin-top:3px}
+.meter-panel{background:#0b142bde;border:1px solid var(--line);border-radius:15px;padding:13px 16px;margin-bottom:14px}
+.meter-top{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:.86rem;margin-bottom:8px}
+.meter-top strong{color:var(--cyan)}
+.meter{height:11px;background:#26314b;border-radius:99px;overflow:hidden;border:1px solid #435577}
+.meter-fill{height:100%;width:45%;background:linear-gradient(90deg,#ff647c,#ffd166,#52e0a0);border-radius:99px;transition:width .45s}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:stretch}
+.card{background:linear-gradient(145deg,#14213fef,#0b1329f5);border:1px solid #32476d;border-radius:17px;box-shadow:0 15px 35px #0005;overflow:hidden}
+.card-head{padding:12px 16px;border-bottom:1px solid #2a3b5e;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-head h2{font-size:.88rem;letter-spacing:.09em;margin:0;color:var(--cyan)}
+.tag{font-size:.7rem;color:#d5e2ff;border:1px solid #425c88;padding:5px 9px;border-radius:99px;background:#ffffff08;white-space:nowrap}
+.station-body{padding:15px}
+.station-visual{height:220px;border-radius:13px;border:1px solid #395a87;position:relative;overflow:hidden;
+background:radial-gradient(ellipse at 50% 48%,#1e4770 0%,#122846 42%,#080f22 78%)}
+.planet{position:absolute;width:145px;height:145px;left:50%;top:49%;transform:translate(-50%,-50%);border-radius:50%;
+background:radial-gradient(circle at 32% 28%,#a2f5ff,#3985c6 28%,#19406f 60%,#09152d 78%);
+box-shadow:0 0 35px #54eaff55,inset -20px -15px 25px #030918}
+.orbit{position:absolute;left:50%;top:50%;width:290px;height:85px;border:1px solid #54eaff88;border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg)}
+.station{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:2rem;filter:drop-shadow(0 0 10px #54eaff);z-index:2}
+.solar{position:absolute;left:calc(50% - 78px);top:calc(50% - 8px);width:42px;height:16px;border:1px solid #73dfff;background:repeating-linear-gradient(90deg,#245b9a 0 7px,#65caff 7px 9px);transform:rotate(-18deg);z-index:1}
+.solar.right{left:calc(50% + 36px)}
+.warning{position:absolute;top:12px;left:13px;color:#ff9aa9;font-size:.7rem;font-weight:900;letter-spacing:.1em;animation:pulse 1.6s infinite}
+.signal{position:absolute;right:13px;top:12px;font-size:.7rem;color:#b7c9e9}
+.planet-label{position:absolute;bottom:11px;left:0;right:0;text-align:center;color:#a7eafa;font-size:.7rem;letter-spacing:.14em}
+.station-caption{text-align:center;color:var(--muted);font-size:.78rem;margin:10px 0 0;line-height:1.45}
+.mission{margin-top:12px;border:1px solid #54eaff2b;background:#071025;border-radius:12px;padding:11px 13px}
+.mission strong{display:block;color:var(--gold);font-size:.8rem;margin-bottom:4px}
+.mission p{margin:0;color:#c6d4ef;font-size:.84rem;line-height:1.5}
+.systems{padding:13px;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.system{border:1px solid #32476d;border-radius:12px;background:#091329;padding:11px;min-height:86px;position:relative;overflow:hidden;transition:border .3s,background .3s}
+.system .emoji{font-size:1.35rem;display:block;margin-bottom:5px}
+.system b{display:block;font-size:.8rem}
+.system small{color:var(--muted);font-size:.68rem}
+.system .state{position:absolute;right:8px;top:8px;font-size:.61rem;color:var(--red);font-weight:900}
+.system.active{border-color:#52e0a0;background:linear-gradient(145deg,#10352f,#0a1b2b)}
+.system.active .state{color:var(--green)}
+.system.failed{border-color:#ff647c;background:#361827}
+.system.failed .state{color:#ff9baa}
+.controls{display:flex;flex-wrap:wrap;gap:8px;padding:0 13px 13px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:850;cursor:pointer;transition:transform .15s,filter .15s}
+.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.btn:focus-visible,.answer:focus-visible{outline:3px solid white;outline-offset:3px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:linear-gradient(100deg,#54eaff,#8cecff);color:#041323;box-shadow:0 0 18px #54eaff20}
+.secondary{background:#ffffff0c;color:#dce7ff;border:1px solid #435779}
+.door-note{font-size:.75rem;color:var(--muted);padding:0 14px 13px;margin:0;line-height:1.45}
+.question-card{display:flex;flex-direction:column}
+.question-content{padding:17px;display:flex;flex-direction:column;flex:1}
+.progress-label{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.75rem;margin-bottom:8px}
+.q-progress{height:5px;background:#26314b;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.q-progress div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .35s}
+.q-number{color:var(--cyan);font-size:.73rem;font-weight:900;letter-spacing:.14em}
+.q-title{font-size:clamp(1.08rem,2vw,1.45rem);line-height:1.5;margin:10px 0 10px}
+.q-hint{color:var(--muted);font-size:.8rem;line-height:1.5;margin:0 0 14px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.answer{min-height:58px;text-align:left;border:1px solid #40577e;border-radius:11px;background:#ffffff08;color:var(--text);padding:11px 12px;font-size:.86rem;cursor:pointer;line-height:1.4;transition:background .15s,border .15s}
+.answer:hover:not(:disabled){border-color:var(--cyan);background:#54eaff12}
+.answer:disabled{cursor:default}
+.answer.correct{border-color:var(--green);background:#52e0a022}
+.answer.wrong{border-color:var(--red);background:#ff647c22}
+.feedback{display:none;margin-top:13px;padding:12px 13px;border-radius:11px;line-height:1.5;font-size:.83rem}
+.feedback.show{display:block}
+.feedback.good{border:1px solid #52e0a077;background:#52e0a015}
+.feedback.bad{border:1px solid #ff647c77;background:#ff647c12}
+.feedback b{display:block;margin-bottom:4px}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:14px}
+.toast{min-height:18px;color:var(--muted);font-size:.73rem;margin-top:9px}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#02040bdc;backdrop-filter:blur(8px);padding:16px;z-index:10}
+.overlay.show{display:flex}
+.modal{width:min(680px,100%);max-height:94vh;overflow:auto;background:linear-gradient(150deg,#172748,#091127);border:1px solid #4a719f;border-radius:20px;box-shadow:0 25px 90px #000c;padding:clamp(19px,4vw,30px);position:relative}
+.modal h2{margin:8px 0;font-size:1.5rem}
+.modal p{color:#c6d4ef;line-height:1.6}
+.intro-badge{color:var(--cyan);letter-spacing:.15em;font-size:.75rem;font-weight:900}
+.intro-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.end-screen{display:none;text-align:center;padding:24px 18px}
+.end-screen.show{display:block}
+.end-screen .big{font-size:4rem}
+.end-screen h2{color:var(--gold);font-size:clamp(1.5rem,4vw,2.3rem);margin:12px 0}
+.end-screen p{color:#c6d4ef;line-height:1.6}
+.end-stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.end-stats div{border:1px solid #40577e;background:#ffffff08;border-radius:12px;padding:11px 18px;min-width:120px}
+.end-stats strong{display:block;color:var(--gold);font-size:1.35rem}
+.end-stats small{color:var(--muted)}
+footer{text-align:center;color:#7385a9;font-size:.7rem;padding:0 10px 20px}
+@keyframes pulse{50%{opacity:.45}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.station-visual{height:200px}.question-content{min-height:390px}}
+@media(max-width:520px){.answers{grid-template-columns:1fr}.hud{grid-template-columns:repeat(2,1fr)}.systems{grid-template-columns:1fr 1fr}.station-visual{height:180px}.stat{padding:9px 11px}.q-title{font-size:1.12rem}}
+@media (min-width:1000px) and (min-height:700px){.wrap{margin-top:4px}.station-visual{height:235px}.question-content{padding:20px}.q-title{margin:13px 0}.answer{min-height:63px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">VẬT LÝ 11 · NHIỆM VỤ KHẨN CẤP</div>
+  <h1>🚀 GIẢI CỨU <span>TRẠM VŨ TRỤ</span></h1>
+  <p class="subtitle">Trạm không gian mất ổn định. Trả lời 8 câu hỏi về dao động điều hòa để khôi phục hệ thống và đưa phi hành đoàn về an toàn.</p>
+</header>
+
+<main class="wrap">
+  <section class="hud" aria-label="Thông số nhiệm vụ">
+    <div class="stat"><small>Năng lượng trạm</small><strong id="energyText">45%</strong></div>
+    <div class="stat"><small>Điểm số</small><strong id="scoreText">0</strong></div>
+    <div class="stat"><small>Câu đã xử lý</small><strong id="progressText">0 / 8</strong></div>
+    <div class="stat"><small>Độ chính xác</small><strong id="accuracyText">--</strong></div>
+  </section>
+  <section class="meter-panel">
+    <div class="meter-top"><span>⚡ NĂNG LƯỢNG DỰ PHÒNG</span><strong id="energyStatus">HỆ THỐNG KHẨN CẤP</strong></div>
+    <div class="meter" aria-label="Thanh năng lượng"><div class="meter-fill" id="energyFill"></div></div>
+  </section>
+
+  <div class="layout" id="gameLayout">
+    <section class="card">
+      <div class="card-head"><h2>TRẠM ORION-11</h2><span class="tag" id="stationStatus">CHỜ KHỞI ĐỘNG</span></div>
+      <div class="station-body">
+        <div class="station-visual" aria-label="Minh họa trạm vũ trụ">
+          <span class="warning" id="warningText">⚠ TÍN HIỆU CẢNH BÁO</span>
+          <span class="signal">ORION // 11</span>
+          <div class="orbit"></div><div class="planet"></div>
+          <div class="solar"></div><div class="solar right"></div>
+          <div class="station">🛰️</div>
+          <div class="planet-label">DEEP SPACE · SECTOR 07</div>
+        </div>
+        <p class="station-caption">Liên lạc chập chờn. Các hệ thống đang lần lượt ngoại tuyến.</p>
+        <div class="mission"><strong>📡 TÌNH HÌNH NHIỆM VỤ</strong><p id="missionText">Phi hành đoàn đang chờ. Nhấn “Bắt đầu nhiệm vụ” để khởi động quy trình cứu hộ.</p></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>HỆ THỐNG CẦN KHÔI PHỤC</h2><span class="tag" id="systemsCount">0 / 4 ONLINE</span></div>
+      <div class="systems">
+        <div class="system" id="sys0"><span class="state">OFFLINE</span><span class="emoji">🔋</span><b>Nguồn năng lượng</b><small>Ổn định nguồn điện</small></div>
+        <div class="system" id="sys1"><span class="state">OFFLINE</span><span class="emoji">🧭</span><b>Định hướng</b><small>Khóa quỹ đạo an toàn</small></div>
+        <div class="system" id="sys2"><span class="state">OFFLINE</span><span class="emoji">📡</span><b>Liên lạc</b><small>Gửi tín hiệu cứu hộ</small></div>
+        <div class="system" id="sys3"><span class="state">OFFLINE</span><span class="emoji">🛡️</span><b>Khiên bảo vệ</b><small>Bảo vệ phi hành đoàn</small></div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="startBtn">▶ Bắt đầu nhiệm vụ</button>
+        <button class="btn secondary" id="resetBtn">↻ Chơi lại</button>
+      </div>
+      <p class="door-note">Cách chơi: từng người trả lời lần lượt. Đúng +100 điểm và tăng năng lượng; sai vẫn được xem lời giải nhưng trạm mất năng lượng.</p>
+    </section>
+  </div>
+
+  <section class="card question-card" id="questionPanel" style="display:none;margin-top:14px">
+    <div class="card-head"><h2>📟 BẢNG ĐIỀU KHIỂN NHIỆM VỤ</h2><span class="tag" id="questionTag">CÂU 01 / 08</span></div>
+    <div class="question-content">
+      <div class="progress-label"><span id="questionStage">GIAI ĐOẠN 1 · KIỂM TRA CƠ BẢN</span><span id="questionProgressText">0% hoàn thành</span></div>
+      <div class="q-progress"><div id="questionProgress"></div></div>
+      <div class="q-number" id="qNumber">CÂU HỎI 01</div>
+      <h2 class="q-title" id="questionTitle">Câu hỏi sẽ xuất hiện tại đây.</h2>
+      <p class="q-hint" id="questionHint">Chọn một đáp án.</p>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="modal-actions">
+        <button class="btn primary" id="nextBtn" style="display:none">Câu tiếp theo →</button>
+      </div>
+      <div class="toast" id="toast">Hãy phối hợp kiến thức và giữ bình tĩnh.</div>
+    </div>
+  </section>
+  <section class="card end-screen" id="endScreen">
+    <div class="big" id="endIcon">🏆</div>
+    <div class="kicker">BÁO CÁO KẾT THÚC NHIỆM VỤ</div>
+    <h2 id="endTitle">TRẠM VŨ TRỤ ĐÃ ĐƯỢC GIẢI CỨU!</h2>
+    <p id="endMessage">Bạn đã hoàn thành nhiệm vụ.</p>
+    <div class="end-stats">
+      <div><strong id="finalScore">0</strong><small>Điểm số</small></div>
+      <div><strong id="finalCorrect">0 / 8</strong><small>Câu đúng</small></div>
+      <div><strong id="finalEnergy">0%</strong><small>Năng lượng còn lại</small></div>
+    </div>
+    <button class="btn primary" id="playAgainBtn">↻ Chơi lại từ đầu</button>
+  </section>
+</main>
+<footer>ORION-11 SIMULATION · Dành cho hoạt động khởi động Vật lý 11 · Có thể chơi ngoại tuyến</footer>
+
+<div class="overlay show" id="introOverlay" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="modal">
+    <div class="intro-badge">TRANSMISSION INCOMING // ORION-11</div>
+    <h2 id="introTitle">Tín hiệu cầu cứu từ không gian</h2>
+    <p>“Trung tâm điều khiển gọi phi hành đoàn. Trạm ORION-11 đang mất năng lượng, hệ thống định hướng bị lỗi và liên lạc sắp gián đoạn. Chúng tôi cần bạn khôi phục trạm trước khi hết năng lượng dự phòng.”</p>
+    <p><b style="color:var(--gold)">Nhiệm vụ của bạn:</b> trả lời 8 câu hỏi về dao động điều hòa. Mỗi đáp án đúng được 100 điểm và cộng 8% năng lượng. Trả lời sai trừ 7% năng lượng. Hãy cố gắng đưa cả 4 hệ thống trở lại hoạt động.</p>
+    <div class="intro-actions"><button class="btn primary" id="launchBtn">🚀 Nhận nhiệm vụ</button><button class="btn secondary" id="introCloseBtn">Đóng hướng dẫn</button></div>
+  </div>
+</div>
+
+<script>
+const questions = [
+ {q:"hhe",
+  a:["v = −ωA sin(ωt + φ)","v = ωA cos(ωt + φ)","v = −ω²x","v = A/ω"],correct:0,
+  explain:"Vận tốc là đạo hàm của li độ theo thời gian: v = −ωA sin(ωt + φ)."},
+ {q:"Khi vật dao động điều hòa đi qua vị trí cân bằng, tốc độ của vật như thế nào?",
+  a:["Bằng 0","Cực đại, bằng ωA","Cực tiểu nhưng khác 0","Không xác định"],correct:1,
+  explain:"Tại vị trí cân bằng, x = 0 nên tốc độ đạt cực đại: v_max = ωA."},
+ {q:"Trong dao động điều hòa, gia tốc của vật có đặc điểm nào?",
+  a:["Luôn cùng chiều với li độ","Luôn bằng 0","Luôn hướng về vị trí cân bằng","Lớn nhất tại vị trí cân bằng"],correct:2,
+  explain:"Vì a = −ω²x nên gia tốc trái dấu với li độ và luôn hướng về vị trí cân bằng."},
+ {q:"Nếu x = A cos(ωt + φ), công thức gia tốc của vật là gì?",
+  a:["a = ωA cos(ωt + φ)","a = −ωA sin(ωt + φ)","a = ω²A sin(ωt + φ)","a = −ω²A cos(ωt + φ)"],correct:3,
+  explain:"Gia tốc là đạo hàm bậc hai của li độ: a = −ω²A cos(ωt + φ) = −ω²x."},
+ {q:"Vận tốc trong dao động điều hòa lệch pha thế nào so với li độ?",
+  a:["Cùng pha","Ngược pha","Sớm pha π/2","Trễ pha π"],correct:2,
+  explain:"Vận tốc biến thiên điều hòa cùng tần số góc và sớm pha π/2 so với li độ."},
+ {q:"Độ lớn gia tốc của vật dao động điều hòa đạt cực đại ở đâu?",
+  a:["Tại vị trí cân bằng","Tại hai vị trí biên","Ở mọi nơi tốc độ cực đại","Ở mọi vị trí như nhau"],correct:1,
+  explain:"|a| = ω²|x|. Gia tốc có độ lớn cực đại khi |x| = A, tức là ở hai vị trí biên."},
+ {q:"Hệ thức độc lập thời gian giữa li độ x và vận tốc v là công thức nào?",
+  a:["x²/A² − v²/(ω²A²) = 1","x/A + v/(ωA) = 1","x² + v²/ω² = 0","x²/A² + v²/(ω²A²) = 1"],correct:3,
+  explain:"Hệ thức đúng là x²/A² + v²/(ω²A²) = 1, tương đương x² + v²/ω² = A²."},
+ {q:"Một vật có A = 5 cm, ω = 4 rad/s và tốc độ |v| = 12 cm/s. Li độ x có thể là bao nhiêu?",
+  a:["x = ±4 cm","x = ±3 cm","x = ±2 cm","x = ±5 cm"],correct:0,
+  explain:"x² = A² − v²/ω² = 25 − 144/16 = 16. Do đó x = ±4 cm."}
+];
+
+const $ = id => document.getElementById(id);
+let index = 0, score = 0, energy = 45, correctCount = 0, answered = false, running = false;
+let rightAnswers = new Set(), wrongAnswers = new Set(), systemsOnline = new Set();
+
+function renderHUD(){
+  $("energyText").textContent = energy + "%";
+  $("scoreText").textContent = score;
+  $("progressText").textContent = (rightAnswers.size + wrongAnswers.size) + " / " + questions.length;
+  const processed = rightAnswers.size + wrongAnswers.size;
+  $("accuracyText").textContent = processed ? Math.round(correctCount / processed * 100) + "%" : "--";
+  $("energyFill").style.width = energy + "%";
+  $("energyStatus").textContent = energy >= 70 ? "NGUỒN ĐIỆN ỔN ĐỊNH" : energy >= 35 ? "NĂNG LƯỢNG ĐANG GIẢM" : "NGUY CẤP: NĂNG LƯỢNG THẤP";
+  $("energyStatus").style.color = energy < 25 ? "var(--red)" : energy >= 70 ? "var(--green)" : "var(--cyan)";
+  $("systemsCount").textContent = systemsOnline.size + " / 4 ONLINE";
+  $("stationStatus").textContent = !running ? "CHỜ KHỞI ĐỘNG" : energy <= 0 ? "MẤT NĂNG LƯỢNG" : "NHIỆM VỤ ĐANG CHẠY";
+  $("warningText").textContent = energy < 25 ? "⚠ NGUY CẤP NĂNG LƯỢNG" : "⚠ TÍN HIỆU CẢNH BÁO";
+  $("missionText").textContent = !running
+    ? "Phi hành đoàn đang chờ. Nhấn “Bắt đầu nhiệm vụ” để khởi động quy trình cứu hộ."
+    : energy <= 0
+      ? "Năng lượng dự phòng đã cạn. Tiếp tục trả lời để hoàn tất bài kiểm tra, nhưng nhiệm vụ giải cứu đã thất bại."
+      : processed === 0
+        ? "Hệ thống đã khởi động. Trả lời câu hỏi đầu tiên để phục hồi nguồn năng lượng."
+        : `Đã xử lý ${processed}/${questions.length} câu. ${systemsOnline.size}/4 hệ thống đã hoạt động trở lại.`;
+  for(let i=0;i<4;i++){
+    const el = $("sys"+i);
+    const active = systemsOnline.has(i);
+    el.classList.toggle("active",active);
+    el.classList.toggle("failed",energy <= 0 && !active);
+    el.querySelector(".state").textContent = active ? "ONLINE" : energy <= 0 ? "FAULT" : "OFFLINE";
+  }
+}
+function renderQuestion(){
+  const q = questions[index];
+  answered = false;
+  $("questionTag").textContent = `CÂU ${String(index+1).padStart(2,"0")} / ${questions.length}`;
+  $("questionStage").textContent = index < 2 ? "GIAI ĐOẠN 1 · KIỂM TRA CƠ BẢN" : index < 5 ? "GIAI ĐOẠN 2 · ỔN ĐỊNH QUỸ ĐẠO" : "GIAI ĐOẠN 3 · KHÔI PHỤC CUỐI";
+  $("questionProgressText").textContent = Math.round(index/questions.length*100) + "% hoàn thành";
+  $("questionProgress").style.width = (index/questions.length*100) + "%";
+  $("qNumber").textContent = "CÂU HỎI " + String(index+1).padStart(2,"0");
+  $("questionTitle").textContent = q.q;
+  $("questionHint").textContent = index < 2 ? "Hãy chọn một đáp án chính xác để khởi động hệ thống." : "Chú ý dấu, pha và đơn vị trước khi chọn.";
+  $("answers").innerHTML = "";
+  q.a.forEach((answer,j)=>{
+    const b = document.createElement("button");
+    b.className = "answer";
+    b.textContent = String.fromCharCode(65+j) + ". " + answer;
+    b.addEventListener("click",()=>chooseAnswer(j,b));
+    $("answers").appendChild(b);
+  });
+  $("feedback").className = "feedback";
+  $("feedback").textContent = "";
+  $("nextBtn").style.display = "none";
+  $("toast").textContent = "Hãy phối hợp kiến thức và giữ bình tĩnh.";
+}
+function chooseAnswer(choice, button){
+  if(answered) return;
+  answered = true;
+  const q = questions[index];
+  const all = [...$("answers").children];
+  all.forEach((b,j)=>{ b.disabled = true; if(j === q.correct) b.classList.add("correct"); });
+  if(choice === q.correct){
+    score += 100; correctCount++; rightAnswers.add(index);
+    energy = Math.min(100,energy + 8);
+    systemsOnline.add(Math.min(3,Math.floor(index/2)));
+    $("feedback").className = "feedback show good";
+    $("feedback").innerHTML = "<b>✅ CHÍNH XÁC! HỆ THỐNG ĐƯỢC KHÔI PHỤC</b>" + q.explain + "<br><br><b>+100 điểm · +8% năng lượng</b>";
+    $("toast").textContent = "Tín hiệu xác nhận từ trung tâm điều khiển đã được nhận.";
+  } else {
+    wrongAnswers.add(index);
+    energy = Math.max(0,energy - 7);
+    button.classList.add("wrong");
+    $("feedback").className = "feedback show bad";
+    $("feedback").innerHTML = "<b>⚠ CHƯA CHÍNH XÁC · ĐÃ TỰ ĐỘNG HIỆN ĐÁP ÁN ĐÚNG</b>" + q.explain + "<br><br><b>−7% năng lượng dự phòng</b>";
+    $("toast").textContent = "Đừng hoảng! Ghi nhớ lời giải và tiếp tục nhiệm vụ.";
+  }
+  $("questionProgressText").textContent = Math.round((index+1)/questions.length*100) + "% hoàn thành";
+  $("questionProgress").style.width = ((index+1)/questions.length*100) + "%";
+  renderHUD();
+  $("nextBtn").style.display = "inline-block";
+  $("nextBtn").textContent = index === questions.length-1 ? "Xem báo cáo nhiệm vụ →" : "Câu tiếp theo →";
+}
+function startGame(){
+  $("introOverlay").classList.remove("show");
+  $("gameLayout").style.display = "grid";
+  $("questionPanel").style.display = "flex";
+  $("endScreen").classList.remove("show");
+  running = true;
+  renderHUD();
+  renderQuestion();
+  $("startBtn").textContent = "▶ Nhiệm vụ đang chạy";
+  $("startBtn").disabled = true;
+  $("questionPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function finishGame(){
+  $("gameLayout").style.display = "grid";
+  $("questionPanel").style.display = "none";
+  $("endScreen").classList.add("show");
+  const saved = energy > 0 && systemsOnline.size >= 3;
+  $("endIcon").textContent = saved ? "🏆" : "🆘";
+  $("endTitle").textContent = saved ? "TRẠM VŨ TRỤ ĐÃ ĐƯỢC GIẢI CỨU!" : "NHIỆM VỤ ĐÃ KẾT THÚC";
+  $("endMessage").textContent = saved
+    ? "Bạn đã giúp ORION-11 khôi phục hoạt động và gửi tín hiệu cứu hộ. Phi hành đoàn an toàn!"
+    : "Bạn đã hoàn tất 8 câu hỏi. Hãy xem lại các kiến thức chưa chắc và thử lại để giữ trạm hoạt động ổn định hơn.";
+  $("finalScore").textContent = score;
+  $("finalCorrect").textContent = correctCount + " / " + questions.length;
+  $("finalEnergy").textContent = energy + "%";
+  $("questionProgress").style.width = "100%";
+  $("questionProgressText").textContent = "100% hoàn thành";
+  renderHUD();
+  $("endScreen").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function resetGame(){
+  index=0;score=0;energy=45;correctCount=0;answered=false;running=false;
+  rightAnswers=new Set();wrongAnswers=new Set();systemsOnline=new Set();
+  $("gameLayout").style.display = "grid";
+  $("questionPanel").style.display = "none";
+  $("endScreen").classList.remove("show");
+  $("startBtn").disabled = false;
+  $("startBtn").textContent = "▶ Bắt đầu nhiệm vụ";
+  renderHUD();
+  $("introOverlay").classList.add("show");
+}
+$("launchBtn").addEventListener("click",startGame);
+$("introCloseBtn").addEventListener("click",()=>{$("introOverlay").classList.remove("show");});
+$("startBtn").addEventListener("click",()=>{if(!running)startGame();});
+$("resetBtn").addEventListener("click",resetGame);
+$("playAgainBtn").addEventListener("click",resetGame);
+$("nextBtn").addEventListener("click",()=>{
+  if(!answered) return;
+  if(index < questions.length-1){index++;renderQuestion();renderHUD();$("questionPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+  else finishGame();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && $("introOverlay").classList.contains("show")) $("introOverlay").classList.remove("show");
+  if(!$("introOverlay").classList.contains("show") && $("questionPanel").style.display!=="none" && !answered){
+    const n = Number(e.key);
+    if(n>=1 && n<=4){const btn=$("answers").children[n-1];if(btn&&!btn.disabled)btn.click();}
+  }
+});
+renderHUD();
+</script>
+</body>
+</html>
