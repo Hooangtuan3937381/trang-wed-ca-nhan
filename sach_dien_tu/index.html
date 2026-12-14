@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduHub - Cổng Học Tập Số</title>
+    <link rel="icon" type="image/png" href="../logo.png">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                            darkBg: '#0b0f19',
+                            cardBg: '#151c2c',
+                            borderBg: '#232f48'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+        }
+        .logo-gradient {
+            background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 50%, #06b6d4 100%);
+        }
+        .text-glow {
+            text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #232f48;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b0f19] text-slate-100 antialiased">
+
+    <!-- Header Navbar -->
+    <header class="sticky top-0 z-40 bg-[#0b0f19]/90 backdrop-blur-md border-b border-[#232f48]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            
+            <!-- Logo Section matching user request & image -->
+            <a href=".." class="flex items-center space-x-3 group">
+                <!-- CODE MỚI THAY THẾ: -->
+                <img src="../logo.png" alt="Logo" class="w-10 h-10 rounded-xl object-cover shadow-lg shadow-blue-500/20">
+                <div>
+                    <span class="text-xl font-black tracking-tight text-slate-900 dark:text-white leading-none block">
+                        Hoangnhattuan<span class="text-blue-600 dark:text-blue-400">.click</span>
+                    </span>
+                    <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400 dark:text-slate-500">Cổng Học Tập Số</span>
+                </div>
+            </a>
+            <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold">
+                <a href=".." class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Trang Chủ</a>
+                <a href="../sach_dien_tu/" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Sách Điện Tử</a>
+                <a href="../thi_nghiem_ao/" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Thí Nghiệm Ảo</a>
+                <a href="../game/" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Dự Án </a>
+            </nav>
+            <!-- Global Search Bar -->
+            <div class="hidden md:flex flex-1 max-w-md mx-8 relative">
+                <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Tìm kiếm sách, môn học (Ví dụ: Toán 10, Hóa học...)" 
+                    class="w-full pl-10 pr-4 py-2 bg-[#151c2c] border border-[#232f48] rounded-xl text-sm text-slate-200 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                    oninput="handleSearch()"
+                >
+            </div>
+            
+            <!-- Quick Navigation Stats -->
+            <div class="hidden lg:flex items-center gap-6 text-xs text-slate-400 border-l border-[#232f48] pl-6">
+                <div>
+                    <span class="block text-white font-bold text-base" id="statTotalBooks">0</span>
+                    <span>Tài liệu PDF</span>
+                </div>
+                <div>
+                    <span class="block text-white font-bold text-base">3</span>
+                    <span>Khối lớp (10-12)</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="relative border-b border-[#232f48] bg-gradient-to-b from-[#151c2c]/50 to-transparent py-10 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="space-y-3 text-center md:text-left">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Thư viện sách giáo khoa điện tử THPT
+                </span>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                    Kho Sách Điện Tử <span class="text-blue-400">THPT Miễn Phí</span>
+                </h1>
+                <p class="text-slate-400 max-w-2xl text-sm sm:text-base">
+                    Tra cứu và xem trực tuyến đầy đủ Sách giáo khoa các môn Lớp 10, 11 và 12 thuộc các bộ sách Cánh Diều, Kết Nối Tri Thức, Chân Trời Sáng Tạo.
+                </p>
+            </div>
+
+            <!-- Quick Info Box -->
+            <div class="flex gap-4 bg-[#151c2c] p-4 rounded-2xl border border-[#232f48] shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="p-3 bg-blue-500/10 rounded-xl text-blue-400">
+                        <i data-lucide="file-text" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400">Định dạng chuẩn</p>
+                        <p class="text-sm font-semibold text-white">File PDF Sắc Nét</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row gap-8">
+        
+        <!-- Sidebar Filters -->
+        <aside class="w-full md:w-64 shrink-0 space-y-6">
+            
+            <!-- Mobile Search Bar -->
+            <div class="block md:hidden relative">
+                <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                <input 
+                    type="text" 
+                    id="mobileSearchInput" 
+                    placeholder="Tìm kiếm sách..." 
+                    class="w-full pl-10 pr-4 py-2.5 bg-[#151c2c] border border-[#232f48] rounded-xl text-sm text-slate-200 placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                    oninput="handleMobileSearch()"
+                >
+            </div>
+
+            <!-- Grade Filter -->
+            <div class="bg-[#151c2c] p-5 rounded-2xl border border-[#232f48] space-y-3">
+                <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="layers" class="w-4 h-4 text-blue-400"></i> Khối Lớp
+                </h2>
+                <div class="grid grid-cols-4 md:grid-cols-1 gap-2" id="gradeFilterContainer">
+                    <!-- Javascript will inject filters here -->
+                </div>
+            </div>
+
+            <!-- Subject Filter Categories -->
+            <div class="bg-[#151c2c] p-5 rounded-2xl border border-[#232f48] space-y-3">
+                <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="grid" class="w-4 h-4 text-blue-400"></i> Môn Học
+                </h2>
+                <div class="space-y-1 max-h-80 overflow-y-auto pr-1" id="subjectFilterContainer">
+                    <!-- Javascript will inject subject lists -->
+                </div>
+            </div>
+
+            <!-- Series Filter (Bộ Sách) -->
+            <div class="bg-[#151c2c] p-5 rounded-2xl border border-[#232f48] space-y-3">
+                <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="bookmark" class="w-4 h-4 text-blue-400"></i> Bộ Sách
+                </h2>
+                <div class="space-y-2" id="seriesFilterContainer">
+                    <!-- Javascript generated -->
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Book Display Area -->
+        <section class="flex-1 space-y-6">
+            
+            <!-- Result Title Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#151c2c] p-4 rounded-2xl border border-[#232f48]">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2" id="currentFilterTitle">
+                        Tất Cả Sách Điện Tử
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5" id="resultCount">Đang tải danh sách sách...</p>
+                </div>
+                <button onclick="resetFilters()" class="text-xs text-blue-400 hover:text-blue-300 font-medium flex items-center gap-1 self-start sm:self-auto">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Xóa bộ lọc
+                </button>
+            </div>
+
+            <!-- Book Cards Grid -->
+            <div id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Javascript dynamic injection -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden bg-[#151c2c] border border-[#232f48] rounded-2xl p-12 text-center space-y-4">
+                <div class="w-16 h-16 bg-slate-800/80 rounded-full flex items-center justify-center mx-auto text-slate-400">
+                    <i data-lucide="book-open-check" class="w-8 h-8"></i>
+                </div>
+                <div class="space-y-1">
+                    <h4 class="text-lg font-semibold text-white">Không tìm thấy sách phù hợp</h4>
+                    <p class="text-sm text-slate-400">Vui lòng thử chọn khối lớp khác hoặc tìm kiếm với từ khóa khác.</p>
+                </div>
+                <button onclick="resetFilters()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl transition-all">
+                    Xem tất cả sách
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- PDF Viewer Modal Popup -->
+    <div id="pdfModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex-col items-center justify-center p-2 sm:p-4 transition-all">
+        <div class="bg-[#151c2c] border border-[#232f48] w-full max-w-6xl h-[92vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+            
+            <!-- Modal Header -->
+            <div class="p-4 border-b border-[#232f48] flex items-center justify-between bg-[#0b0f19]">
+                <div class="flex items-center gap-3 overflow-hidden pr-4">
+                    <div class="p-2 bg-blue-500/10 rounded-lg text-blue-400 shrink-0">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <div class="truncate">
+                        <h3 class="font-bold text-white text-base truncate" id="pdfModalTitle">Tên Sách PDF</h3>
+                        <p class="text-xs text-slate-400 truncate" id="pdfModalSubtitle">Định dạng tài liệu điện tử</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Direct Open Link -->
+                    <a id="pdfModalExternalBtn" href="#" target="_blank" class="p-2 text-slate-400 hover:text-white bg-[#151c2c] hover:bg-[#232f48] rounded-lg transition-all" title="Mở trong tab mới">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                    <!-- Download Link -->
+                    <a id="pdfModalDownloadBtn" href="#" download class="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải Về
+                    </a>
+                    <!-- Close Button -->
+                    <button onclick="closePdfModal()" class="p-2 text-slate-400 hover:text-white hover:bg-red-500/20 hover:text-red-400 rounded-lg transition-all">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body (PDF Viewer / Embed Container) -->
+            <div class="flex-1 bg-slate-900 relative">
+                <iframe id="pdfIframe" class="w-full h-full border-0" src="" title="Sách PDF Viewer"></iframe>
+                
+                <!-- Fallback notice when iframe fails or file link is pending -->
+                <div id="pdfFallback" class="hidden absolute inset-0 bg-[#0b0f19] flex flex-col items-center justify-center p-6 text-center space-y-4">
+                    <i data-lucide="alert-circle" class="w-12 h-12 text-yellow-500"></i>
+                    <div class="max-w-md space-y-2">
+                        <h4 class="text-lg font-bold text-white">Chưa chèn đường dẫn file PDF</h4>
+                        <p class="text-sm text-slate-400">Bạn chưa thêm đường dẫn PDF cho cuốn sách này trong file HTML code. Hãy mở mã nguồn và thay thế đường dẫn PDF của bạn.</p>
+                    </div>
+                    <div class="bg-[#151c2c] border border-[#232f48] p-3 rounded-xl text-xs font-mono text-blue-300 text-left max-w-lg w-full overflow-x-auto">
+                        <code>pdfUrl: "DUONG_DAN_FILE_PDF_CUA_BAN.pdf"</code>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+    <footer class="border-t border-[#232f48] bg-[#0b0f19] py-8 mt-12 text-slate-400 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-xl logo-gradient p-0.5 flex items-center justify-center">
+                    <div class="w-full h-full bg-[#151c2c] rounded-[10px] flex items-center justify-center">
+                        <svg class="w-4 h-4 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                        </svg>
+                    </div>
+                </div>
+                <p>© 2026 EduHub - Cổng Học Tập Số dành cho Học Sinh THPT.</p>
+            </div>
+            <p class="text-slate-500">Thiết kế tối ưu cho trải nghiệm đọc sách giáo khoa điện tử.</p>
+        </div>
+    </footer>
+
+    <script>
+        /* =========================================================================
+         * DANH SÁCH CÁC MÔN HỌC THPT VÀ ĐƯỜNG DẪN SÁCH PDF
+         * Bạn có thể dễ dàng thay đổi link PDF tại mục "pdfUrl" dưới đây!
+         * ========================================================================= */
+        const BOOKS_DATABASE = [
+            // --- KHỐI LỚP 10 ---
+            {
+                id: "toan-10-t1-kntt",
+                title: "Toán 10 - Tập 1",
+                grade: 10,
+                subject: "Toán học",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-blue-600 to-indigo-800",
+                /* BẠN THAY ĐƯỜNG DẪN FILE PDF CỦA BẠN VÀO ĐÂY: */
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf"
+            },
+            {
+                id: "toan-10-t2-kntt",
+                title: "Toán 10 - Tập 2",
+                grade: 10,
+                subject: "Toán học",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-blue-600 to-indigo-800",
+                pdfUrl: "" // Thêm đường dẫn PDF của bạn ở đây
+            },
+            {
+                id: "van-10-t1-kntt",
+                title: "Ngữ Văn 10 - Tập 1",
+                grade: 10,
+                subject: "Ngữ văn",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-rose-600 to-pink-800",
+                pdfUrl: "" 
+            },
+            {
+                id: "anh-10-kntt",
+                title: "Tiếng Anh 10 (Global Success)",
+                grade: 10,
+                subject: "Tiếng Anh",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-emerald-600 to-teal-800",
+                pdfUrl: ""
+            },
+            {
+                id: "vatly-10-cd",
+                title: "Vật Lý 10",
+                grade: 10,
+                subject: "Vật lý",
+                series: "Cánh Diều",
+                coverColor: "from-cyan-600 to-blue-800",
+                pdfUrl: ""
+            },
+            {
+                id: "hoahoc-10-ctst",
+                title: "Hóa Học 10",
+                grade: 10,
+                subject: "Hóa học",
+                series: "Chân Trời Sáng Tạo",
+                coverColor: "from-purple-600 to-violet-800",
+                pdfUrl: ""
+            },
+            {
+                id: "sinhhoc-10-kntt",
+                title: "Sinh Học 10",
+                grade: 10,
+                subject: "Sinh học",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-green-600 to-emerald-800",
+                pdfUrl: ""
+            },
+            {
+                id: "lichsu-10-cd",
+                title: "Lịch Sử 10",
+                grade: 10,
+                subject: "Lịch sử",
+                series: "Cánh Diều",
+                coverColor: "from-amber-600 to-orange-800",
+                pdfUrl: ""
+            },
+            {
+                id: "dialy-10-kntt",
+                title: "Địa Lý 10",
+                grade: 10,
+                subject: "Địa lý",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-teal-600 to-cyan-800",
+                pdfUrl: ""
+            },
+            {
+                id: "gdktpl-10-kntt",
+                title: "Giáo Dục Kinh Tế & Pháp Luật 10",
+                grade: 10,
+                subject: "Giáo dục kinh tế & pháp luật",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-red-600 to-rose-800",
+                pdfUrl: ""
+            },
+            {
+                id: "tinhoc-10-kntt",
+                title: "Tin Học 10 (Định hướng Khoa học máy tính)",
+                grade: 10,
+                subject: "Tin học",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-sky-600 to-blue-800",
+                pdfUrl: ""
+            },
+            {
+                id: "congnghe-10-cd",
+                title: "Công Nghệ 10",
+                grade: 10,
+                subject: "Công nghệ",
+                series: "Cánh Diều",
+                coverColor: "from-lime-600 to-green-800",
+                pdfUrl: ""
+            },
+            {
+                id: "gdqpan-10-kntt",
+                title: "Giáo Dục Quốc Phòng - An Ninh 10",
+                grade: 10,
+                subject: "Giáo dục quốc phòng - an ninh",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-stone-600 to-neutral-800",
+                pdfUrl: ""
+            },
+            {
+                id: "hdtng-10-kntt",
+                title: "Hoạt Động Trải Nghiệm 10",
+                grade: 10,
+                subject: "Hoạt động trải nghiệm",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-fuchsia-600 to-pink-800",
+                pdfUrl: ""
+            },
+
+            // --- KHỐI LỚP 11 ---
+            {
+                id: "toan-11-t1-kntt",
+                title: "Toán 11 - Tập 1",
+                grade: 11,
+                subject: "Toán học",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-blue-600 to-indigo-800",
+                pdfUrl: ""
+            },
+            {
+                id: "van-11-t1-kntt",
+                title: "Ngữ Văn 11 - Tập 1",
+                grade: 11,
+                subject: "Ngữ văn",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-rose-600 to-pink-800",
+                pdfUrl: ""
+            },
+            {
+                id: "anh-11-kntt",
+                title: "Tiếng Anh 11 (Global Success)",
+                grade: 11,
+                subject: "Tiếng Anh",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-emerald-600 to-teal-800",
+                pdfUrl: ""
+            },
+            {
+                id: "vatly-11-kntt",
+                title: "Vật Lý 11",
+                grade: 11,
+                subject: "Vật lý",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-cyan-600 to-blue-800",
+                pdfUrl: ""
+            },
+            {
+                id: "hoahoc-11-kntt",
+                title: "Hóa Học 11",
+                grade: 11,
+                subject: "Hóa học",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-purple-600 to-violet-800",
+                pdfUrl: ""
+            },
+            {
+                id: "sinhhoc-11-kntt",
+                title: "Sinh Học 11",
+                grade: 11,
+                subject: "Sinh học",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-green-600 to-emerald-800",
+                pdfUrl: ""
+            },
+
+            // --- KHỐI LỚP 12 ---
+            {
+                id: "toan-12-t1-kntt",
+                title: "Toán 12 - Tập 1",
+                grade: 12,
+                subject: "Toán học",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-blue-600 to-indigo-800",
+                pdfUrl: ""
+            },
+            {
+                id: "van-12-t1-kntt",
+                title: "Ngữ Văn 12 - Tập 1",
+                grade: 12,
+                subject: "Ngữ văn",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-rose-600 to-pink-800",
+                pdfUrl: ""
+            },
+            {
+                id: "anh-12-kntt",
+                title: "Tiếng Anh 12 (Global Success)",
+                grade: 12,
+                subject: "Tiếng Anh",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-emerald-600 to-teal-800",
+                pdfUrl: ""
+            },
+            {
+                id: "vatly-12-kntt",
+                title: "Vật Lý 12",
+                grade: 12,
+                subject: "Vật lý",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-cyan-600 to-blue-800",
+                pdfUrl: ""
+            },
+            {
+                id: "hoahoc-12-kntt",
+                title: "Hóa Học 12",
+                grade: 12,
+                subject: "Hóa học",
+                series: "Kết Nối Tri Thức",
+                coverColor: "from-purple-600 to-violet-800",
+                pdfUrl: ""
+            }
+        ];
+
+        // Unique subjects for filters
+        const SUBJECTS_LIST = [
+            "Tất cả môn",
+            "Toán học", "Ngữ văn", "Tiếng Anh",
+            "Vật lý", "Hóa học", "Sinh học",
+            "Lịch sử", "Địa lý", "Giáo dục kinh tế & pháp luật",
+            "Tin học", "Công nghệ", "Giáo dục quốc phòng - an ninh", "Hoạt động trải nghiệm"
+        ];
+
+        const SERIES_LIST = ["Tất cả bộ sách", "Kết Nối Tri Thức", "Cánh Diều", "Chân Trời Sáng Tạo"];
+
+        // State filters
+        let selectedGrade = 'all'; // 'all', 10, 11, 12
+        let selectedSubject = 'Tất cả môn';
+        let selectedSeries = 'Tất cả bộ sách';
+        let searchQuery = '';
+
+        // Initialize Page
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('statTotalBooks').innerText = BOOKS_DATABASE.length;
+            renderFilters();
+            renderBooks();
+            lucide.createIcons();
+        });
+
+        function renderFilters() {
+            // Render Grade Filters
+            const gradeContainer = document.getElementById('gradeFilterContainer');
+            const grades = [
+                { label: 'Tất cả', val: 'all' },
+                { label: 'Lớp 10', val: 10 },
+                { label: 'Lớp 11', val: 11 },
+                { label: 'Lớp 12', val: 12 }
+            ];
+
+            gradeContainer.innerHTML = grades.map(g => `
+                <button 
+                    onclick="filterByGrade('${g.val}')"
+                    class="px-3 py-2 rounded-xl text-xs font-medium transition-all text-center ${
+                        selectedGrade == g.val 
+                        ? 'bg-blue-600 text-white font-bold shadow-md shadow-blue-600/30' 
+                        : 'bg-[#0b0f19] text-slate-400 hover:text-white hover:bg-[#232f48]'
+                    }"
+                >
+                    ${g.label}
+                </button>
+            `).join('');
+
+            // Render Subject Filters
+            const subjectContainer = document.getElementById('subjectFilterContainer');
+            subjectContainer.innerHTML = SUBJECTS_LIST.map(sub => `
+                <button 
+                    onclick="filterBySubject('${sub}')"
+                    class="w-full text-left px-3 py-2 rounded-lg text-xs transition-all flex items-center justify-between ${
+                        selectedSubject === sub 
+                        ? 'bg-blue-500/10 text-blue-400 font-bold border-l-2 border-blue-400' 
+                        : 'text-slate-400 hover:text-white hover:bg-[#0b0f19]'
+                    }"
+                >
+                    <span>${sub}</span>
+                    ${selectedSubject === sub ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                </button>
+            `).join('');
+
+            // Render Series Filters
+            const seriesContainer = document.getElementById('seriesFilterContainer');
+            seriesContainer.innerHTML = SERIES_LIST.map(ser => `
+                <button 
+                    onclick="filterBySeries('${ser}')"
+                    class="w-full text-left px-3 py-1.5 rounded-lg text-xs transition-all flex items-center justify-between ${
+                        selectedSeries === ser 
+                        ? 'bg-blue-500/10 text-blue-400 font-bold' 
+                        : 'text-slate-400 hover:text-white hover:bg-[#0b0f19]'
+                    }"
+                >
+                    <span>${ser}</span>
+                </button>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function getFilteredBooks() {
+            return BOOKS_DATABASE.filter(book => {
+                const matchGrade = selectedGrade === 'all' || book.grade === parseInt(selectedGrade);
+                const matchSubject = selectedSubject === 'Tất cả môn' || book.subject === selectedSubject;
+                const matchSeries = selectedSeries === 'Tất cả bộ sách' || book.series === selectedSeries;
+                const matchSearch = searchQuery === '' || 
+                    book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    book.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    book.series.toLowerCase().includes(searchQuery.toLowerCase());
+
+                return matchGrade && matchSubject && matchSeries && matchSearch;
+            });
+        }
+
+        function renderBooks() {
+            const grid = document.getElementById('booksGrid');
+            const emptyState = document.getElementById('emptyState');
+            const resultCount = document.getElementById('resultCount');
+            const currentFilterTitle = document.getElementById('currentFilterTitle');
+
+            const filtered = getFilteredBooks();
+
+            // Update Header status
+            let titleText = 'Tất Cả Sách Điện Tử';
+            if (selectedGrade !== 'all') titleText += ` - Lớp ${selectedGrade}`;
+            if (selectedSubject !== 'Tất cả môn') titleText += ` (${selectedSubject})`;
+            currentFilterTitle.innerText = titleText;
+            resultCount.innerText = `Hiển thị ${filtered.length} cuốn sách`;
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(book => `
+                <div class="bg-[#151c2c] border border-[#232f48] hover:border-blue-500/50 rounded-2xl p-4 transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/5 flex flex-col group">
+                    
+                    <!-- Thumbnail Book Mockup -->
+                    <div class="relative h-44 rounded-xl bg-gradient-to-br ${book.coverColor} p-4 flex flex-col justify-between overflow-hidden shadow-inner">
+                        <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+                        
+                        <!-- Badges -->
+                        <div class="flex items-center justify-between gap-2 z-10">
+                            <span class="px-2.5 py-1 bg-black/40 backdrop-blur-md rounded-md text-[10px] font-bold text-white uppercase tracking-wider">
+                                Lớp ${book.grade}
+                            </span>
+                            <span class="px-2 py-0.5 bg-white/20 backdrop-blur-md rounded text-[10px] font-medium text-white truncate max-w-[120px]">
+                                ${book.series}
+                            </span>
+                        </div>
+
+                        <!-- Book Icon Visual -->
+                        <div class="my-auto text-center z-10 py-2">
+                            <i data-lucide="book-open" class="w-10 h-10 text-white/90 mx-auto mb-1 group-hover:scale-110 transition-transform"></i>
+                            <p class="text-xs font-semibold text-white/80 uppercase tracking-widest">${book.subject}</p>
+                        </div>
+
+                        <div class="text-[10px] text-white/70 font-mono z-10">PDF e-Book</div>
+                    </div>
+
+                    <!-- Book Info -->
+                    <div class="mt-4 space-y-2 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-bold text-white text-base leading-snug group-hover:text-blue-400 transition-colors">
+                                ${book.title}
+                            </h4>
+                            <p class="text-xs text-slate-400 mt-1">
+                                Bộ sách: <span class="text-slate-300">${book.series}</span>
+                            </p>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="pt-3 border-t border-[#232f48] grid grid-cols-2 gap-2 mt-3">
+                            <button 
+                                onclick="openPdfModal('${book.id}')"
+                                class="w-full py-2 px-3 bg-blue-600/10 hover:bg-blue-600 text-blue-400 hover:text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
+                            >
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem PDF
+                            </button>
+                            <button 
+                                onclick="downloadPdf('${book.id}')"
+                                class="w-full py-2 px-3 bg-[#0b0f19] hover:bg-[#232f48] text-slate-300 hover:text-white border border-[#232f48] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
+                            >
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải về
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function filterByGrade(grade) {
+            selectedGrade = grade;
+            renderFilters();
+            renderBooks();
+        }
+
+        function filterBySubject(subject) {
+            selectedSubject = subject;
+            renderFilters();
+            renderBooks();
+        }
+
+        function filterBySeries(series) {
+            selectedSeries = series;
+            renderFilters();
+            renderBooks();
+        }
+
+        function handleSearch() {
+            searchQuery = document.getElementById('searchInput').value;
+            renderBooks();
+        }
+
+        function handleMobileSearch() {
+            searchQuery = document.getElementById('mobileSearchInput').value;
+            renderBooks();
+        }
+
+        function resetFilters() {
+            selectedGrade = 'all';
+            selectedSubject = 'Tất cả môn';
+            selectedSeries = 'Tất cả bộ sách';
+            searchQuery = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('mobileSearchInput').value = '';
+            renderFilters();
+            renderBooks();
+        }
+
+        // PDF Modal Functions
+        function openPdfModal(bookId) {
+            const book = BOOKS_DATABASE.find(b => b.id === bookId);
+            if (!book) return;
+
+            const modal = document.getElementById('pdfModal');
+            const modalTitle = document.getElementById('pdfModalTitle');
+            const modalSubtitle = document.getElementById('pdfModalSubtitle');
+            const iframe = document.getElementById('pdfIframe');
+            const fallback = document.getElementById('pdfFallback');
+            const downloadBtn = document.getElementById('pdfModalDownloadBtn');
+            const externalBtn = document.getElementById('pdfModalExternalBtn');
+
+            modalTitle.innerText = book.title;
+            modalSubtitle.innerText = `${book.series} • Lớp ${book.grade} • Môn ${book.subject}`;
+
+            if (book.pdfUrl && book.pdfUrl.trim() !== '') {
+                iframe.src = book.pdfUrl;
+                iframe.classList.remove('hidden');
+                fallback.classList.add('hidden');
+                
+                downloadBtn.href = book.pdfUrl;
+                externalBtn.href = book.pdfUrl;
+                downloadBtn.classList.remove('pointer-events-none', 'opacity-50');
+            } else {
+                iframe.src = 'about:blank';
+                iframe.classList.add('hidden');
+                fallback.classList.remove('hidden');
+
+                downloadBtn.href = '#';
+                externalBtn.href = '#';
+                downloadBtn.classList.add('pointer-events-none', 'opacity-50');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePdfModal() {
+            const modal = document.getElementById('pdfModal');
+            const iframe = document.getElementById('pdfIframe');
+            iframe.src = 'about:blank';
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = 'auto';
+        }
+
+        function downloadPdf(bookId) {
+            const book = BOOKS_DATABASE.find(b => b.id === bookId);
+            if (book && book.pdfUrl && book.pdfUrl.trim() !== '') {
+                window.open(book.pdfUrl, '_blank');
+            } else {
+                openPdfModal(bookId);
+            }
+        }
+    </script>
+</body>
+</html>

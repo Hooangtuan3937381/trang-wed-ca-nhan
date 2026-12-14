@@ -1,0 +1,285 @@
+/* ============================================
+   TRỐN THOÁT KHỎI TEAMING — DREAM WORLD STYLES
+   ============================================ */
+
+.escape-main {
+  position: relative;
+  z-index: 10;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 16px 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.escape-header {
+  text-align: center;
+}
+
+.escape-kicker {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 3px;
+  color: #ffb7d5;
+}
+
+.escape-header h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-top: 4px;
+}
+
+.escape-frame {
+  width: min(890px, 95vw);
+}
+
+#game-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #080414;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+#gameCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* HUD */
+.hud-box {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  width: 250px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #ffb7d5;
+  margin-bottom: 6px;
+}
+
+.hud-row strong {
+  color: #fff;
+}
+
+.breath-bar-bg {
+  width: 100%;
+  height: 14px;
+  background: rgba(8, 2, 20, 0.9);
+  border: 1px solid rgba(255, 107, 157, 0.38);
+  border-radius: 999px;
+  overflow: hidden;
+  padding: 2px;
+}
+
+.breath-bar-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34d399, #38bdf8);
+  transition: width 0.08s linear;
+}
+
+.breath-bar-bg.danger {
+  border-color: #f43f5e;
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.6);
+}
+
+.breath-bar-bg.danger .breath-bar-fill {
+  background: linear-gradient(90deg, #f43f5e, #fb7185);
+}
+
+.gas-status {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #a7f3d0;
+}
+
+.gas-status.active {
+  color: #fda4af;
+}
+
+.progress-hud {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--dw-text-dim);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.progress-hud strong {
+  color: #ffb7d5;
+}
+
+/* Overlays */
+.ui-layer {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 0, 16, 0.84);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+  z-index: 12;
+}
+
+.modal-box {
+  max-width: 490px;
+  width: 100%;
+  padding: 24px 26px;
+  border-radius: 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge-tag {
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  background: rgba(255, 107, 157, 0.16);
+  border: 1px solid rgba(255, 107, 157, 0.45);
+  color: #ffb7d5;
+}
+
+.danger-tag {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: rgba(244, 63, 94, 0.55);
+  color: #fda4af;
+}
+
+.win-tag {
+  background: rgba(52, 211, 153, 0.18);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #6ee7b7;
+}
+
+.modal-box h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.danger-title { color: #fb7185; text-shadow: 0 0 22px rgba(244, 63, 94, 0.55); }
+.win-title { color: #34d399; text-shadow: 0 0 22px rgba(52, 211, 153, 0.55); }
+
+.modal-box p {
+  font-size: 0.88rem;
+  color: var(--dw-text-dim);
+  line-height: 1.55;
+}
+
+.controls-guide {
+  width: 100%;
+  background: rgba(8, 3, 22, 0.7);
+  border: 1px solid rgba(255, 107, 157, 0.22);
+  border-radius: 14px;
+  padding: 12px 16px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.controls-guide p {
+  font-size: 0.83rem;
+  color: #e2e8f0;
+}
+
+.controls-guide b {
+  color: #ffb7d5;
+}
+
+.warn-txt {
+  color: #fda4af !important;
+  font-size: 0.82rem !important;
+}
+
+.escape-cta {
+  margin-top: 4px;
+  padding: 13px 34px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #ff6b9d 0%, #c084fc 100%);
+  color: #fff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(255, 107, 157, 0.42);
+  transition: transform 0.22s var(--dw-ease), box-shadow 0.22s;
+}
+
+.escape-cta:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 0 32px rgba(255, 107, 157, 0.68);
+}
+
+/* Mobile Controls */
+.mobile-bar {
+  display: none;
+  width: min(890px, 95vw);
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.m-group {
+  display: flex;
+  gap: 10px;
+}
+
+.m-btn {
+  padding: 12px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 107, 157, 0.35);
+  background: rgba(18, 8, 38, 0.85);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.m-btn.primary {
+  background: linear-gradient(135deg, #ff6b9d, #c084fc);
+  border-color: transparent;
+}
+
+.m-btn.accent {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+@media (max-width: 900px) {
+  .mobile-bar { display: flex; }
+}

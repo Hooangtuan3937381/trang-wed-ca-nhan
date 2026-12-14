@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Học Sinh - 11A2 Pro</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- File CSS chung -->
+    <link rel="stylesheet" href="./quanly.css">
+</head>
+<body class="bg-[#030712] text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white pb-12">
+    
+    <div class="fixed top-0 left-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="fixed top-1/3 right-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6 relative z-10">
+        
+        <!-- Thanh điều hướng quay lại -->
+        <div class="flex justify-between items-center glass-card px-6 py-4 rounded-2xl">
+            <a href="../index.html" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1.5 cursor-pointer">
+                ⬅ Quay lại danh sách lớp
+            </a>
+            <h1 class="text-sm font-bold text-slate-200">Hồ Sơ Học Sinh</h1>
+        </div>
+
+        <!-- Thẻ thông tin học sinh -->
+        <div class="glass-card rounded-3xl p-8 space-y-6 shadow-2xl relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-10">
+                <div class="space-y-1">
+                    <span id="student-org" class="bg-indigo-500/15 text-indigo-300 text-xs px-3.5 py-1 rounded-full border border-indigo-500/30 font-semibold">Tổ --</span>
+                    <h2 id="student-name" class="text-3xl font-black text-white mt-2">Đang tải thông tin...</h2>
+                    <p class="text-xs text-slate-400">Mã học sinh: <span id="student-code" class="text-indigo-400 font-bold">---</span></p>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-700/60 p-4 rounded-2xl text-center min-w-[140px] shadow-inner">
+                    <p class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Điểm rèn luyện</p>
+                    <h3 id="student-score" class="text-2xl font-extrabold text-emerald-400 mt-1">100 đ</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lịch sử vi phạm của riêng học sinh này -->
+        <div class="glass-card rounded-3xl p-6 shadow-xl space-y-4">
+            <h3 class="font-bold text-lg text-white flex items-center gap-2.5">
+                <span class="text-rose-400">⚠️</span> Lịch Sử Vi Phạm Của Học Sinh
+            </h3>
+            <div id="student-violation-list" class="space-y-3">
+                <p class="text-xs text-slate-500 text-center py-8">Đang tải lịch sử vi phạm...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script kết nối Firebase để lấy thông tin chi tiết -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAA-sTBGwq2GMysZVkuxtbgJoBcGdhMdfI",
+            authDomain: "hoctap-e539a.firebaseapp.com",
+            databaseURL: "https://hoctap-e539a-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "hoctap-e539a",
+            storageBucket: "hoctap-e539a.firebasestorage.app",
+            messagingSenderId: "1068368079200",
+            appId: "1:1068368079200:web:d788c031458597b4865605",
+            measurementId: "G-RSZT621V6T"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Lấy ID học sinh từ URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const studentId = urlParams.get('id');
+
+        async function loadStudentDetail() {
+            if (!studentId) {
+                document.getElementById('student-name').innerText = "Chưa chọn học sinh!";
+                document.getElementById('student-violation-list').innerHTML = `
+                    <div class="text-center py-6 space-y-3">
+                        <p class="text-xs text-slate-400">Vui lòng quay lại danh sách lớp và bấm vào tên một học sinh cụ thể để xem hồ sơ.</p>
+                        <a href="../index.html" class="inline-block px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-500 transition">Quay về danh sách lớp</a>
+                    </div>`;
+                return;
+            }
+
+            try {
+                const docRef = doc(db, "students", studentId);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    document.getElementById('student-name').innerText = data.name;
+                    document.getElementById('student-code').innerText = data.code;
+                    document.getElementById('student-org').innerText = `Tổ ${data.org}`;
+                    
+                    const score = data.conductScore ?? 100;
+                    const scoreEl = document.getElementById('student-score');
+                    scoreEl.innerText = score + " đ";
+                    scoreEl.className = `text-2xl font-extrabold mt-1 ${score < 80 ? 'text-rose-400' : 'text-emerald-400'}`;
+
+                    // Lấy danh sách vi phạm của học sinh
+                    const q = query(collection(db, "violations"), where("studentCode", "==", data.code));
+                    const querySnapshot = await getDocs(q);
+                    const violations = querySnapshot.docs.map(d => d.data());
+
+                    const vList = document.getElementById('student-violation-list');
+                    if (violations.length === 0) {
+                        vList.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Học sinh chưa có lỗi vi phạm nào. Tuyệt vời! 🌟</p>`;
+                    } else {
+                        vList.innerHTML = violations.map(v => `
+                            <div class="bg-slate-900/90 border border-slate-800 p-3.5 rounded-2xl text-xs space-y-1">
+                                <div class="flex justify-between font-bold text-white">
+                                    <span>${v.reason}</span>
+                                    <span class="text-rose-400">-${v.points}đ</span>
+                                </div>
+                                <p class="text-[10px] text-slate-500 text-right">${v.date}</p>
+                            </div>
+                        `).join('');
+                    }
+                } else {
+                    document.getElementById('student-name').innerText = "Không tìm thấy học sinh trong hệ thống!";
+                }
+            } catch (error) {
+                console.error("Lỗi tải thông tin:", error);
+                document.getElementById('student-name').innerText = "Lỗi kết nối cơ sở dữ liệu!";
+            }
+        }
+
+        loadStudentDetail();
+    </script>
+    </script>
+</body>
+</html>

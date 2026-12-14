@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dự án Học tập Vật lý: Khám phá Dao động Cơ học</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-800/80 backdrop-blur-md border-b border-slate-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-white tracking-wide">Dự án Vật lý THPT: Dao động & Đồ thị</h1>
+                    <p class="text-xs text-slate-400">Nền tảng học tập & Đánh giá năng lực thực hành</p>
+                </div>
+            </div>
+            <nav class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                <button onclick="switchTab('overview')" id="nav-overview" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition bg-blue-600 text-white shadow">Tổng quan</button>
+                <button onclick="switchTab('tasks')" id="nav-tasks" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-700/60">Nhiệm vụ Dự án</button>
+                <button onclick="switchTab('quiz')" id="nav-quiz" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-700/60">Trắc nghiệm Kiến thức</button>
+                <button onclick="switchTab('submission')" id="nav-submission" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-700/60">Nộp bài & Rubric</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+        
+        <!-- TAB 1: TỔNG QUAN -->
+        <section id="tab-overview" class="tab-content space-y-8">
+            <div class="bg-gradient-to-r from-blue-900/40 via-slate-800 to-indigo-950/40 border border-blue-500/30 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="max-w-3xl space-y-4">
+                    <span class="px-3.5 py-1.5 bg-blue-500/20 text-blue-400 text-xs font-semibold rounded-full border border-blue-500/30">Chủ đề trọng tâm: Dao động điều hòa & Đồ thị vật lý</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white leading-tight">Khám phá bản chất dao động qua Đồ thị và Ứng dụng Thực tế</h2>
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                        Chào mừng các bạn học sinh đến với nền tảng dự án học tập vật lý. Tại đây, chúng ta sẽ kết nối lý thuyết dao động điều hòa với các bài toán đồ thị thực tế như đồ thị gia tốc - li độ ($a - x$), động năng theo thời gian ($W_d - t$) và nguyên lý hoạt động của máy đo địa chấn ghi nhận sóng động đất.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <button onclick="switchTab('tasks')" class="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl shadow-lg transition flex items-center gap-2">
+                            <span>Khám phá Nhiệm vụ</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                        <button onclick="switchTab('quiz')" class="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold rounded-xl transition">
+                            Làm bài kiểm tra ngay
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Các chủ đề thành phần -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-6 shadow-xl flex flex-col justify-between hover:border-blue-500/50 transition">
+                    <div>
+                        <div class="w-12 h-12 bg-blue-500/20 text-blue-400 rounded-xl flex items-center justify-center font-bold text-xl mb-4 border border-blue-500/30">01</div>
+                        <h3 class="text-lg font-bold text-white mb-2">Đồ thị Gia tốc - Li độ ($a - x$)</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">Khảo sát phương trình $a = -\omega^2 x$. Xác định độ dốc đường thẳng trên đồ thị để suy ra tần số góc $\omega$ và tần số dao động $f$ của hệ cơ học.</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-700/60 flex justify-between items-center text-xs text-slate-400">
+                        <span>Hình 7.4 (SGK)</span>
+                        <span class="text-blue-400 font-semibold">Cơ bản & Nâng cao</span>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-6 shadow-xl flex flex-col justify-between hover:border-emerald-500/50 transition">
+                    <div>
+                        <div class="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-xl flex items-center justify-center font-bold text-xl mb-4 border border-emerald-500/30">02</div>
+                        <h3 class="text-lg font-bold text-white mb-2">Đồ thị Động năng theo thời gian</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">Phân tích sự biến thiên động năng $W_d$ theo chu kỳ. Từ đỉnh đồ thị và thời điểm ban đầu có chiều chuyển động để tìm cơ năng, biên độ và viết phương trình dao động $x(t)$.</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-700/60 flex justify-between items-center text-xs text-slate-400">
+                        <span>Hình 7.5 (SGK)</span>
+                        <span class="text-emerald-400 font-semibold">Vận dụng cao</span>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-6 shadow-xl flex flex-col justify-between hover:border-purple-500/50 transition">
+                    <div>
+                        <div class="w-12 h-12 bg-purple-500/20 text-purple-400 rounded-xl flex items-center justify-center font-bold text-xl mb-4 border border-purple-500/30">03</div>
+                        <h3 class="text-lg font-bold text-white mb-2">Dự án Chế tạo Máy Địa chấn</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">Ứng dụng con lắc lò xo và nguyên lý ghi đồ thị để thiết kế mô hình máy đo địa chấn mini phát hiện rung động mặt đất do hoạt động hoặc chuyển động.</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-700/60 flex justify-between items-center text-xs text-slate-400">
+                        <span>Thực hành STEM</span>
+                        <span class="text-purple-400 font-semibold">Sáng tạo nhóm</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: NHIỆM VỤ DỰ ÁN & HỢP TÁC NHÓM -->
+        <section id="tab-tasks" class="tab-content hidden space-y-6">
+            <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 sm:p-8 shadow-xl">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b border-slate-700">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">Nhiệm vụ Dự án Nhóm & Hướng dẫn Thực hiện</h2>
+                        <p class="text-sm text-slate-400">Các nhóm học sinh phân công công việc và ghi nhận tiến độ giải quyết vấn đề.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input type="text" id="groupNameInput" placeholder="Nhập tên nhóm của bạn (VD: Nhóm 1 - 12A1)" class="bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500">
+                        <button onclick="saveGroupNotes()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm rounded-xl transition shadow">Lưu ghi chú</button>
+                    </div>
+                </div>
+
+                <!-- Danh sách nhiệm vụ chi tiết -->
+                <div class="space-y-4">
+                    <!-- Task Item 1 -->
+                    <div class="bg-slate-900/70 border border-slate-700/70 rounded-2xl p-5">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="task1" class="mt-1.5 w-5 h-5 rounded border-slate-700 text-blue-600 focus:ring-blue-500 accent-blue-600 cursor-pointer">
+                                <div>
+                                    <h4 class="font-bold text-slate-200 text-base">Nhiệm vụ 1: Khảo sát Đồ thị Gia tốc - Li độ (Hình 7.4)</h4>
+                                    <p class="text-sm text-slate-400 mt-1">Đọc giá trị từ đồ thị khi vật có li độ $x = -8\text{ cm}$ ứng với gia tốc $a = +40\text{ m/s}^2$. Tính tần số góc $\omega$ và tần số $f$ của hệ dao động.</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 bg-blue-500/10 text-blue-400 text-xs font-semibold rounded-full border border-blue-500/20 whitespace-nowrap">Cơ bản</span>
+                        </div>
+                    </div>
+
+                    <!-- Task Item 2 -->
+                    <div class="bg-slate-900/70 border border-slate-700/70 rounded-2xl p-5">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="task2" class="mt-1.5 w-5 h-5 rounded border-slate-700 text-emerald-600 focus:ring-emerald-500 accent-emerald-600 cursor-pointer">
+                                <div>
+                                    <h4 class="font-bold text-slate-200 text-base">Nhiệm vụ 2: Giải bài toán Đồ thị Động năng (Hình 7.5)</h4>
+                                    <p class="text-sm text-slate-400 mt-1">Dựa vào khối lượng $m = 0,4\text{ kg}$, đồ thị động năng cực đại $W_{dmax} = 0,02\text{ J}$ và thời điểm vật qua vị trí ban đầu chuyển động theo chiều dương. Viết phương trình dao động hoàn chỉnh của vật.</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-semibold rounded-full border border-emerald-500/20 whitespace-nowrap">Vận dụng cao</span>
+                        </div>
+                    </div>
+
+                    <!-- Task Item 3 -->
+                    <div class="bg-slate-900/70 border border-slate-700/70 rounded-2xl p-5">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="task3" class="mt-1.5 w-5 h-5 rounded border-slate-700 text-purple-600 focus:ring-purple-500 accent-purple-600 cursor-pointer">
+                                <div>
+                                    <h4 class="font-bold text-slate-200 text-base">Nhiệm vụ 3: Thiết kế mô hình Thí nghiệm Địa chấn Thực tế</h4>
+                                    <p class="text-sm text-slate-400 mt-1">Sử dụng giá đỡ, lò xo, bút dạ và cuộn giấy chuyển động đều để ghi lại biểu đồ dao động khi gõ nhẹ vào mặt bàn. Phân tích tần số sóng ghi nhận được.</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 bg-purple-500/10 text-purple-400 text-xs font-semibold rounded-full border border-purple-500/20 whitespace-nowrap">STEM Sáng tạo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ghi chú thảo luận nhóm -->
+                <div class="mt-6 pt-6 border-t border-slate-700 space-y-3">
+                    <label class="block text-sm font-semibold text-slate-300">Sổ tay thảo luận nhóm (Phân công thành viên & Kết quả thảo luận):</label>
+                    <textarea id="groupNotesArea" rows="4" placeholder="Ví dụ: - Thành viên A: Tính toán tần số góc. - Thành viên B: Vẽ đồ thị minh họa. - Kết luận chung: ..." class="w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 text-sm text-slate-200 focus:outline-none focus:border-blue-500 leading-relaxed"></textarea>
+                    <div id="saveStatus" class="text-xs text-emerald-400 font-medium hidden">✓ Đã lưu ghi chú cục bộ thành công!</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: TRẮC NGHIỆM KIẾN THỨC -->
+        <section id="tab-quiz" class="tab-content hidden space-y-6">
+            <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 sm:p-8 shadow-xl">
+                <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-700">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">Kiểm tra Kiến thức Dao động & Đồ thị</h2>
+                        <p class="text-sm text-slate-400">Trả lời các câu hỏi trắc nghiệm dưới đây để kiểm tra mức độ hiểu bài của bạn.</p>
+                    </div>
+                    <div id="quizScoreBadge" class="hidden px-4 py-2 bg-emerald-500/20 text-emerald-400 font-bold rounded-xl border border-emerald-500/30 text-sm">
+                        Điểm số: <span id="scoreVal">0</span>/3
+                    </div>
+                </div>
+
+                <div class="space-y-8" id="quizFormContainer">
+                    <!-- Câu hỏi 1 -->
+                    <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-6 space-y-3">
+                        <div class="font-semibold text-slate-200 text-base">Câu 1: Trong đồ thị biểu diễn gia tốc theo li độ ($a - x$) của vật dao động điều hòa, độ dốc của đường thẳng biểu diễn bằng đại lượng nào?</div>
+                        <div class="space-y-2 pt-2">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/60 border border-slate-700/50 hover:bg-slate-800 cursor-pointer transition">
+                                <input type="radio" name="q1" value="A" class="text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-slate-300">A. $\omega$ (Tần số góc)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/60 border border-slate-700/50 hover:bg-slate-800 cursor-pointer transition">
+                                <input type="radio" name="q1" value="B" class="text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-slate-300">B. $-\omega^2$ (Bình phương tần số góc mang dấu âm)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/60 border border-slate-700/50 hover:bg-slate-800 cursor-pointer transition">
+                                <input type="radio" name="q1" value="C" class="text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-slate-300">C. $A$ (Biên độ dao động)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Câu hỏi 2 -->
+                    <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-6 space-y-3">
+                        <div class="font-semibold text-slate-200 text-base">Câu 2: Đồ thị động năng theo thời gian ($W_d - t$) của một vật dao động điều hòa có chu kỳ $T'$ bằng bao nhiêu so với chu kỳ dao động $T$ của vật?</div>
+                        <div class="space-y-2 pt-2">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/60 border border-slate-700/50 hover:bg-slate-800 cursor-pointer transition">
+                                <input type="radio" name="q2" value="A" class="text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-slate-300">A. $T' = T$</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/60 border border-slate-700/50 hover:bg-slate-800 cursor-pointer transition">
+                                <input type="radio" name="q2" value="B" class="text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-slate-300">B. $T' = 2T$</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/60 border border-slate-700/50 hover:bg-slate-800 cursor-pointer transition">
+                                <input type="radio" name="q2" value="C" class="text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-slate-300">C. $T' = T / 2$</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Câu hỏi 3 -->
+                    <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-6 space-y-3">
+                        <div class="font-semibold text-slate-200 text-base">Câu 3: Tại thời điểm ban đầu $t = 0$, vật đi qua vị trí cân bằng theo chiều dương thì pha ban đầu $\varphi$ của dao động điều hòa $x = A\cos(\omega t + \varphi)$ là bao nhiêu?</div>
+                        <div class="space-y-2 pt-2">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/60 border border-slate-700/50 hover:bg-slate-800 cursor-pointer transition">
+                                <input type="radio" name="q3" value="A" class="text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-slate-300">A. $\varphi = 0$</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/60 border border-slate-700/50 hover:bg-slate-800 cursor-pointer transition">
+                                <input type="radio" name="q3" value="B" class="text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-slate-300">B. $\varphi = -\pi / 2\text{ rad}$</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/60 border border-slate-700/50 hover:bg-slate-800 cursor-pointer transition">
+                                <input type="radio" name="q3" value="C" class="text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-slate-300">C. $\varphi = \pi / 2\text{ rad}$</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-4">
+                        <button onclick="submitQuiz()" class="px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-lg transition">Nộp bài & Kiểm tra kết quả</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: NỘP BÀI & RUBRIC ĐÁNH GIÁ -->
+        <section id="tab-submission" class="tab-content hidden space-y-6">
+            <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 sm:p-8 shadow-xl">
+                <h2 class="text-2xl font-bold text-white mb-2">Bảng kiểm Tiêu chí Đánh giá (Rubric) & Nộp sản phẩm</h2>
+                <p class="text-sm text-slate-400 mb-6">Các tiêu chí chấm điểm bài tập dự án và biểu mẫu nộp báo cáo nhóm.</p>
+
+                <!-- Bảng Rubric -->
+                <div class="overflow-x-auto mb-8">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-slate-300 text-xs uppercase tracking-wider border-b border-slate-700">
+                                <th class="p-4 rounded-tl-xl">Tiêu chí đánh giá</th>
+                                <th class="p-4">Mức độ 1 (Chưa đạt)</th>
+                                <th class="p-4">Mức độ 2 (Đạt)</th>
+                                <th class="p-4 rounded-tr-xl">Mức độ 3 (Xuất sắc)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm text-slate-300 divide-y divide-slate-700/60">
+                            <tr>
+                                <td class="p-4 font-semibold text-white">1. Khai thác Đồ thị</td>
+                                <td class="p-4 text-slate-400">Không đọc được tọa độ hoặc tính nhầm hệ số góc.</td>
+                                <td class="p-4">Đọc đúng số liệu, tính toán được $\omega$ và $f$ chính xác.</td>
+                                <td class="p-4 text-blue-400">Giải thích tường minh, mở rộng trên nhiều điểm dữ liệu.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-semibold text-white">2. Phương trình Dao động</td>
+                                <td class="p-4 text-slate-400">Sai pha ban đầu hoặc không xác định được biên độ $A$.</td>
+                                <td class="p-4">Xác định đúng $A, \omega$ và pha ban đầu $\varphi$.</td>
+                                <td class="p-4 text-emerald-400">Trình bày logic, lập luận chặt chẽ qua đồ thị động năng.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-semibold text-white">3. Tinh thần Hợp tác STEM</td>
+                                <td class="p-4 text-slate-400">Nhóm hoạt động rời rạc, không phân công rõ ràng.</td>
+                                <td class="p-4">Phân công công việc đầy đủ, hoàn thành đúng hạn.</td>
+                                <td class="p-4 text-purple-400">Sáng tạo mô hình trực quan, thuyết trình tự tin.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Form nộp bài -->
+                <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-6 space-y-4">
+                    <h3 class="text-lg font-bold text-white">Biểu mẫu Nộp Báo cáo Dự án</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Tên nhóm học sinh / Lớp</label>
+                            <input type="text" id="subGroupName" placeholder="VD: Nhóm 2 - Lớp 12A2" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Link tài liệu / Báo cáo (Google Drive / PDF)</label>
+                            <input type="url" id="subLink" placeholder="https://drive.google.com/..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Tóm tắt kết quả giải bài tập & Thử nghiệm</label>
+                        <textarea id="subContent" rows="3" placeholder="Nhập tóm tắt kết quả tính toán tần số, phương trình dao động và đánh giá của nhóm..." class="w-full bg-slate-800 border border-slate-700 rounded-xl p-4 text-sm text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+                    </div>
+                    <div class="flex justify-end">
+                        <button onclick="submitProjectReport()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-lg transition flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Gửi Báo cáo Dự án</span>
+                        </button>
+                    </div>
+                    <div id="submitSuccessMsg" class="hidden p-3 bg-emerald-500/20 text-emerald-300 rounded-xl border border-emerald-500/30 text-sm text-center font-medium">
+                        ✓ Đã gửi báo cáo thành công! Giáo viên sẽ kiểm tra và phản hồi trong thời gian sớm nhất.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 border-t border-slate-700 py-4 text-center text-xs text-slate-400 mt-12">
+        Nền tảng Dự án Vật lý THPT • Hỗ trợ học tập tương tác chủ đề Dao động điều hòa
+    </footer>
+
+    <!-- JavaScript chuyển tab và tương tác -->
+    <script>
+        function switchTab(tabId) {
+            // Ẩn tất cả tab
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // Hiện tab được chọn
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            // Cập nhật style nút điều hướng
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow');
+                btn.classList.add('text-slate-300', 'hover:bg-slate-700/60');
+            });
+            const activeBtn = document.getElementById('nav-' + tabId);
+            activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-700/60');
+            activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Lưu ghi chú nhóm vào localStorage
+        function saveGroupNotes() {
+            const groupName = document.getElementById('groupNameInput').value;
+            const notes = document.getElementById('groupNotesArea').value;
+            const t1 = document.getElementById('task1').checked;
+            const t2 = document.getElementById('task2').checked;
+            const t3 = document.getElementById('task3').checked;
+
+            const data = { groupName, notes, tasks: { t1, t2, t3 } };
+            localStorage.setItem('physics_project_data', JSON.stringify(data));
+
+            const status = document.getElementById('saveStatus');
+            status.classList.remove('hidden');
+            setTimeout(() => status.classList.add('hidden'), 3000);
+        }
+
+        // Khôi phục dữ liệu khi tải trang
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('physics_project_data');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    if (data.groupName) {
+                        document.getElementById('groupNameInput').value = data.groupName;
+                        document.getElementById('subGroupName').value = data.groupName;
+                    }
+                    if (data.notes) document.getElementById('groupNotesArea').value = data.notes;
+                    if (data.tasks) {
+                        document.getElementById('task1').checked = data.tasks.t1;
+                        document.getElementById('task2').checked = data.tasks.t2;
+                        document.getElementById('task3').checked = data.tasks.t3;
+                    }
+                } catch(e) {}
+            }
+        });
+
+        // Chấm điểm trắc nghiệm
+        function submitQuiz() {
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            const q3 = document.querySelector('input[name="q3"]:checked');
+
+            if (!q1 || !q2 || !q3) {
+                alert('Vui lòng trả lời tất cả các câu hỏi trước khi nộp bài!');
+                return;
+            }
+
+            let score = 0;
+            if (q1.value === 'B') score++;
+            if (q2.value === 'C') score++;
+            if (q3.value === 'B') score++;
+
+            document.getElementById('scoreVal').textContent = score;
+            document.getElementById('quizScoreBadge').classList.remove('hidden');
+            alert(`Bạn đã đạt ${score}/3 câu trả lời đúng!`);
+        }
+
+        // Nộp báo cáo dự án
+        function submitProjectReport() {
+            const name = document.getElementById('subGroupName').value;
+            const link = document.getElementById('subLink').value;
+            const content = document.getElementById('subContent').value;
+
+            if (!name || !link) {
+                alert('Vui lòng nhập tên nhóm và đường dẫn tài liệu báo cáo!');
+                return;
+            }
+
+            document.getElementById('submitSuccessMsg').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('submitSuccessMsg').classList.add('hidden');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
+```
+eof

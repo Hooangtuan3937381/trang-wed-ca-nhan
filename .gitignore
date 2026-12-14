@@ -1,0 +1,13 @@
+﻿.vscode/
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.exe
+*.log
+node_modules/
+.tmp.drivedownload/
+.tmp.driveupload/

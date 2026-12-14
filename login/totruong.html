@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Tổ Trưởng - 11A2 Pro</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="quanly.css">
+</head>
+<body class="bg-[#030712] text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white pb-12">
+    
+    <div class="fixed top-0 left-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="fixed bottom-0 right-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6 relative z-10">
+        
+        <!-- Header -->
+        <header class="glass-card px-6 py-4 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 text-xl font-bold">
+                    ⭐
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight text-white" id="leader-title">
+                        Cổng Quản Lý Tổ Trưởng
+                    </h1>
+                    <p class="text-xs text-slate-400">Hệ thống chấm điểm VNEdu & Hạnh kiểm 11A2</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <span id="user-badge" class="text-xs px-3.5 py-1.5 bg-indigo-500/15 text-indigo-300 rounded-full border border-indigo-500/30 font-semibold">
+                    Đang tải thông tin...
+                </span>
+                <a href="index.html" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition">
+                    ⬅ Về Trang Chủ
+                </a>
+            </div>
+        </header>
+
+        <!-- Thống kê nhanh của tổ -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="glass-card p-6 rounded-3xl">
+                <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Thành viên trong tổ</p>
+                <h3 id="org-member-count" class="text-3xl font-black mt-2 text-white">0</h3>
+            </div>
+            <div class="glass-card p-6 rounded-3xl">
+                <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Điểm TB Môn (Chuẩn VNEdu)</p>
+                <h3 id="org-avg-score" class="text-3xl font-black mt-2 text-indigo-400">0.0</h3>
+            </div>
+            <div class="glass-card p-6 rounded-3xl">
+                <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Hạnh kiểm TB</p>
+                <h3 id="org-avg-conduct" class="text-3xl font-black mt-2 text-emerald-400">100 / 100</h3>
+            </div>
+        </div>
+
+        <!-- Bảng danh sách thành viên trong tổ -->
+        <div class="glass-card rounded-3xl p-6 shadow-xl space-y-5">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-lg text-white flex items-center gap-2.5">
+                    <span class="text-indigo-400">👥</span> Danh Sách Thành Viên & Nhập Điểm VNEdu
+                </h3>
+                <p class="text-xs text-slate-400 italic">Hệ số: Miệng(1), 15p(1), 1 Tiết(2), Giữa kỳ(2), Cuối kỳ(3)</p>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-800/80">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-900/80 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
+                        <tr>
+                            <th class="p-3.5 font-semibold">Mã HS</th>
+                            <th class="p-3.5 font-semibold">Họ và Tên</th>
+                            <th class="p-3.5 font-semibold text-center">ĐTB VNEdu</th>
+                            <th class="p-3.5 font-semibold text-center">Hạnh Kiểm</th>
+                            <th class="p-3.5 font-semibold text-right">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="org-student-table" class="divide-y divide-slate-800/50">
+                        <tr><td colspan="5" class="p-8 text-center text-slate-500">Đang tải dữ liệu tổ...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nhập Điểm VNEdu Chi Tiết -->
+    <div id="score-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="glass-card border border-slate-700/60 rounded-3xl w-full max-w-lg p-6 sm:p-8 space-y-5 shadow-2xl">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xl font-extrabold text-white">Nhập Điểm VNEdu: <span id="modal-student-name" class="text-indigo-400"></span></h3>
+                <button id="close-score-modal" class="text-slate-400 hover:text-white text-lg cursor-pointer">✕</button>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs text-slate-400 mb-1 block font-medium">Điểm Miệng (Hệ số 1)</label>
+                    <input type="number" step="0.1" max="10" min="0" id="score-oral" class="w-full bg-slate-900/90 border border-slate-700 p-3 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 mb-1 block font-medium">Điểm 15 phút (Hệ số 1)</label>
+                    <input type="number" step="0.1" max="10" min="0" id="score-15m" class="w-full bg-slate-900/90 border border-slate-700 p-3 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 mb-1 block font-medium">Điểm 1 Tiết (Hệ số 2)</label>
+                    <input type="number" step="0.1" max="10" min="0" id="score-1t" class="w-full bg-slate-900/90 border border-slate-700 p-3 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 mb-1 block font-medium">Điểm Giữa Kỳ (Hệ số 2)</label>
+                    <input type="number" step="0.1" max="10" min="0" id="score-mid" class="w-full bg-slate-900/90 border border-slate-700 p-3 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="col-span-2">
+                    <label class="text-xs text-slate-400 mb-1 block font-medium">Điểm Cuối Kỳ (Hệ số 3)</label>
+                    <input type="number" step="0.1" max="10" min="0" id="score-final" class="w-full bg-slate-900/90 border border-slate-700 p-3 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-2">
+                <button id="cancel-score-modal" class="px-5 py-2.5 bg-slate-800 text-slate-300 rounded-xl text-sm hover:bg-slate-700 transition cursor-pointer font-medium">Hủy</button>
+                <button id="save-score-btn" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm hover:bg-indigo-500 transition cursor-pointer font-semibold shadow-lg shadow-indigo-600/30">Lưu Điểm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ghi Nhận Vi Phạm / Trừ Hạnh Kiểm -->
+    <div id="violation-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="glass-card border border-slate-700/60 rounded-3xl w-full max-w-md p-6 sm:p-8 space-y-5 shadow-2xl">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xl font-extrabold text-white">Ghi Nhận Vi Phạm: <span id="v-student-name" class="text-rose-400"></span></h3>
+                <button id="close-v-modal" class="text-slate-400 hover:text-white text-lg cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs text-slate-400 mb-1.5 block font-medium">Nội dung lỗi vi phạm</label>
+                    <input type="text" id="v-reason" placeholder="Ví dụ: Không thuộc bài, đi học muộn..." class="w-full bg-slate-900/90 border border-slate-700 p-3 rounded-xl text-sm text-white focus:outline-none focus:border-rose-500">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 mb-1.5 block font-medium">Điểm trừ hạnh kiểm</label>
+                    <input type="number" id="v-points" value="5" class="w-full bg-slate-900/90 border border-slate-700 p-3 rounded-xl text-sm text-white focus:outline-none focus:border-rose-500">
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <button id="cancel-v-modal" class="px-5 py-2.5 bg-slate-800 text-slate-300 rounded-xl text-sm hover:bg-slate-700 transition cursor-pointer font-medium">Hủy</button>
+                <button id="save-v-btn" class="px-5 py-2.5 bg-rose-600 text-white rounded-xl text-sm hover:bg-rose-500 transition cursor-pointer font-semibold shadow-lg shadow-rose-600/30">Xác Nhận Trừ Điểm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Xử Lý Tổ Trưởng -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, updateDoc, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        // Lấy thông tin tài khoản đang đăng nhập từ localStorage
+        const currentUser = JSON.parse(localStorage.getItem('current_user')) || { name: "Giáo viên / Khách", org: "1", role: "admin" };
+
+        // Nếu chưa đăng nhập hoặc không phải Tổ trưởng / Giáo viên thì chặn lại
+        if (!currentUser) {
+        alert('Vui lòng đăng nhập trước khi truy cập!');
+        window.location.href = 'login.html';
+        } else if (currentUser.role !== 'officer' && currentUser.role !== 'admin') {
+        alert('⚠️ Bạn là thành viên thông thường, không có quyền truy cập cổng quản lý của tổ trưởng!');
+        window.location.href = 'index.html';
+        }
+        const firebaseConfig = {
+            apiKey: "AIzaSyAA-sTBGwq2GMysZVkuxtbgJoBcGdhMdfI",
+            authDomain: "hoctap-e539a.firebaseapp.com",
+            databaseURL: "https://hoctap-e539a-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "hoctap-e539a",
+            storageBucket: "hoctap-e539a.firebasestorage.app",
+            messagingSenderId: "1068368079200",
+            appId: "1:1068368079200:web:d788c031458597b4865605",
+            measurementId: "G-RSZT621V6T"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Lấy thông tin tài khoản đang đăng nhập từ localStorage
+
+        document.getElementById('user-badge').innerText = `⭐ ${currentUser.name} (Tổ ${currentUser.org})`;
+        document.getElementById('leader-title').innerText = `Cổng Tổ Trưởng - Tổ ${currentUser.org}`;
+
+        let orgStudents = [];
+        let activeStudentId = null;
+
+        // Tính điểm trung bình chuẩn VNEdu
+        function calculateVNEdu(scores) {
+            if (!scores) return 7.0; // Mặc định nếu chưa nhập
+            const oral = Number(scores.oral) || 0;
+            const fifteen = Number(scores.fifteen) || 0;
+            const period1 = Number(scores.period1) || 0;
+            const mid = Number(scores.mid) || 0;
+            const final = Number(scores.final) || 0;
+
+            const total = (oral * 1) + (fifteen * 1) + (period1 * 2) + (mid * 2) + (final * 3);
+            const weight = 1 + 1 + 2 + 2 + 3;
+            return (total / weight).toFixed(2);
+        }
+
+        // Tải dữ liệu học sinh trong tổ
+        async function loadOrgData() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "students"));
+                const allStudents = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                // Nếu là admin thì xem tất cả, nếu là tổ trưởng thì chỉ xem tổ của mình
+                if (currentUser.role === 'admin') {
+                    orgStudents = allStudents;
+                } else {
+                    orgStudents = allStudents.filter(s => String(s.org) === String(currentUser.org));
+                }
+
+                renderOrgUI();
+            } catch (error) {
+                console.error("Lỗi tải dữ liệu:", error);
+            }
+        }
+
+        function renderOrgUI() {
+            document.getElementById('org-member-count').innerText = orgStudents.length;
+
+            if (orgStudents.length > 0) {
+                let totalScore = 0;
+                let totalConduct = 0;
+                orgStudents.forEach(s => {
+                    totalScore += parseFloat(calculateVNEdu(s.scores));
+                    totalConduct += (s.conductScore ?? 100);
+                });
+                document.getElementById('org-avg-score').innerText = (totalScore / orgStudents.length).toFixed(2);
+                document.getElementById('org-avg-conduct').innerText = (totalConduct / orgStudents.length).toFixed(0) + " / 100";
+            }
+
+            const tbody = document.getElementById('org-student-table');
+            if (orgStudents.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-500">Chưa có thành viên nào trong tổ này.</td></tr>`;
+            } else {
+                tbody.innerHTML = orgStudents.map(s => {
+                    const avg = calculateVNEdu(s.scores);
+                    const conduct = s.conductScore ?? 100;
+                    return `
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="p-3.5 font-medium text-indigo-400">${s.code}</td>
+                            <td class="p-3.5 font-bold text-white">${s.name}</td>
+                            <td class="p-3.5 text-center font-bold text-indigo-300">${avg}</td>
+                            <td class="p-3.5 text-center">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${conduct < 80 ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'}">
+                                    ${conduct} đ
+                                </span>
+                            </td>
+                            <td class="p-3.5 text-right space-x-2">
+                                <button onclick="openScoreModal('${s.id}')" class="px-3 py-1.5 bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 text-xs font-semibold rounded-xl transition cursor-pointer border border-indigo-500/30">📊 Nhập Điểm</button>
+                                <button onclick="openViolationModal('${s.id}')" class="px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 text-xs font-semibold rounded-xl transition cursor-pointer border border-rose-500/30">⚠️ Vi Phạm</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Modal Nhập Điểm
+        const scoreModal = document.getElementById('score-modal');
+        window.openScoreModal = function(id) {
+            activeStudentId = id;
+            const student = orgStudents.find(s => s.id === id);
+            if (!student) return;
+
+            document.getElementById('modal-student-name').innerText = student.name;
+            const sc = student.scores || {};
+            document.getElementById('score-oral').value = sc.oral ?? '';
+            document.getElementById('score-15m').value = sc.fifteen ?? '';
+            document.getElementById('score-1t').value = sc.period1 ?? '';
+            document.getElementById('score-mid').value = sc.mid ?? '';
+            document.getElementById('score-final').value = sc.final ?? '';
+
+            scoreModal.classList.remove('hidden');
+            scoreModal.classList.add('flex');
+        };
+
+        const closeScoreModal = () => { scoreModal.classList.remove('flex'); scoreModal.classList.add('hidden'); };
+        document.getElementById('close-score-modal').addEventListener('click', closeScoreModal);
+        document.getElementById('cancel-score-modal').addEventListener('click', closeScoreModal);
+
+        document.getElementById('save-score-btn').addEventListener('click', async () => {
+            const scores = {
+                oral: parseFloat(document.getElementById('score-oral').value) || 0,
+                fifteen: parseFloat(document.getElementById('score-15m').value) || 0,
+                period1: parseFloat(document.getElementById('score-1t').value) || 0,
+                mid: parseFloat(document.getElementById('score-mid').value) || 0,
+                final: parseFloat(document.getElementById('score-final').value) || 0,
+            };
+
+            try {
+                await updateDoc(doc(db, "students", activeStudentId), { scores });
+                closeScoreModal();
+                loadOrgData();
+            } catch (e) {
+                alert("Lỗi lưu điểm: " + e.message);
+            }
+        });
+
+        // Modal Vi Phạm
+        const violationModal = document.getElementById('violation-modal');
+        window.openViolationModal = function(id) {
+            activeStudentId = id;
+            const student = orgStudents.find(s => s.id === id);
+            if (!student) return;
+
+            document.getElementById('v-student-name').innerText = student.name;
+            document.getElementById('v-reason').value = '';
+            document.getElementById('v-points').value = 5;
+
+            violationModal.classList.remove('hidden');
+            violationModal.classList.add('flex');
+        };
+
+        const closeVModal = () => { violationModal.classList.remove('flex'); violationModal.classList.add('hidden'); };
+        document.getElementById('close-v-modal').addEventListener('click', closeVModal);
+        document.getElementById('cancel-v-modal').addEventListener('click', closeVModal);
+
+        document.getElementById('save-v-btn').addEventListener('click', async () => {
+            const reason = document.getElementById('v-reason').value.trim();
+            const points = parseInt(document.getElementById('v-points').value) || 0;
+
+            if (!reason) {
+                alert('Vui lòng nhập nội dung vi phạm!');
+                return;
+            }
+
+            const student = orgStudents.find(s => s.id === activeStudentId);
+            if (!student) return;
+
+            try {
+                // Lưu vào collection violations
+                await addDoc(collection(db, "violations"), {
+                    studentCode: student.code,
+                    studentName: student.name,
+                    reason,
+                    points,
+                    date: new Date().toLocaleDateString('vi-VN')
+                });
+
+                // Trừ điểm hạnh kiểm trực tiếp của học sinh đó
+                const newScore = Math.max(0, (student.conductScore ?? 100) - points);
+                await updateDoc(doc(db, "students", activeStudentId), { conductScore: newScore });
+
+                closeVModal();
+                loadOrgData();
+            } catch (e) {
+                alert("Lỗi ghi nhận vi phạm: " + e.message);
+            }
+        });
+
+        loadOrgData();
+    </script>
+</body>
+</html>

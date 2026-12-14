@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thí nghiệm ảo: Đồ thị Gia tốc - Li độ (Hình 7.4)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        input[type=range] { accent-color: #3b82f6; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-slate-800 border-b border-slate-700 py-4 px-6 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-blue-400 flex items-center gap-2">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
+                    Thí nghiệm ảo: Đồ thị Liên hệ Gia tốc và Li độ
+                </h1>
+                <p class="text-sm text-slate-400">Khảo sát Hình 7.4: Tính tần số dao động điều hòa từ độ dốc đồ thị gia tốc - li độ.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="btnTogglePlay" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-2">
+                    <svg id="playIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="playText">Tam dừng
+                <button id="btnReset" class="px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium rounded-xl transition">Đặt lại</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto w-full p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 flex-grow">
+        
+        <!-- Cột 1 & 2: Mô phỏng lò xo & Đồ thị a-x -->
+        <div class="lg:col-span-2 flex flex-col gap-6">
+            
+            <!-- Khu vực Canvas hiển thị -->
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 shadow-xl flex flex-col relative overflow-hidden">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-sm font-semibold uppercase tracking-wider text-slate-400">Mô hình lò xo & Đồ thị - li độ </span>
+                    <span id="statusBadge" class="px-3 py-1 bg-blue-500/20 text-blue-400 text-xs font-semibold rounded-full border border-blue-500/30">
+                        Đang dao động
+                    </span>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Canvas 1: Con lắc lò xo -->
+                    <div class="w-full bg-slate-950 rounded-xl overflow-hidden border border-slate-800 relative" style="height: 280px;">
+                        <canvas id="springCanvas" class="w-full h-full block"></canvas>
+                        <div class="absolute bottom-2 left-2 bg-slate-900/80 px-2.5 py-1 rounded text-xs text-slate-300 border border-slate-700">
+                            Hệ dao động cơ học
+                        </div>
+                    </div>
+                    <!-- Canvas 2: Đồ thị a - x (Hình 7.4) -->
+                    <div class="w-full bg-slate-950 rounded-xl overflow-hidden border border-slate-800 relative" style="height: 280px;">
+                        <canvas id="graphCanvas" class="w-full h-full block"></canvas>
+                        <div class="absolute bottom-2 left-2 bg-slate-900/80 px-2.5 py-1 rounded text-xs text-slate-300 border border-slate-700">
+                            Đồ thị $a - x$ (Giống Hình 7.4)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bảng số liệu đo đạc -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-700 text-center">
+                    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400">Tần số góc ($\omega$)</div>
+                        <div id="metricOmega" class="text-lg font-bold text-blue-400">22.36 rad/s</div>
+                    </div>
+                    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400">Tần số ($f$)</div>
+                        <div id="metricFreq" class="text-lg font-bold text-emerald-400">3.56 Hz</div>
+                    </div>
+                    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400">Độ dốc ($-\omega^2$)</div>
+                        <div id="metricSlope" class="text-lg font-bold text-purple-400">-500 s⁻²</div>
+                    </div>
+                    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400">Biên độ A</div>
+                        <div id="metricAmp" class="text-lg font-bold text-amber-400">8.0 cm</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hướng dẫn giải chi tiết Câu 2 -->
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-xl">
+                <h3 class="text-lg font-semibold text-blue-400 mb-3 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Lời giải
+                </h3>
+                <div class="text-sm text-slate-300 space-y-3 leading-relaxed">
+                    <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/60">
+                        <p class="font-semibold text-slate-200 mb-1">Bước 1: Xác định tọa độ điểm trên đồ thị</p>
+                        <p>Từ đồ thị Hình 7.4, đường thẳng đi qua các điểm đặc biệt. Lấy cặp giá trị tại biên: Khi li độ <span id="explainX" class="text-amber-400 font-bold">x = -8 cm = -0,08 m</span> thì gia tốc <span id="explainA" class="text-blue-400 font-bold">a = +40 m/s²</span>.</p>
+                    </div>
+                    <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/60">
+                        <p class="font-semibold text-slate-200 mb-1">Bước 2: Tính tần số góc $\omega$ từ độ dốc</p>
+                        <p>Áp dụng công thức liên hệ gia tốc và li độ: <code class="text-purple-300 bg-slate-950 px-2 py-0.5 rounded">a = -ω²x</code> $\implies \omega^2 = \left|\frac{a}{x}\right| = \frac{40}{0,08} = 500\text{ rad}^2/\text{s}^2$.</p>
+                        <p>Suy ra <span id="explainOmega" class="text-blue-400 font-semibold">ω = √500 ≈ 22,36 rad/s</span>.</p>
+                    </div>
+                    <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/60">
+                        <p class="font-semibold text-slate-200 mb-1">Bước 3: Tính tần số $f$ của dao động</p>
+                        <p>Công thức tính tần số: <code class="text-emerald-300 bg-slate-950 px-2 py-0.5 rounded">f = ω / (2π)</code></p>
+                        <p>Kết quả tính toán: <span id="explainF" class="text-emerald-400 font-bold text-base">f = 22,36 / (2 × 3,1416) ≈ 3,56 Hz</span>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột 3: Bảng điều khiển thông số -->
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-xl flex flex-col justify-between gap-6">
+            <div class="space-y-5">
+                <h3 class="text-lg font-semibold text-slate-200 border-b border-slate-700 pb-3">Điều chỉnh hệ thống</h3>
+
+                <!-- 1. Khối lượng m -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-300 font-medium">Khối lượng vật m</span>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="inputMass" min="0.05" max="2.0" step="0.05" value="0.4" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-right font-bold text-blue-400 text-sm focus:outline-none focus:border-blue-500">
+                            <span class="text-xs text-slate-400">kg</span>
+                        </div>
+                    </div>
+                    <input id="rangeMass" type="range" min="0.05" max="2.0" step="0.05" value="0.4" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- 2. Độ cứng lò xo k -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-300 font-medium">Độ cứng lò xo k</span>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="inputK" min="20" max="400" step="10" value="200" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-right font-bold text-emerald-400 text-sm focus:outline-none focus:border-blue-500">
+                            <span class="text-xs text-slate-400">N/m</span>
+                        </div>
+                    </div>
+                    <input id="rangeK" type="range" min="20" max="400" step="10" value="200" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                    <p class="text-xs text-slate-400">Mặc định $k=200\text{ N/m}, m=0,4\text{ kg}$ khớp chuẩn Hình 7.4.</p>
+                </div>
+
+                <!-- 3. Biên độ A -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-300 font-medium">Biên độ dao động A</span>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="inputAmpSlider" min="2" max="15" step="1" value="8" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-right font-bold text-amber-400 text-sm focus:outline-none focus:border-blue-500">
+                            <span class="text-xs text-slate-400">cm</span>
+                        </div>
+                    </div>
+                    <input id="rangeAmpSlider" type="range" min="2" max="15" step="1" value="8" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- 4. Tốc độ mô phỏng -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-300 font-medium">Tốc độ chạy mô phỏng</span>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="inputSpeed" min="0.2" max="2.0" step="0.1" value="1.0" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-right font-bold text-purple-400 text-sm focus:outline-none focus:border-blue-500">
+                            <span class="text-xs text-slate-400">x</span>
+                        </div>
+                    </div>
+                    <input id="rangeSpeed" type="range" min="0.2" max="2.0" step="0.1" value="1.0" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                </div>
+            </div>
+
+            <div class="bg-blue-950/40 border border-blue-900/50 rounded-xl p-3.5">
+                <div class="text-xs text-blue-300 font-semibold mb-1">Mẹo học tập:</div>
+                <p class="text-xs text-blue-200/80 leading-relaxed">Bạn có thể thay đổi $m$ hoặc $k$ để quan sát đồ thị đường thẳng $a(x)$ thay đổi độ dốc tương ứng theo phương trình $a = -\frac{k}{m}x$.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 border-t border-slate-700 py-3 text-center text-xs text-slate-400">
+        Phòng thí nghiệm ảo Vật lý THPT • Khảo sát đồ thị Gia tốc - Li độ (Hình 7.4)
+    </footer>
+
+    <!-- Script mô phỏng con lắc lò xo và đồ thị a-x -->
+    <script>
+        // Lấy canvas con lắc
+        const springCanvas = document.getElementById('springCanvas');
+        const sCtx = springCanvas.getContext('2d');
+
+        // Lấy canvas đồ thị a-x
+        const graphCanvas = document.getElementById('graphCanvas');
+        const gCtx = graphCanvas.getContext('2d');
+
+        // Biến vật lý
+        let mass = 0.4;    // kg
+        let kSpring = 200; // N/m
+        let amplitude = 0.08; // m (8 cm)
+        let simSpeed = 1.0;
+        let time = 0;
+        let isRunning = true;
+
+        // Xử lý resize canvas
+        function resizeCanvases() {
+            const rect1 = springCanvas.getBoundingClientRect();
+            springCanvas.width = rect1.width * window.devicePixelRatio;
+            springCanvas.height = rect1.height * window.devicePixelRatio;
+            sCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+            const rect2 = graphCanvas.getBoundingClientRect();
+            graphCanvas.width = rect2.width * window.devicePixelRatio;
+            graphCanvas.height = rect2.height * window.devicePixelRatio;
+            gCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+
+        // DOM elements
+        const btnTogglePlay = document.getElementById('btnTogglePlay');
+        const playIcon = document.getElementById('playIcon');
+        const playText = document.getElementById('playText');
+        const btnReset = document.getElementById('btnReset');
+
+        const inputMass = document.getElementById('inputMass');
+        const rangeMass = document.getElementById('rangeMass');
+        const inputK = document.getElementById('inputK');
+        const rangeK = document.getElementById('rangeK');
+        const inputAmpSlider = document.getElementById('inputAmpSlider');
+        const rangeAmpSlider = document.getElementById('rangeAmpSlider');
+        const inputSpeed = document.getElementById('inputSpeed');
+        const rangeSpeed = document.getElementById('rangeSpeed');
+
+        const metricOmega = document.getElementById('metricOmega');
+        const metricFreq = document.getElementById('metricFreq');
+        const metricSlope = document.getElementById('metricSlope');
+        const metricAmp = document.getElementById('metricAmp');
+
+        const explainX = document.getElementById('explainX');
+        const explainA = document.getElementById('explainA');
+        const explainOmega = document.getElementById('explainOmega');
+        const explainF = document.getElementById('explainF');
+
+        // Đồng bộ input và slider
+        function syncControl(inp, rng, callback) {
+            inp.addEventListener('input', () => {
+                let val = parseFloat(inp.value);
+                if (isNaN(val)) return;
+                rng.value = val;
+                callback(val);
+            });
+            rng.addEventListener('input', () => {
+                let val = parseFloat(rng.value);
+                inp.value = val;
+                callback(val);
+            });
+        }
+
+        syncControl(inputMass, rangeMass, (val) => { mass = val; updatePhysics(); });
+        syncControl(inputK, rangeK, (val) => { kSpring = val; updatePhysics(); });
+        syncControl(inputAmpSlider, rangeAmpSlider, (val) => { amplitude = val / 100; updatePhysics(); });
+        syncControl(inputSpeed, rangeSpeed, (val) => { simSpeed = val; });
+
+        function updatePhysics() {
+            const omega = Math.sqrt(kSpring / mass);
+            const freq = omega / (2 * Math.PI);
+            const slope = -omega * omega;
+            const maxAcc = omega * omega * amplitude;
+
+            metricOmega.textContent = omega.toFixed(2) + " rad/s";
+            metricFreq.textContent = freq.toFixed(2) + " Hz";
+            metricSlope.textContent = slope.toFixed(0) + " s⁻²";
+            metricAmp.textContent = (amplitude * 100).toFixed(0) + " cm";
+
+            explainX.textContent = `x = -${(amplitude*100).toFixed(0)} cm = -${amplitude.toFixed(2)} m`;
+            explainA.textContent = `a = +${maxAcc.toFixed(1)} m/s²`;
+            explainOmega.textContent = `ω = √${(omega*omega).toFixed(1)} ≈ ${omega.toFixed(2)} rad/s`;
+            explainF.textContent = `f = ${omega.toFixed(2)} / (2 × 3,1416) ≈ ${freq.toFixed(2)} Hz`;
+        }
+
+        btnTogglePlay.addEventListener('click', () => {
+            isRunning = !isRunning;
+            if (isRunning) {
+                playText.textContent = 'Dừng mô phỏng';
+                playIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>`;
+                requestAnimationFrame(loop);
+            } else {
+                playText.textContent = 'Tiếp tục';
+                playIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>`;
+            }
+        });
+
+        btnReset.addEventListener('click', () => {
+            time = 0;
+        });
+
+        // Vòng lặp vẽ mô phỏng
+        function loop() {
+            if (!isRunning) return;
+
+            const w1 = springCanvas.width / window.devicePixelRatio;
+            const h1 = springCanvas.height / window.devicePixelRatio;
+            sCtx.clearRect(0, 0, w1, h1);
+
+            const w2 = graphCanvas.width / window.devicePixelRatio;
+            const h2 = graphCanvas.height / window.devicePixelRatio;
+            gCtx.clearRect(0, 0, w2, h2);
+
+            // Tính toán dao động
+            const omega = Math.sqrt(kSpring / mass);
+            const x = amplitude * Math.cos(omega * time); // li độ (m)
+            const a = -omega * omega * x; // gia tốc (m/s^2)
+
+            // --- 1. VẼ CON LẮC LÒ XO ---
+            const cx = w1 / 2;
+            const ceilingY = 30;
+            const equilibriumY = 140;
+            const scalePx = 350; // hệ số đổi mét ra pixel
+
+            const currentBlockY = equilibriumY + x * scalePx;
+
+            // Giá treo
+            sCtx.fillStyle = "#64748b";
+            sCtx.fillRect(cx - 50, ceilingY, 100, 10);
+
+            // Lò xo
+            sCtx.strokeStyle = "#cbd5e1";
+            sCtx.lineWidth = 3;
+            sCtx.beginPath();
+            sCtx.moveTo(cx, ceilingY + 10);
+            let coils = 12;
+            let coilLen = (currentBlockY - ceilingY - 10) / coils;
+            for (let i = 0; i < coils; i++) {
+                let px = cx + (i % 2 === 0 ? 15 : -15);
+                let py = ceilingY + 10 + (i + 0.5) * coilLen;
+                sCtx.lineTo(px, py);
+            }
+            sCtx.lineTo(cx, currentBlockY);
+            sCtx.stroke();
+
+            // Khối vật nặng
+            sCtx.fillStyle = "#3b82f6";
+            sCtx.fillRect(cx - 25, currentBlockY, 50, 45);
+            sCtx.strokeStyle = "#1d4ed8";
+            sCtx.lineWidth = 2;
+            sCtx.strokeRect(cx - 25, currentBlockY, 50, 45);
+
+            sCtx.fillStyle = "#ffffff";
+            sCtx.font = "12px Inter";
+            sCtx.textAlign = "center";
+            sCtx.fillText(`m = ${mass} kg`, cx, currentBlockY + 27);
+
+            // Trục tọa độ vị trí
+            sCtx.strokeStyle = "#475569";
+            sCtx.setLineDash([4, 4]);
+            sCtx.beginPath();
+            sCtx.moveTo(cx + 40, equilibriumY);
+            sCtx.lineTo(cx + 80, equilibriumY);
+            sCtx.stroke();
+            sCtx.setLineDash([]);
+            sCtx.fillStyle = "#94a3b8";
+            sCtx.font = "11px Inter";
+            sCtx.textAlign = "left";
+            sCtx.fillText("O (VTCB)", cx + 85, equilibriumY + 4);
+
+            // --- 2. VẼ ĐỒ THỊ a - x (GIỐNG HÌNH 7.4) ---
+            const originX = w2 / 2;
+            const originY = h2 / 2;
+            const maxDisplayX = 0.10; // 10 cm
+            const maxDisplayA = 50;  // 50 m/s^2
+
+            const graphScaleX = (w2 * 0.4) / maxDisplayX;
+            const graphScaleA = (h2 * 0.4) / maxDisplayA;
+
+            // Lưới tọa độ
+            gCtx.strokeStyle = "#1e293b";
+            gCtx.lineWidth = 1;
+            for (let i = -8; i <= 8; i += 2) {
+                let gx = originX + (i / 100) * graphScaleX;
+                gCtx.beginPath(); gCtx.moveTo(gx, 20); gCtx.lineTo(gx, h2 - 20); gCtx.stroke();
+            }
+            for (let ak = -40; ak <= 40; ak += 20) {
+                let gy = originY - ak * graphScaleA;
+                gCtx.beginPath(); gCtx.moveTo(20, gy); gCtx.lineTo(w2 - 20, gy); gCtx.stroke();
+            }
+
+            // Trục tọa độ a và x
+            gCtx.strokeStyle = "#64748b";
+            gCtx.lineWidth = 2;
+            // Trục ngang x (Li độ cm)
+            gCtx.beginPath(); gCtx.moveTo(10, originY); gCtx.lineTo(w2 - 10, originY); gCtx.stroke();
+            // Trục đứng a (Gia tốc m/s^2)
+            gCtx.beginPath(); gCtx.moveTo(originX, 10); gCtx.lineTo(originX, h2 - 10); gCtx.stroke();
+
+            // Nhãn trục
+            gCtx.fillStyle = "#94a3b8";
+            gCtx.font = "11px Inter";
+            gCtx.fillText("Li độ (cm)", w2 - 65, originY - 8);
+            gCtx.fillText("Gia tốc (m/s²)", originX + 8, 20);
+
+            // Vạch chia số liệu trục x (-8, -4, 0, 4, 8)
+            for (let val = -8; val <= 8; val += 4) {
+                if (val === 0) continue;
+                let px = originX + (val / 100) * graphScaleX;
+                gCtx.fillText(val, px - 6, originY + 16);
+            }
+            // Vạch chia trục a (-40, -20, 20, 40)
+            for (let aval = -40; aval <= 40; aval += 20) {
+                if (aval === 0) continue;
+                let py = originY - aval * graphScaleA;
+                gCtx.fillText(aval, originX + 8, py + 4);
+            }
+
+            // Vẽ đường thẳng đồ thị a = -omega^2 * x
+            gCtx.strokeStyle = "#3b82f6";
+            gCtx.lineWidth = 3;
+            gCtx.beginPath();
+            let xMin = -0.10;
+            let xMax = 0.10;
+            let aMin = -omega * omega * xMin;
+            let aMax = -omega * omega * xMax;
+            
+            let startPx = originX + xMin * graphScaleX;
+            let startPy = originY - aMin * graphScaleA;
+            let endPx = originX + xMax * graphScaleX;
+            let endPy = originY - aMax * graphScaleA;
+
+            gCtx.moveTo(startPx, startPy);
+            gCtx.lineTo(endPx, endPy);
+            gCtx.stroke();
+
+            // Chấm điểm trạng thái hiện tại trên đồ thị a - x
+            let currentPx = originX + x * graphScaleX;
+            let currentPy = originY - a * graphScaleA;
+
+            gCtx.fillStyle = "#ef4444";
+            gCtx.beginPath();
+            gCtx.arc(currentPx, currentPy, 6, 0, Math.PI * 2);
+            gCtx.fill();
+            gCtx.strokeStyle = "#ffffff";
+            gCtx.lineWidth = 2;
+            gCtx.stroke();
+
+            // Cập nhật thời gian
+            time += 0.03 * simSpeed;
+            requestAnimationFrame(loop);
+        }
+
+        updatePhysics();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>

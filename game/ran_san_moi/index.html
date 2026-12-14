@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rắn Săn Mồi 2D Neon — Dream World</title>
+  <link rel="icon" type="image/png" href="../../images/logo_icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../dream-theme.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-sakura-count="12">
+
+  <div class="dw-backdrop"></div>
+  <div class="dw-sun-glow"></div>
+  <div class="dw-floating-kanji">
+    <span class="dw-kanji dw-k1">蛇</span>
+    <span class="dw-kanji dw-k2">夢</span>
+    <span class="dw-kanji dw-k3">星</span>
+  </div>
+
+  <!-- Unified Dream World Navbar -->
+  <header class="dw-navbar">
+    <a href="../../index.html" class="dw-brand">
+      <img src="../../images/logo_icon.png" alt="Logo" class="dw-logo-img" onerror="this.src='../../logo.png'">
+      <span>夢世界<span class="dw-logo-dot">.</span></span>
+    </a>
+
+    <nav class="dw-nav-center">
+      <a href="../../index.html" class="dw-nav-link">HOME</a>
+      <a href="../../index.html#cities" class="dw-nav-link">DISCOVER</a>
+      <a href="../index.html" class="dw-nav-link">KHO GAME</a>
+      <a href="#" class="dw-nav-link active">RẮN SĂN MỒI</a>
+    </nav>
+
+    <div class="dw-nav-right">
+      <button id="soundBtn" class="dw-pill-btn secondary" title="Bật / Tắt âm thanh">🔊 Âm thanh</button>
+      <button id="pauseBtn" class="dw-pill-btn secondary" title="Tạm dừng [P]">⏸ Tạm dừng</button>
+      <a href="../index.html" class="dw-pill-btn">🎮 Kho Game</a>
+      <a href="../../index.html" class="dw-pill-btn">← Trang Chính</a>
+    </div>
+  </header>
+
+  <!-- Main Game Wrapper -->
+  <main class="game-layout">
+    <!-- Left Panel: Score, Modes & Legend -->
+    <aside class="side-panel">
+      <div class="panel-card stats-card dw-glass">
+        <div class="stat-box">
+          <span class="stat-label">ĐIỂM HIỆN TẠI</span>
+          <span class="stat-value" id="scoreVal">0</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-box">
+          <span class="stat-label">KỶ LỤC CAO NHẤT</span>
+          <span class="stat-value best" id="highScoreVal">0</span>
+        </div>
+      </div>
+
+      <div class="panel-card mini-stats dw-glass">
+        <div class="mini-item">
+          <span>Chiều dài</span>
+          <strong id="lengthVal">3</strong>
+        </div>
+        <div class="mini-item">
+          <span>Tốc độ</span>
+          <strong id="speedLevelVal">1.0x</strong>
+        </div>
+        <div class="mini-item">
+          <span>Trạng thái</span>
+          <strong id="buffStatus" class="buff-none">Bình thường</strong>
+        </div>
+      </div>
+
+      <div class="panel-card settings-card dw-glass">
+        <h3>⚙️ Chế Độ Chơi</h3>
+        <div class="mode-group" id="modeSelector">
+          <button class="mode-btn active" data-mode="classic">🧱 Cổ Điển (Có Tường)</button>
+          <button class="mode-btn" data-mode="portal">🌀 Xuyên Tường</button>
+          <button class="mode-btn" data-mode="maze">🚧 Mê Cung Chướng Ngại</button>
+        </div>
+
+        <h3 class="mt">🚀 Độ Khó Khởi Đầu</h3>
+        <div class="diff-group" id="diffSelector">
+          <button class="diff-btn" data-speed="7">Chậm</button>
+          <button class="diff-btn active" data-speed="10">Vừa</button>
+          <button class="diff-btn" data-speed="14">Nhanh</button>
+          <button class="diff-btn" data-speed="18">Siêu Tốc</button>
+        </div>
+      </div>
+
+      <div class="panel-card legend-card dw-glass">
+        <h3>🌸 Vật Phẩm Dream World</h3>
+        <ul class="legend-list">
+          <li><span class="dot pink"></span> <b>Ngọc Anh Đào:</b> +10 điểm, dài thêm 1 đốt</li>
+          <li><span class="dot gold"></span> <b>Sao Hoàng Kim:</b> +50 điểm (tự biến mất sau vài giây)</li>
+          <li><span class="dot cyan"></span> <b>Tinh Thể X2:</b> Nhân đôi điểm số trong 8 giây</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Center Arena: 2D Canvas -->
+    <section class="arena-section">
+      <div class="canvas-frame dw-canvas-wrap" id="canvasFrame">
+        <canvas id="snakeCanvas" width="600" height="600"></canvas>
+
+        <!-- Start / Pause / Game Over Overlay -->
+        <div class="overlay" id="gameOverlay">
+          <div class="overlay-box dw-glass">
+            <div class="overlay-badge" id="overlayBadge">ネオンスネーク • SẴN SÀNG</div>
+            <h2 id="overlayTitle" class="dw-gradient-text">RẮN SĂN MỒI 2D</h2>
+            <p id="overlayDesc">Điều khiển chú rắn ánh sáng thu thập Ngọc Anh Đào, tránh va chạm và phá vỡ kỷ lục!</p>
+
+            <div class="final-score-box hidden" id="finalScoreBox">
+              <div>Điểm đạt được: <strong id="finalScore">0</strong></div>
+              <div id="newRecordTag" class="record-tag hidden">🏆 KỶ LỤC MỚI!</div>
+            </div>
+
+            <button id="startBtn" class="play-cta">▶ BẮT ĐẦU CHƠI</button>
+
+            <div class="keys-hint">
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hoặc <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> để di chuyển</span>
+              <span><kbd>Space</kbd> / <kbd>P</kbd> Tạm dừng • <kbd>R</kbd> Chơi lại</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile / On-Screen Touch D-Pad -->
+      <div class="touch-controls" aria-label="Điều khiển cảm ứng">
+        <button class="dpad-btn up" data-dir="UP">▲</button>
+        <div class="dpad-middle">
+          <button class="dpad-btn left" data-dir="LEFT">◀</button>
+          <button class="dpad-btn down" data-dir="DOWN">▼</button>
+          <button class="dpad-btn right" data-dir="RIGHT">▶</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../dream-fx.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
