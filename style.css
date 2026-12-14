@@ -675,3 +675,11 @@ html, body {
   transform: scale(1.12) rotate(-4deg);
   filter: drop-shadow(0 0 16px rgba(255,107,157,0.8));
 }
+/* ==========================================
+   Accessibility - Keyboard Focus
+   ========================================== */
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--accent-secondary);
+    outline-offset: 4px;
+}
