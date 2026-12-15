@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>School Management System</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/auth.js" defer></script>
+</head>
+
+<body>
+
+    <main class="page-container">
+
+        <section class="login-card" id="loginSection">
+
+            <div class="brand">
+                <div class="brand-icon">S</div>
+
+                <div>
+                    <h1>SCHOOL MANAGEMENT</h1>
+                    <p>Hệ thống quản lý trường học</p>
+                </div>
+            </div>
+
+            <div class="welcome">
+                <h2>Đăng nhập</h2>
+                <p>Đăng nhập để tiếp tục sử dụng hệ thống.</p>
+            </div>
+
+            <form id="loginForm">
+
+                <div class="form-group">
+                    <label for="email">Địa chỉ email</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="example@gmail.com"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Nhập mật khẩu"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" id="loginButton">
+                    Đăng nhập
+                </button>
+
+                <p id="loginMessage" class="message" role="status"
+                   aria-live="polite"></p>
+
+            </form>
+
+            <div class="login-footer">
+                SCHOOL MANAGEMENT SYSTEM © 2026
+            </div>
+
+        </section>
+
+
+        <section class="dashboard-card hidden" id="dashboardSection">
+
+            <div class="dashboard-header">
+                <div class="brand-icon">S</div>
+
+                <div>
+                    <h2>Đăng nhập thành công</h2>
+                    <p>Kết nối với hệ thống đã được xác minh.</p>
+                </div>
+            </div>
+
+            <div class="user-info">
+                <span>Tài khoản hiện tại</span>
+                <strong id="userEmail"></strong>
+
+                <span>Mã người dùng</span>
+                <strong id="userId" class="user-id"></strong>
+            </div>
+
+            <div class="connection-status">
+                <span class="status-dot"></span>
+                Đã xác thực với FastAPI
+            </div>
+            
+<section class="student-panel">
+
+    <div class="student-panel-header">
+        <div>
+            <h3>Quản lý học sinh</h3>
+            <p>Danh sách học sinh trong hệ thống</p>
+        </div>
+
+        <button
+            type="button"
+            id="refreshStudentsButton"
+            class="refresh-button"
+        >
+            ↻ Làm mới
+        </button>
+    </div>
+    
+<form id="addStudentForm" class="add-student-form">
+
+    <h3>Thêm học sinh mới</h3>
+
+    <div class="form-grid">
+
+        <div class="form-group">
+            <label for="studentCode">Mã học sinh</label>
+            <input
+                type="text"
+                id="studentCode"
+                placeholder="Ví dụ: HS-TEST-006"
+                maxlength="30"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="studentName">Họ và tên</label>
+            <input
+                type="text"
+                id="studentName"
+                placeholder="Nhập họ và tên"
+                maxlength="150"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="studentBirth">Ngày sinh</label>
+            <input
+                type="date"
+                id="studentBirth"
+            >
+        </div>
+
+    </div>
+
+    <button type="submit" id="addStudentButton">
+        + Thêm học sinh
+    </button>
+
+    <p
+        id="addStudentMessage"
+        class="students-message"
+        role="status"
+        aria-live="polite"
+    ></p>
+
+</form>
+
+    <div class="student-summary">
+        Tổng số học sinh:
+        <strong id="studentCount">0</strong>
+    </div>
+
+    <p id="studentsMessage" class="students-message"
+       aria-live="polite"></p>
+
+    <div class="table-wrapper">
+        <table class="students-table">
+            <thead>
+                <tr>
+                    <th>Mã học sinh</th>
+                    <th>Họ và tên</th>
+                    <th>Ngày sinh</th>
+                    <th>Trạng thái</th>
+                </tr>
+            </thead>
+
+            <tbody id="studentsTableBody">
+                <tr>
+                    <td colspan="4">Chưa tải dữ liệu</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+            <button type="button" id="logoutButton" class="logout-button">
+                Đăng xuất
+            </button>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
