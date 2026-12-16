@@ -1,57 +1,52 @@
-import sys
-from time import sleep
-import time
+import random
+from collections import defaultdict
 
 
-time.sleep(3)  # Tạm dừng 3 giây
+class MiniAI:
+
+    def __init__(self):
+        # Lưu các câu trả lời theo từ khóa
+        self.knowledge = defaultdict(list)
+
+    def train(self, pairs):
+        """Học từ danh sách các cặp (câu hỏi/từ khóa, câu trả lời)"""
+        for prompt, reply in pairs:
+            words = prompt.lower().split()
+            for word in words:
+                self.knowledge[word].append(reply)
+
+    def respond(self, user_input):
+        words = user_input.lower().split()
+        candidates = []
+
+        # Tìm các câu trả lời khớp với từ khóa người dùng nhập
+        for word in words:
+            if word in self.knowledge:
+                candidates.extend(self.knowledge[word])
+
+        if candidates:
+            return random.choice(candidates)
+        return "Mình chưa học phần này. Bạn dạy mình bằng cách thêm vào dữ liệu mẫu nhé!"
 
 
-# Đảm bảo hiển thị chuẩn tiếng Việt trên Windows
-sys.stdout.reconfigure(encoding='utf-8')
+# 1. Dữ liệu huấn luyện mẫu
+training_data = [
+    ("xin chao chao ban", "Chào bạn! Hôm nay bạn cần mình hỗ trợ gì?"),
+    ("ten ban la gi", "Mình là MiniAI viết bằng Python thuần."),
+    ("python la gi", "Python là ngôn ngữ lập trình dễ đọc, rất phổ biến cho dữ liệu và AI."),
+    ("cam on", "Không có gì! Cần hỏi thêm cứ nhắn mình nhé."),
+    ("tam biet bye", "Tạm biệt bạn, chúc bạn một ngày tốt lành!"),
+    ("xinchao")
+]
 
-def hide_cursor():
-    sys.stdout.write("\033[?25l")
-    sys.stdout.flush()
+# 2. Khởi tạo và huấn luyện
+bot = MiniAI()
+bot.train(training_data)
 
-def show_cursor():
-    sys.stdout.write("\033[?25h")
-    sys.stdout.flush()
-
-def printLyrics():
-    lines = [
-        ("Một cuộc tình vừa qua kèm theo lời hứa phôi pha", 0.101),
-        ("Tình yêu đã có lúc của đôi ta", 0.118),
-        ("Cớ sao giờ đây chỉ có một người", 0.114),
-        ("Ở chân trời xa có bóng một ai kia", 0.117),
-        ("Em không quên ngày xưa đôi ta", 0.109),
-        ("Bước chung đường hai hàng cây xanh lá", 0.092),
-        ("Cánh hoa hồng anh cài lên tóc em thẹn thùng", 0.114),
-        ("Rồi anh ôm em vòng tay ngất ngây", 0.116),
-    ]
-
-    delays = [0.38, 1.06, 1.13, 1.64, 1.0, 1.02, 0.61, 3.0]
-
-    # Bảng màu cho từng câu: Hồng, Xanh ngọc, Vàng, Tím, Cam đỏ, Xanh lá
-    colors = [
-        "\033[1;38;5;213m",  # Câu 1: Hồng pastel
-        "\033[1;38;5;87m",   # Câu 2: Xanh ngọc (Cyan)
-        "\033[1;38;5;220m",  # Câu 3: Vàng ánh kim
-        "\033[1;38;5;183m",  # Câu 4: Tím Lavender
-        "\033[1;38;5;209m",  # Câu 5: Cam san hô
-        "\033[1;38;5;120m",  # Câu 6: Xanh lá mạ
-    ]
-
-    hide_cursor()
-
-    try:
-        for i, (line, char_delay) in enumerate(lines):
-            color = colors[i % len(colors)]
-            for char in line:
-                print(f"{color}{char}\033[0m", end="", flush=True)
-                sleep(char_delay)
-            print()
-            sleep(delays[i])
-    finally:
-        show_cursor()
-
-printLyrics()
+# 3. Chạy thử trên terminal (gõ 'thoat' để dừng)
+while True:
+    msg = input("Bạn: ").strip()
+    if msg.lower() == "thoat":
+        print("MiniAI: Tạm biệt!")
+        break
+    print("MiniAI:", bot.respond(msg))

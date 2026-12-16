@@ -1,6 +1,7 @@
 
 import os
 import httpx
+from fastapi.middleware.cors import CORSMiddleware
 from datetime import date
 from uuid import UUID
 from dotenv import load_dotenv
@@ -23,7 +24,16 @@ app = FastAPI(
     description="Backend quan ly truong hoc",
     version="1.0.0"
 )
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500"
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"]
+)
 bearer_scheme = HTTPBearer()
 class StudentCreate(BaseModel):
     student_code: str = Field(min_length=1, max_length=30)

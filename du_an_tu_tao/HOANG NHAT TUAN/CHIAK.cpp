@@ -1,17 +1,8 @@
 #include <bits/stdc++.h>
 using namespace std;
-
 int main() {
-    string S;
-    cin >> S;
-    
-    long long d = 0;
-    for (char ch : S) {
-        if ((ch - '0') % 2 != 0) {
-            d++;
-        }
-    }
-    
-    cout << d;
+    long long a , b , c;
+    cin >> a >> b >> c;
+    cout << a*b*c <<" VND";
     return 0;
 }
