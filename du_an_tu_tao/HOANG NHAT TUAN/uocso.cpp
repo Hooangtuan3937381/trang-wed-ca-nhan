@@ -1,28 +1,44 @@
-#include <iostream>
+#include <bits/stdc++.h>
 
 using namespace std;
 
 const int MAX = 1000000;
-bool canh_cua[MAX + 1];
+long long a[MAX + 1];
 
-void boi_so( long long n) {
-    long long i = 0;
-    while ( i <= 100){
-        canh_cua[i] = !canh_cua[i];
-        i= i + n;
+bool timkiem(long long t){
+    long long i = 1 , j = t;
+    while( i <= j)
+    {
+        long long mid = (i+j)/2;
+        if( a[mid]==t){
+            return true;
+        }
+       if( a[mid]<t){
+           i= mid+1;
+        }
+        else{
+            j=mid - 1;
+        }
     }
+    return false ;
 }
-
 int main() {
-    fill( canh_cua, canh_cua + MAX + 1, false);
-    int n;
-    cin >> n;
+    long long n ;
+    cin >> n ;
     for ( int i = 1; i <= n; i++) {
-        boi_so(i);
-    }
-    for ( int i = 1; i <= n; i++) {
-        if ( canh_cua[i]) {
-            cout << i << " ";
+        cin >>a[i];
+        }
+        sort(a,a+n);
+    long long t;
+    cin >> t;
+    for( int i = 1 ; i <=t ;i++){
+        long long T;
+        cin >>T;
+        if(timkiem(T)){
+            cout <<"Y"<<"\n";
+        }
+        else{
+            cout <<"N"<<"\n";
         }
     }
     return 0;

@@ -11,3 +11,25 @@ __pycache__/
 node_modules/
 .tmp.drivedownload/
 .tmp.driveupload/
+
+
+# Python virtual environment
+**/.venv/
+**/__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env.*
+!.env.example
+
+# C++ executable and object files
+**/*.exe
+**/*.o
+
+# Build directories
+**/build/
+**/cmake-build-*/
+
+# Qt Creator local settings
+*.user
+*.user.*
