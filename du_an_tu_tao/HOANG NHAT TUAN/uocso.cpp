@@ -1,44 +1,28 @@
 #include <bits/stdc++.h>
 
 using namespace std;
-
-const int MAX = 1000000;
-long long a[MAX + 1];
-
-bool timkiem(long long t){
-    long long i = 1 , j = t;
-    while( i <= j)
-    {
-        long long mid = (i+j)/2;
-        if( a[mid]==t){
-            return true;
-        }
-       if( a[mid]<t){
-           i= mid+1;
-        }
-        else{
-            j=mid - 1;
+const int MAX = 1000005;
+bool a[MAX];
+void sang()
+{
+    fill(a , a+MAX , true);
+    a[0]=a[1]=false ;
+    for( int i = 2 ; i*i < MAX ; i++){
+        if(a[i]){
+            for( int j = i*i ; j< MAX ; j+=i){
+                a[j]=false;
+            }
         }
     }
-    return false ;
 }
-int main() {
-    long long n ;
-    cin >> n ;
-    for ( int i = 1; i <= n; i++) {
-        cin >>a[i];
-        }
-        sort(a,a+n);
-    long long t;
-    cin >> t;
-    for( int i = 1 ; i <=t ;i++){
-        long long T;
-        cin >>T;
-        if(timkiem(T)){
-            cout <<"Y"<<"\n";
-        }
-        else{
-            cout <<"N"<<"\n";
+int main()
+{
+    sang();
+    int  c, b;
+    cin >> c >>b;
+    for( int i = c ; i<=b ;i++){
+        if(a[i]){
+            cout << i <<"\n";
         }
     }
     return 0;

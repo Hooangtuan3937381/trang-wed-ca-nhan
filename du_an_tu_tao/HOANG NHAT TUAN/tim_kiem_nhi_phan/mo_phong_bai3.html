@@ -1,0 +1,1615 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHYSICS 11 | CHƯƠNG II - SÓNG</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Orbitron:wght@500;600;700;800&display=swap');
+
+:root {
+    --bg: #050d1a;
+    --panel: #0c1d32;
+    --cyan: #42e8ff;
+    --blue: #5d9cff;
+    --purple: #b28aff;
+    --pink: #ff75bd;
+    --green: #52e6b1;
+    --yellow: #ffd16a;
+    --white: #edf7ff;
+    --muted: #8ba6c2;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: var(--white);
+    background:
+        radial-gradient(ellipse at 50% 20%, #122c4c 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 80%, #14203e 0%, transparent 40%),
+        var(--bg);
+    font-family: "Be Vietnam Pro", Arial, sans-serif;
+}
+
+/* BACKGROUND */
+
+.background-grid {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .15;
+    z-index: -2;
+    background-image:
+        linear-gradient(#5c8ebc22 1px, transparent 1px),
+        linear-gradient(90deg, #5c8ebc22 1px, transparent 1px);
+    background-size: 45px 45px;
+}
+
+.orb {
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: .13;
+    pointer-events: none;
+    z-index: -1;
+    animation: floatOrb 12s ease-in-out infinite alternate;
+}
+
+.orb.one {
+    background: #00cfff;
+    top: 10%;
+    left: -150px;
+}
+
+.orb.two {
+    background: #965cff;
+    right: -150px;
+    bottom: 10%;
+    animation-delay: -5s;
+}
+
+@keyframes floatOrb {
+    to {
+        transform: translate(100px, 80px) scale(1.3);
+    }
+}
+
+/* HEADER */
+
+header {
+    text-align: center;
+    padding: 50px 15px 20px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border: 1px solid #42e8ff44;
+    border-radius: 30px;
+    background: #42e8ff0b;
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.brand-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+}
+
+header h1 {
+    font-family: Orbitron, sans-serif;
+    font-size: clamp(27px, 5vw, 55px);
+    margin: 25px 0 12px;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, #fff, #42e8ff, #a88aff);
+    color: transparent;
+    background-clip: text;
+}
+
+header p {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.header-line {
+    width: 100px;
+    height: 3px;
+    margin: 25px auto;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+}
+
+/* HIDDEN TOOLBAR */
+
+.toolbar-area {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 100;
+    padding: 8px;
+}
+
+.toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #4bdfff44;
+    border-radius: 15px;
+    background: #091a30ee;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 10px 40px #0008;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(15px);
+    transition: .3s;
+}
+
+.toolbar-area:hover .toolbar,
+.toolbar-area:focus-within .toolbar,
+.toolbar-area:focus .toolbar {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+}
+
+.toolbar-trigger {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: var(--cyan);
+    background: #102c49;
+    border: 1px solid #42e8ff77;
+    cursor: pointer;
+    font-size: 21px;
+    transition: .3s;
+}
+
+.toolbar-area:hover .toolbar-trigger,
+.toolbar-area:focus-within .toolbar-trigger {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.toolbar button {
+    min-width: 150px;
+    padding: 11px;
+    color: var(--white);
+    background: #142e4a;
+    border: 1px solid #294b6d;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    font-size: 12px;
+    transition: .25s;
+}
+
+.toolbar button:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: #163e5c;
+}
+
+/* MAIN */
+
+.container {
+    width: min(1250px, 95%);
+    margin: auto;
+}
+
+.section-heading {
+    text-align: center;
+    margin: 25px 0;
+}
+
+.section-heading h2 {
+    font-family: Orbitron, sans-serif;
+    font-size: 16px;
+    color: var(--cyan);
+    letter-spacing: 2px;
+}
+
+.section-heading p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* MIND MAP */
+
+.map {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 24px;
+    align-items: center;
+    padding: 45px 10px;
+}
+
+.map-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.map-lines path {
+    fill: none;
+    stroke-width: 2;
+    stroke-dasharray: 7 9;
+    animation: lineFlow 15s linear infinite;
+    opacity: .55;
+}
+
+@keyframes lineFlow {
+    to {
+        stroke-dashoffset: -160;
+    }
+}
+
+.map-card,
+.center-node {
+    position: relative;
+    z-index: 2;
+}
+
+/* CENTER */
+
+.center-node {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    border-radius: 50%;
+    border: 2px solid var(--cyan);
+    background:
+        radial-gradient(circle, #1a5272, #09213a 70%);
+    box-shadow:
+        0 0 20px #42e8ff55,
+        0 0 70px #42e8ff22,
+        inset 0 0 40px #42e8ff22;
+    animation: pulse 4s ease-in-out infinite;
+}
+
+.center-node .symbol {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.center-node h2 {
+    font-family: Orbitron, sans-serif;
+    font-size: 22px;
+    color: white;
+}
+
+.center-node p {
+    color: var(--cyan);
+    font-size: 10px;
+    margin-top: 10px;
+    letter-spacing: 1px;
+}
+
+@keyframes pulse {
+    50% {
+        box-shadow:
+            0 0 35px #42e8ff77,
+            0 0 100px #42e8ff33,
+            inset 0 0 55px #42e8ff33;
+    }
+}
+
+/* CARD */
+
+.map-card {
+    min-height: 155px;
+    padding: 17px;
+    border: 1px solid var(--color);
+    border-radius: 15px;
+    background: linear-gradient(145deg, #10243b, #091629);
+    cursor: pointer;
+    transition: .35s;
+    overflow: hidden;
+    box-shadow: 0 8px 25px #0003;
+}
+
+.map-card:hover,
+.map-card:focus-visible {
+    transform: translateY(-7px) scale(1.025);
+    background: linear-gradient(145deg, #183753, #10223a);
+    box-shadow:
+        0 0 20px color-mix(in srgb, var(--color), transparent 65%),
+        0 15px 35px #0005;
+    outline: none;
+}
+
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.card-number {
+    color: var(--color);
+    font-family: Orbitron, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.card-icon {
+    font-size: 24px;
+    filter: drop-shadow(0 0 7px var(--color));
+}
+
+.map-card h3 {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 8px;
+}
+
+.map-card .summary {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.map-card .hover-info {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: .35s;
+    color: var(--color);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.map-card:hover .hover-info,
+.map-card:focus-visible .hover-info {
+    max-height: 90px;
+    opacity: 1;
+    margin-top: 10px;
+}
+
+/* GRID POSITIONS */
+
+.b8  { grid-column: 1; grid-row: 1; }
+.b9  { grid-column: 1; grid-row: 2; }
+.b10 { grid-column: 1; grid-row: 3; }
+.b11 { grid-column: 2; grid-row: 3; }
+.b12 { grid-column: 3; grid-row: 1; }
+.b13 { grid-column: 3; grid-row: 2; }
+.b14 { grid-column: 3; grid-row: 3; }
+.b15 { grid-column: 2; grid-row: 1; }
+
+/* DETAIL PANEL */
+
+.detail-section {
+    margin: 35px auto;
+    border: 1px solid #294c6c;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #102640, #071426);
+    box-shadow: 0 15px 50px #0004;
+    overflow: hidden;
+    scroll-margin-top: 25px;
+}
+
+.detail-header {
+    padding: 22px;
+    border-bottom: 1px solid #31516d;
+    background: linear-gradient(90deg, #123653, #0c1c32);
+}
+
+.detail-label {
+    color: var(--cyan);
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.detail-header h2 {
+    margin-top: 10px;
+    font-size: 21px;
+}
+
+.detail-content {
+    padding: 24px;
+}
+
+.detail-content h3 {
+    margin: 22px 0 12px;
+    color: var(--cyan);
+    font-size: 15px;
+}
+
+.detail-content h3:first-child {
+    margin-top: 0;
+}
+
+.detail-content ul {
+    padding-left: 22px;
+}
+
+.detail-content li {
+    margin: 10px 0;
+    color: #c7d9eb;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.detail-content strong {
+    color: white;
+}
+
+.formula-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.formula-box {
+    padding: 17px;
+    background: #08192d;
+    border: 1px solid #315675;
+    border-radius: 12px;
+    text-align: center;
+    transition: .3s;
+}
+
+.formula-box:hover {
+    border-color: var(--cyan);
+    transform: translateY(-3px);
+}
+
+.formula-box .formula {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    color: var(--yellow);
+    margin-bottom: 8px;
+}
+
+.formula-box p {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.note {
+    padding: 15px;
+    margin-top: 20px;
+    border-left: 3px solid var(--yellow);
+    border-radius: 5px;
+    background: #ffd16a0d;
+    color: #d8e5f2;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* WAVE VISUAL */
+
+.wave-section {
+    margin: 35px auto;
+    padding: 25px;
+    border: 1px solid #244c6d;
+    border-radius: 18px;
+    background: #0a1a2e;
+}
+
+.wave-section h2 {
+    color: var(--cyan);
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.wave-svg {
+    width: 100%;
+    height: 130px;
+}
+
+.wave-svg path {
+    fill: none;
+    stroke: var(--cyan);
+    stroke-width: 2.5;
+    stroke-dasharray: 10 8;
+    animation: waveMove 3s linear infinite;
+}
+
+@keyframes waveMove {
+    to {
+        stroke-dashoffset: -72;
+    }
+}
+
+.wave-caption {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    padding: 35px 15px;
+    border-top: 1px solid #1b3852;
+    color: #708ba6;
+    font-size: 11px;
+    line-height: 2;
+}
+
+/* MOBILE */
+
+@media (max-width: 750px) {
+
+    header {
+        padding-top: 35px;
+    }
+
+    .map {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto;
+        gap: 12px;
+        padding: 20px 0;
+    }
+
+    .map-lines {
+        display: none;
+    }
+
+    .center-node {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        width: 190px;
+        min-height: 190px;
+        margin: 10px auto 20px;
+    }
+
+    .b8, .b9, .b10, .b11,
+    .b12, .b13, .b14, .b15 {
+        grid-column: auto;
+        grid-row: auto;
+    }
+
+    .map-card {
+        min-height: 150px;
+    }
+
+    .map-card .hover-info {
+        max-height: 90px;
+        opacity: 1;
+        margin-top: 8px;
+    }
+
+    .detail-content {
+        padding: 17px;
+    }
+
+    .toolbar-area {
+        top: 8px;
+        right: 8px;
+    }
+
+    .toolbar-area:hover .toolbar-trigger {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .toolbar-area:focus-within .toolbar-trigger {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+}
+
+@media (max-width: 420px) {
+    .map {
+        grid-template-columns: 1fr;
+    }
+
+    .center-node {
+        grid-column: 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background-grid"></div>
+<div class="orb one"></div>
+<div class="orb two"></div>
+
+<!-- TOOLBAR ẨN -->
+<div class="toolbar-area" tabindex="0">
+
+    <div class="toolbar-trigger" aria-label="Mở thanh công cụ">
+        ☰
+    </div>
+
+    <div class="toolbar">
+        <button onclick="showOverview()">⌂ Tổng quan</button>
+        <button onclick="showAllFormulas()">∑ Công thức</button>
+        <button onclick="showLesson('b8')">Bài 8</button>
+        <button onclick="showLesson('b9')">Bài 9</button>
+        <button onclick="showLesson('b10')">Bài 10</button>
+        <button onclick="showLesson('b11')">Bài 11</button>
+        <button onclick="showLesson('b12')">Bài 12</button>
+        <button onclick="showLesson('b13')">Bài 13</button>
+        <button onclick="showLesson('b14')">Bài 14</button>
+        <button onclick="showLesson('b15')">Bài 15</button>
+    </div>
+</div>
+
+<header>
+
+    <div class="brand">
+        <span class="brand-dot"></span>
+        PHYSICS DIGITAL MINDMAP
+    </div>
+
+    <h1>CHƯƠNG II</h1>
+
+    <p>
+        SÓNG · VẬT LÍ 11 · KẾT NỐI TRI THỨC
+    </p>
+
+    <div class="header-line"></div>
+
+    <p>
+        Khám phá kiến thức thông qua sơ đồ tư duy tương tác
+    </p>
+
+</header>
+
+<main class="container">
+
+    <div class="section-heading">
+        <h2>KNOWLEDGE MAP</h2>
+        <p>
+            Di chuột vào từng nhánh để xem thông tin · Nhấn để khám phá
+        </p>
+    </div>
+
+    <!-- SƠ ĐỒ TƯ DUY -->
+
+    <section class="map">
+
+        <svg class="map-lines" viewBox="0 0 1000 650"
+             preserveAspectRatio="none">
+
+            <path stroke="#42e8ff"
+                d="M500 325 Q300 180 100 80"/>
+
+            <path stroke="#5d9cff"
+                d="M500 325 Q270 325 100 325"/>
+
+            <path stroke="#ffd16a"
+                d="M500 325 Q300 480 100 580"/>
+
+            <path stroke="#b28aff"
+                d="M500 325 Q500 480 500 580"/>
+
+            <path stroke="#ff75bd"
+                d="M500 325 Q700 180 900 80"/>
+
+            <path stroke="#52e6b1"
+                d="M500 325 Q730 325 900 325"/>
+
+            <path stroke="#ffd16a"
+                d="M500 325 Q700 480 900 580"/>
+
+        </svg>
+
+        <!-- BÀI 8 -->
+
+        <article class="map-card b8"
+        style="--color:#42e8ff"
+        onclick="showLesson('b8')"
+        tabindex="0">
+
+            <div class="card-top">
+                <span class="card-number">LESSON 08</span>
+                <span class="card-icon">〰</span>
+            </div>
+
+            <h3>Mô tả sóng</h3>
+
+            <p class="summary">
+                Biên độ · Chu kì · Tần số · Bước sóng
+            </p>
+
+            <p class="hover-info">
+                Tìm hiểu các đại lượng đặc trưng và đồ thị sóng.
+            </p>
+
+        </article>
+
+        <!-- BÀI 9 -->
+
+        <article class="map-card b9"
+        style="--color:#5d9cff"
+        onclick="showLesson('b9')"
+        tabindex="0">
+
+            <div class="card-top">
+                <span class="card-number">LESSON 09</span>
+                <span class="card-icon">🌊</span>
+            </div>
+
+            <h3>Sóng ngang và sóng dọc</h3>
+
+            <p class="summary">
+                Sóng cơ · Truyền năng lượng · Sóng âm
+            </p>
+
+            <p class="hover-info">
+                Phân biệt phương dao động và phương truyền sóng.
+            </p>
+
+        </article>
+
+        <!-- BÀI 10 -->
+
+        <article class="map-card b10"
+        style="--color:#ffd16a"
+        onclick="showLesson('b10')"
+        tabindex="0">
+
+            <div class="card-top">
+                <span class="card-number">LESSON 10</span>
+                <span class="card-icon">📊</span>
+            </div>
+
+            <h3>Đo tần số sóng âm</h3>
+
+            <p class="summary">
+                Micro · Dao động kí · Thực hành
+            </p>
+
+            <p class="hover-info">
+                Xác định chu kì và tính tần số từ đồ thị.
+            </p>
+
+        </article>
+
+        <!-- BÀI 11 -->
+
+        <article class="map-card b11"
+        style="--color:#b28aff"
+        onclick="showLesson('b11')"
+        tabindex="0">
+
+            <div class="card-top">
+                <span class="card-number">LESSON 11</span>
+                <span class="card-icon">⚡</span>
+            </div>
+
+            <h3>Sóng điện từ</h3>
+
+            <p class="summary">
+                Điện từ trường · Thang sóng điện từ
+            </p>
+
+            <p class="hover-info">
+                Ánh sáng, tia hồng ngoại, tử ngoại, tia X...
+            </p>
+
+        </article>
+
+        <!-- BÀI 12 -->
+
+        <article class="map-card b12"
+        style="--color:#ff75bd"
+        onclick="showLesson('b12')"
+        tabindex="0">
+
+            <div class="card-top">
+                <span class="card-number">LESSON 12</span>
+                <span class="card-icon">〽</span>
+            </div>
+
+            <h3>Giao thoa sóng</h3>
+
+            <p class="summary">
+                Hai nguồn kết hợp · Cực đại · Cực tiểu
+            </p>
+
+            <p class="hover-info">
+                Điều kiện giao thoa và thí nghiệm Young.
+            </p>
+
+        </article>
+
+        <!-- BÀI 13 -->
+
+        <article class="map-card b13"
+        style="--color:#52e6b1"
+        onclick="showLesson('b13')"
+        tabindex="0">
+
+            <div class="card-top">
+                <span class="card-number">LESSON 13</span>
+                <span class="card-icon">〰</span>
+            </div>
+
+            <h3>Sóng dừng</h3>
+
+            <p class="summary">
+                Nút sóng · Bụng sóng · Điều kiện
+            </p>
+
+            <p class="hover-info">
+                Khám phá sự hình thành sóng dừng.
+            </p>
+
+        </article>
+
+        <!-- BÀI 14 -->
+
+        <article class="map-card b14"
+        style="--color:#ffd16a"
+        onclick="showLesson('b14')"
+        tabindex="0">
+
+            <div class="card-top">
+                <span class="card-number">LESSON 14</span>
+                <span class="card-icon">∑</span>
+            </div>
+
+            <h3>Bài tập về sóng</h3>
+
+            <p class="summary">
+                Vận dụng · Phân tích · Tính toán
+            </p>
+
+            <p class="hover-info">
+                Hệ thống phương pháp giải các bài toán.
+            </p>
+
+        </article>
+
+        <!-- BÀI 15 -->
+
+        <article class="map-card b15"
+        style="--color:#ffd16a"
+        onclick="showLesson('b15')"
+        tabindex="0">
+
+            <div class="card-top">
+                <span class="card-number">LESSON 15</span>
+                <span class="card-icon">🔬</span>
+            </div>
+
+            <h3>Đo tốc độ truyền âm</h3>
+
+            <p class="summary">
+                Ống cộng hưởng · Bước sóng · Tốc độ
+            </p>
+
+            <p class="hover-info">
+                Thực nghiệm xác định tốc độ truyền âm.
+            </p>
+
+        </article>
+
+        <!-- TRUNG TÂM -->
+
+        <div class="center-node">
+
+            <div class="symbol">〰</div>
+
+            <h2>CHƯƠNG II</h2>
+
+            <h2>SÓNG</h2>
+
+            <p>WAVE PHYSICS</p>
+
+        </div>
+
+    </section>
+
+    <!-- NỘI DUNG CHI TIẾT -->
+
+    <section class="detail-section" id="detail">
+
+        <div class="detail-header">
+
+            <div class="detail-label">
+                KNOWLEDGE EXPLORER
+            </div>
+
+            <h2 id="detail-title">
+                Chào mừng đến với thế giới sóng
+            </h2>
+
+        </div>
+
+        <div class="detail-content" id="detail-content">
+
+            <h3>Hướng dẫn sử dụng</h3>
+
+            <ul>
+                <li>Di chuột vào từng bài để xem nội dung giới thiệu.</li>
+                <li>Nhấn vào bài học để xem kiến thức chi tiết.</li>
+                <li>Sử dụng thanh công cụ ở góc trên bên phải để chuyển bài.</li>
+                <li>Nhấn nút Công thức để xem hệ thống công thức của chương.</li>
+            </ul>
+
+            <div class="note">
+                Kiến thức trọng tâm:
+                Sóng là sự lan truyền dao động trong môi trường
+                hoặc trong không gian, mang năng lượng từ nơi này
+                đến nơi khác.
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ĐỒ HỌA SÓNG -->
+
+    <section class="wave-section">
+
+        <h2>WAVE VISUALIZATION · SÓNG HÌNH SIN</h2>
+
+        <svg class="wave-svg" viewBox="0 0 1000 130"
+             preserveAspectRatio="none">
+
+            <path d="
+            M0 65
+            C40 0 80 0 125 65
+            S210 130 250 65
+            S335 0 375 65
+            S460 130 500 65
+            S585 0 625 65
+            S710 130 750 65
+            S835 0 875 65
+            S960 130 1000 65
+            "/>
+
+            <path d="
+            M0 65
+            C40 20 80 20 125 65
+            S210 110 250 65
+            S335 20 375 65
+            S460 110 500 65
+            S585 20 625 65
+            S710 110 750 65
+            S835 20 875 65
+            S960 110 1000 65
+            " style="stroke:#b28aff;opacity:.5;animation-duration:5s"/>
+
+        </svg>
+
+        <p class="wave-caption">
+            Minh họa dạng sóng hình sin. Trong sóng cơ,
+            các phần tử môi trường dao động quanh vị trí cân bằng,
+            còn trạng thái dao động lan truyền trong môi trường.
+        </p>
+
+    </section>
+
+</main>
+
+<footer>
+
+    PHYSICS DIGITAL MINDMAP<br>
+
+    VẬT LÍ 11 · KẾT NỐI TRI THỨC VỚI CUỘC SỐNG<br>
+
+    CHƯƠNG II – SÓNG · BÀI 8 ĐẾN BÀI 15
+
+</footer>
+
+<script>
+
+/* ==========================
+   DỮ LIỆU BÀI HỌC
+========================== */
+
+const lessons = {
+
+b8: {
+title: "BÀI 8 · MÔ TẢ SÓNG",
+
+sections: [
+
+{
+heading: "1. Các đại lượng đặc trưng của sóng",
+items: [
+"Biên độ sóng A: độ lệch cực đại của phần tử môi trường khỏi vị trí cân bằng.",
+"Chu kì T: thời gian để một phần tử thực hiện một dao động toàn phần.",
+"Tần số f: số dao động toàn phần trong một giây.",
+"Tốc độ truyền sóng v: tốc độ lan truyền trạng thái dao động.",
+"Bước sóng λ: quãng đường sóng truyền được trong một chu kì."
+]
+},
+
+{
+heading: "2. Pha và sự truyền sóng",
+items: [
+"Hai điểm trên phương truyền sóng dao động cùng pha khi hiệu đường đi của chúng bằng số nguyên lần bước sóng.",
+"Khoảng cách giữa hai điểm gần nhau nhất dao động cùng pha là một bước sóng.",
+"Độ lệch pha giữa hai điểm cách nhau khoảng d trên phương truyền sóng phụ thuộc vào d và λ."
+]
+},
+
+{
+heading: "3. Đồ thị sóng",
+items: [
+"Đồ thị li độ - vị trí (u-x): biểu diễn li độ của các phần tử theo vị trí tại một thời điểm.",
+"Đồ thị li độ - thời gian (u-t): biểu diễn li độ của một phần tử theo thời gian.",
+"Từ đồ thị có thể xác định biên độ, bước sóng và chu kì."
+]
+}
+
+],
+
+formulas: [
+["f = 1/T", "Liên hệ tần số và chu kì"],
+["v = λ/T", "Tốc độ truyền sóng"],
+["v = λf", "Công thức sóng cơ"]
+],
+
+note: "Chú ý: Bước sóng là khoảng cách giữa hai điểm gần nhau nhất dao động cùng pha trên phương truyền sóng."
+},
+
+b9: {
+title: "BÀI 9 · SÓNG NGANG, SÓNG DỌC",
+
+sections: [
+
+{
+heading: "1. Sóng ngang",
+items: [
+"Các phần tử môi trường dao động theo phương vuông góc với phương truyền sóng.",
+"Ví dụ: sóng truyền trên một sợi dây căng."
+]
+},
+
+{
+heading: "2. Sóng dọc",
+items: [
+"Các phần tử môi trường dao động theo phương trùng với phương truyền sóng.",
+"Ví dụ: sóng âm truyền trong không khí."
+]
+},
+
+{
+heading: "3. Sự truyền năng lượng của sóng cơ",
+items: [
+"Sóng cơ truyền năng lượng từ nguồn đến các phần tử môi trường.",
+"Các phần tử môi trường dao động quanh vị trí cân bằng, không chuyển động theo sóng một cách liên tục.",
+"Sóng cơ cần môi trường vật chất để truyền."
+]
+},
+
+{
+heading: "4. Sóng âm",
+items: [
+"Sóng âm là sóng cơ truyền trong môi trường vật chất.",
+"Độ cao của âm liên quan đến tần số.",
+"Âm có tần số lớn hơn thường có độ cao lớn hơn.",
+"Độ to của âm liên quan đến cường độ âm và cảm nhận của tai."
+]
+}
+
+],
+
+formulas: [
+["v = λf", "Tốc độ truyền sóng"],
+["T = 1/f", "Chu kì và tần số"]
+],
+
+note: "Sóng âm không truyền được trong chân không. Sóng ngang và sóng dọc được phân biệt dựa trên phương dao động của phần tử môi trường."
+},
+
+b10: {
+title: "BÀI 10 · THỰC HÀNH ĐO TẦN SỐ SÓNG ÂM",
+
+sections: [
+
+{
+heading: "1. Mục đích",
+items: [
+"Thực hành xác định tần số của âm phát ra từ nguồn âm.",
+"Biết sử dụng thiết bị đo và xử lí kết quả."
+]
+},
+
+{
+heading: "2. Dụng cụ",
+items: [
+"Âm thoa và búa cao su.",
+"Micro thu âm.",
+"Dao động kí điện tử.",
+"Dây nối và các thiết bị hỗ trợ."
+]
+},
+
+{
+heading: "3. Tiến hành",
+items: [
+"Kích thích âm thoa dao động để phát ra âm.",
+"Dùng micro thu âm và chuyển thành tín hiệu điện.",
+"Quan sát tín hiệu trên màn hình dao động kí.",
+"Xác định thời gian ứng với một chu kì.",
+"Tính tần số từ chu kì đo được."
+]
+},
+
+{
+heading: "4. Xử lí kết quả",
+items: [
+"Đo chu kì nhiều lần nếu có thể.",
+"Tính giá trị trung bình và xem xét sai số phép đo.",
+"So sánh kết quả với giá trị tần số đã biết của nguồn âm."
+]
+}
+
+],
+
+formulas: [
+["f = 1/T", "Tính tần số từ chu kì"]
+],
+
+note: "Cần xác định chính xác khoảng thời gian ứng với một chu kì trên màn hình dao động kí."
+},
+
+b11: {
+title: "BÀI 11 · SÓNG ĐIỆN TỪ",
+
+sections: [
+
+{
+heading: "1. Khái niệm",
+items: [
+"Sóng điện từ là điện từ trường lan truyền trong không gian.",
+"Sóng điện từ là sóng ngang.",
+"Điện trường và từ trường biến thiên liên hệ với nhau trong quá trình lan truyền."
+]
+},
+
+{
+heading: "2. Tốc độ truyền sóng điện từ",
+items: [
+"Trong chân không, sóng điện từ truyền với tốc độ ánh sáng.",
+"Trong môi trường vật chất, tốc độ truyền sóng phụ thuộc vào môi trường."
+]
+},
+
+{
+heading: "3. Thang sóng điện từ",
+items: [
+"Sóng vô tuyến.",
+"Tia hồng ngoại.",
+"Ánh sáng nhìn thấy.",
+"Tia tử ngoại.",
+"Tia X.",
+"Tia gamma."
+]
+},
+
+{
+heading: "4. Ứng dụng",
+items: [
+"Sóng vô tuyến: thông tin liên lạc và truyền hình.",
+"Hồng ngoại: điều khiển từ xa và cảm biến nhiệt.",
+"Ánh sáng nhìn thấy: quan sát và chiếu sáng.",
+"Tử ngoại: một số ứng dụng khử khuẩn.",
+"Tia X: chẩn đoán hình ảnh y học.",
+"Tia gamma: một số ứng dụng trong y học và công nghiệp."
+]
+}
+
+],
+
+formulas: [
+["c = λf", "Sóng điện từ trong chân không"],
+["c ≈ 3×10⁸ m/s", "Tốc độ ánh sáng trong chân không"]
+],
+
+note: "Trong chân không, mọi sóng điện từ đều truyền với cùng tốc độ c."
+},
+
+b12: {
+title: "BÀI 12 · GIAO THOA SÓNG",
+
+sections: [
+
+{
+heading: "1. Hiện tượng giao thoa",
+items: [
+"Giao thoa là hiện tượng hai sóng kết hợp gặp nhau tạo ra các vị trí dao động tăng cường hoặc triệt tiêu ổn định.",
+"Hai nguồn kết hợp có cùng tần số và độ lệch pha không đổi theo thời gian."
+]
+},
+
+{
+heading: "2. Giao thoa sóng cơ",
+items: [
+"Vị trí cực đại: hai sóng đến cùng pha.",
+"Vị trí cực tiểu: hai sóng đến ngược pha.",
+"Với hai nguồn cùng pha, hiệu đường đi quyết định vị trí cực đại và cực tiểu."
+]
+},
+
+{
+heading: "3. Giao thoa ánh sáng",
+items: [
+"Thí nghiệm Young sử dụng hai khe sáng hẹp làm hai nguồn kết hợp.",
+"Trên màn xuất hiện các vân sáng và vân tối xen kẽ.",
+"Khoảng vân là khoảng cách giữa hai vân sáng liên tiếp hoặc hai vân tối liên tiếp."
+]
+}
+
+],
+
+formulas: [
+["d₂ - d₁ = kλ", "Cực đại với hai nguồn cùng pha"],
+["d₂ - d₁ = (k + 1/2)λ", "Cực tiểu với hai nguồn cùng pha"],
+["i = λD/a", "Khoảng vân Young"]
+],
+
+note: "Công thức giao thoa sóng cơ ở trên áp dụng cho hai nguồn cùng pha. Nếu hai nguồn có độ lệch pha ban đầu khác không, cần xét thêm độ lệch pha đó."
+},
+
+b13: {
+title: "BÀI 13 · SÓNG DỪNG",
+
+sections: [
+
+{
+heading: "1. Sự hình thành sóng dừng",
+items: [
+"Sóng dừng hình thành do sự giao thoa của sóng tới và sóng phản xạ truyền ngược chiều.",
+"Trên dây xuất hiện các vị trí dao động với biên độ bằng không và các vị trí có biên độ cực đại."
+]
+},
+
+{
+heading: "2. Nút và bụng sóng",
+items: [
+"Nút sóng là điểm luôn đứng yên.",
+"Bụng sóng là điểm dao động với biên độ cực đại.",
+"Hai nút liên tiếp cách nhau nửa bước sóng.",
+"Hai bụng liên tiếp cách nhau nửa bước sóng.",
+"Một nút và một bụng liền kề cách nhau một phần tư bước sóng."
+]
+},
+
+{
+heading: "3. Điều kiện sóng dừng",
+items: [
+"Dây có hai đầu cố định: chiều dài dây bằng số nguyên lần nửa bước sóng.",
+"Dây có một đầu cố định, một đầu tự do: chiều dài bằng số lẻ lần một phần tư bước sóng."
+]
+},
+
+{
+heading: "4. Ứng dụng",
+items: [
+"Sự hình thành sóng dừng trong dây đàn.",
+"Sự cộng hưởng trong cột không khí của nhạc cụ."
+]
+}
+
+],
+
+formulas: [
+["L = nλ/2", "Hai đầu cố định"],
+["L = (2n+1)λ/4", "Một đầu cố định, một đầu tự do"],
+["d = λ/2", "Khoảng cách hai nút liên tiếp"]
+],
+
+note: "n là số nguyên dương trong các điều kiện trên. Cần xác định đúng điều kiện ở hai đầu trước khi áp dụng."
+},
+
+b14: {
+title: "BÀI 14 · BÀI TẬP VỀ SÓNG",
+
+sections: [
+
+{
+heading: "1. Dạng bài về đại lượng sóng",
+items: [
+"Xác định chu kì, tần số và bước sóng.",
+"Tìm tốc độ truyền sóng khi biết tần số và bước sóng.",
+"Đổi đơn vị về hệ SI trước khi tính."
+]
+},
+
+{
+heading: "2. Dạng bài về đồ thị",
+items: [
+"Đọc đồ thị li độ theo thời gian để xác định chu kì.",
+"Đọc đồ thị li độ theo vị trí để xác định bước sóng.",
+"Xác định biên độ từ giá trị li độ cực đại."
+]
+},
+
+{
+heading: "3. Dạng bài về giao thoa",
+items: [
+"Xác định hiệu đường đi của hai sóng.",
+"Xác định vị trí cực đại và cực tiểu.",
+"Tính khoảng vân trong thí nghiệm Young."
+]
+},
+
+{
+heading: "4. Dạng bài về sóng dừng",
+items: [
+"Xác định điều kiện hai đầu của dây hoặc cột khí.",
+"Đếm số nút và số bụng.",
+"Tìm bước sóng và tốc độ truyền sóng."
+]
+}
+
+],
+
+formulas: [
+["v = λf", "Sóng cơ"],
+["T = 1/f", "Chu kì"],
+["i = λD/a", "Giao thoa ánh sáng"]
+],
+
+note: "Phương pháp quan trọng: đọc kỹ dữ kiện, vẽ hình khi cần, xác định công thức và điều kiện áp dụng rồi mới thay số."
+},
+
+b15: {
+title: "BÀI 15 · THỰC HÀNH ĐO TỐC ĐỘ TRUYỀN ÂM",
+
+sections: [
+
+{
+heading: "1. Mục đích",
+items: [
+"Thực hành xác định tốc độ truyền âm trong không khí.",
+"Vận dụng kiến thức về sóng âm và hiện tượng cộng hưởng."
+]
+},
+
+{
+heading: "2. Dụng cụ",
+items: [
+"Ống cộng hưởng.",
+"Nguồn phát âm có tần số xác định.",
+"Thiết bị điều chỉnh chiều dài cột không khí.",
+"Thước đo và các dụng cụ hỗ trợ."
+]
+},
+
+{
+heading: "3. Tiến hành",
+items: [
+"Phát âm có tần số xác định.",
+"Thay đổi chiều dài cột không khí trong ống.",
+"Tìm các vị trí cộng hưởng liên tiếp, tại đó âm nghe được to nhất.",
+"Đo khoảng cách giữa hai chiều dài cộng hưởng liên tiếp."
+]
+},
+
+{
+heading: "4. Xử lí kết quả",
+items: [
+"Khoảng cách giữa hai vị trí cộng hưởng liên tiếp bằng nửa bước sóng.",
+"Từ bước sóng và tần số, tính tốc độ truyền âm.",
+"Thực hiện nhiều phép đo và đánh giá sai số."
+]
+}
+
+],
+
+formulas: [
+["λ = 2d", "d là khoảng cách hai vị trí cộng hưởng liên tiếp"],
+["v = λf", "Tốc độ truyền âm"],
+["v = 2df", "Công thức tính tốc độ"]
+],
+
+note: "Công thức λ = 2d sử dụng khi d là khoảng cách giữa hai vị trí cộng hưởng liên tiếp của cột không khí trong thí nghiệm."
+}
+
+};
+
+
+/* ==========================
+   HIỂN THỊ BÀI HỌC
+========================== */
+
+const title = document.getElementById("detail-title");
+const content = document.getElementById("detail-content");
+
+function showLesson(id) {
+
+    const lesson = lessons[id];
+
+    if (!lesson) return;
+
+    title.textContent = lesson.title;
+
+    let html = "";
+
+    lesson.sections.forEach(section => {
+
+        html += `
+            <h3>${section.heading}</h3>
+
+            <ul>
+                ${section.items.map(item =>
+                    `<li>${item}</li>`
+                ).join("")}
+            </ul>
+        `;
+
+    });
+
+    html += `
+        <h3>Hệ thống công thức</h3>
+
+        <div class="formula-grid">
+
+            ${lesson.formulas.map(formula => `
+                <div class="formula-box">
+                    <div class="formula">${formula[0]}</div>
+                    <p>${formula[1]}</p>
+                </div>
+            `).join("")}
+
+        </div>
+
+        <div class="note">
+            <strong>Lưu ý:</strong>
+            ${lesson.note}
+        </div>
+    `;
+
+    content.innerHTML = html;
+
+    document.querySelectorAll(".map-card").forEach(card => {
+        card.style.outline = "";
+    });
+
+    const selected = document.querySelector("." + id);
+
+    if (selected) {
+        selected.style.outline = "2px solid var(--color)";
+    }
+
+    document.getElementById("detail").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+}
+
+
+/* ==========================
+   TỔNG QUAN
+========================== */
+
+function showOverview() {
+
+    title.textContent = "TỔNG QUAN CHƯƠNG II · SÓNG";
+
+    content.innerHTML = `
+        <h3>Hệ thống kiến thức</h3>
+
+        <ul>
+            <li><strong>Bài 8:</strong> Mô tả sóng và các đại lượng đặc trưng.</li>
+            <li><strong>Bài 9:</strong> Sóng ngang, sóng dọc và sự truyền năng lượng của sóng cơ.</li>
+            <li><strong>Bài 10:</strong> Thực hành đo tần số sóng âm.</li>
+            <li><strong>Bài 11:</strong> Sóng điện từ.</li>
+            <li><strong>Bài 12:</strong> Giao thoa sóng.</li>
+            <li><strong>Bài 13:</strong> Sóng dừng.</li>
+            <li><strong>Bài 14:</strong> Bài tập về sóng.</li>
+            <li><strong>Bài 15:</strong> Thực hành đo tốc độ truyền âm.</li>
+        </ul>
+
+        <div class="note">
+            Trục kiến thức chính:
+            Mô tả sóng → Sóng cơ → Sóng điện từ →
+            Giao thoa → Sóng dừng → Thực hành và vận dụng.
+        </div>
+    `;
+
+}
+
+
+/* ==========================
+   TỔNG HỢP CÔNG THỨC
+========================== */
+
+function showAllFormulas() {
+
+    title.textContent = "HỆ THỐNG CÔNG THỨC CHƯƠNG II";
+
+    let html = "";
+
+    for (const id in lessons) {
+
+        const lesson = lessons[id];
+
+        html += `<h3>${lesson.title}</h3>`;
+
+        html += `<div class="formula-grid">`;
+
+        lesson.formulas.forEach(formula => {
+
+            html += `
+                <div class="formula-box">
+                    <div class="formula">${formula[0]}</div>
+                    <p>${formula[1]}</p>
+                </div>
+            `;
+
+        });
+
+        html += `</div>`;
+
+    }
+
+    content.innerHTML = html;
+
+}
+
+
+/* ==========================
+   HỖ TRỢ BÀN PHÍM
+========================== */
+
+document.querySelectorAll(".map-card").forEach(card => {
+
+    card.addEventListener("keydown", event => {
+
+        if (event.key === "Enter" || event.key === " ") {
+
+            event.preventDefault();
+            card.click();
+
+        }
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>

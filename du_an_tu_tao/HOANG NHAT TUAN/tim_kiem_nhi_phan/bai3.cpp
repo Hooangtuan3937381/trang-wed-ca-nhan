@@ -1,43 +1,60 @@
 #include <bits/stdc++.h>
 
-using namespace std ;
-long long n , k ;
-long long a[100005];
-bool kiemtra(long long M) {
-    long long tong = 0;
-    int dem = 1;
+using namespace std;
 
-    for (int i = 0; i < n; i++) {
-        if (tong + a[i] <= M) {
+long long n, k;
+long long a[100005];
+
+long long demhop(long long x)
+{
+    long long hop = 1, tong = 0;
+
+    for(int i = 0; i < n; i++)
+    {
+        if(tong + a[i] <= x)
             tong += a[i];
-        } else {
-            dem++;
+        else
+        {
+            hop++;
             tong = a[i];
         }
     }
 
-    return dem <= k;
+    return hop;
 }
+
 int main()
 {
-    long long d =0 , c = 0;
-    cin >> n >> k ;
-    for ( int i = 0 ; i<n ; i++){
-        cin >>a[i];
-        if( a[i]>d) d =a[i];
-        c+=a[i];
+    cin >> n >> k;
+
+    long long l = 0, r = 0;
+
+    for(int i = 0; i < n; i++)
+    {
+        cin >> a[i];
+
+        l = max(l, a[i]);
+        r += a[i];
     }
-    long long ans;
-    while( d <= c){
-        long long M = (d+c)/2;
-        if(kiemtra(M)){
-            c = M - 1;
-            ans = M;
+
+    long long ans = r;
+
+    while(l <= r)
+    {
+        long long mid = (l + r) / 2;
+
+        if(demhop(mid) <= k)
+        {
+            ans = mid;
+            r = mid - 1;
         }
-        else{
-            d = M + 1;
+        else
+        {
+            l = mid + 1;
         }
     }
+
     cout << ans;
+
     return 0;
 }

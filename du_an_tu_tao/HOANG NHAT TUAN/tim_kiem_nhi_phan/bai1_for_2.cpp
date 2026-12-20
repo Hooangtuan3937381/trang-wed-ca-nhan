@@ -1,47 +1,53 @@
 #include <bits/stdc++.h>
 
-using namespace std ;
+using namespace std;
 
-long long n , S;
+long long n, s;
 long long a[100005];
-bool kiemtra( long long k){
-    int l = 0;
+
+bool check(long long k)
+{
     long long tong = 0;
 
-    for ( int r = 0 ; r < n ; r++){
+    for (int i = 0; i < k; i++)
+        tong += a[i];
 
-        tong+=a[r];
+    if (tong >= s)
+        return true;
 
-        while ( r - l + 1 > k){
-            tong-=a[l];
-            l++;
-        }
+    for (int i = k; i < n; i++)
+    {
+        tong += a[i] - a[i - k];
 
-        if ( tong <= S && r - l + 1 == k) return true ;
-
+        if (tong >= s)
+            return true;
     }
-    return false ;
+
+    return false;
 }
 
-int main ()
+int main()
 {
-    cin >> n >> S;
-    for ( int i = 0 ; i < n ; i ++){
-        cin >>a[i];
+    cin >> n >> s;
+    for (int i = 0; i < n; i++)
+    {
+        cin >> a[i];
     }
-    int i = 1 , j = n ;
-    long long lonnhat = 0 ;
-    while ( i <= j){
-
-        long long giua = ( i + j )/2;
-        if ( kiemtra(giua)){
-            lonnhat = giua ;
-            i = giua + 1;
+    long long l = 1, r = n;
+    long long ans = n;
+    while (l <= r)
+    {
+        long long mid = (l + r) / 2;
+        if (check(mid))
+        {
+            ans = mid;
+            r = mid - 1;
         }
-        else {
-            j = giua - 1;
+        else
+        {
+            l = mid + 1;
         }
     }
-    cout << lonnhat ;
+    cout << ans;
     return 0;
 }
