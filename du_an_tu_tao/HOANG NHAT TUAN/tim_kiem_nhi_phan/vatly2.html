@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sơ đồ tư duy Chương II: SÓNG - Vật lý 11 (Kết nối tri thức)</title>
+  <style>
+    :root {
+      --bg-dark: #060b19;
+      --panel-bg: rgba(10, 17, 38, 0.88);
+      --border-soft: rgba(56, 189, 248, 0.25);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(10, 17, 38, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 8px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      max-width: 96vw;
+    }
+
+    .toolbar-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #38bdf8;
+      margin-right: 6px;
+      white-space: nowrap;
+    }
+
+    .search-input {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 10px;
+      color: var(--text-main);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      width: 185px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: #38bdf8;
+    }
+
+    .btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: rgba(14, 165, 233, 0.25);
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #7dd3fc;
+    }
+
+    .badge-count {
+      font-size: 0.78rem;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    /* Viewport & Stage */
+    #viewport {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      cursor: grab;
+      overflow: hidden;
+    }
+
+    #viewport:active {
+      cursor: grabbing;
+    }
+
+    #stage {
+      position: absolute;
+      width: 2400px;
+      height: 1600px;
+      transform-origin: 0 0;
+      left: 0;
+      top: 0;
+    }
+
+    #svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 2400px;
+      height: 1600px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #nodes-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+    }
+
+    /* Center Node */
+    .center-node {
+      position: absolute;
+      left: 1200px;
+      top: 800px;
+      transform: translate(-50%, -50%);
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #0ea5e9, #1d4ed8 55%, #0f172a 100%);
+      border: 2px solid rgba(125, 211, 252, 0.85);
+      box-shadow: 0 0 40px rgba(56, 189, 248, 0.45), inset 0 0 25px rgba(255, 255, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      cursor: pointer;
+      z-index: 30;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+
+    .center-node:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 0 60px rgba(56, 189, 248, 0.7), inset 0 0 30px rgba(255, 255, 255, 0.3);
+    }
+
+    .center-node .chapter-label {
+      font-size: 0.75rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #bae6fd;
+      margin-bottom: 4px;
+    }
+
+    .center-node h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .center-node .sub-label {
+      font-size: 0.78rem;
+      color: #e0f2fe;
+      margin-top: 6px;
+    }
+
+    /* Lesson Node (Tier 1) */
+    .lesson-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 245px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      border-radius: 16px;
+      padding: 12px 14px;
+      cursor: pointer;
+      z-index: 20;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, opacity 0.3s ease, border-color 0.3s ease;
+    }
+
+    .lesson-node:hover {
+      transform: translate(-50%, -50%) scale(1.05);
+      z-index: 35;
+    }
+
+    .lesson-node.active-open {
+      box-shadow: 0 0 0 1.5px var(--node-color, #22d3ee), 0 0 28px rgba(56, 189, 248, 0.45), 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .lesson-node.pop-anim {
+      animation: lessonPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes lessonPop {
+      0% { transform: translate(-50%, -50%) scale(1); }
+      35% { transform: translate(-50%, -50%) scale(1.12); }
+      70% { transform: translate(-50%, -50%) scale(0.97); }
+      100% { transform: translate(-50%, -50%) scale(1.05); }
+    }
+
+    .lesson-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .lesson-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #060b19;
+    }
+
+    .toggle-indicator {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .lesson-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #f8fafc;
+      margin-bottom: 8px;
+    }
+
+    .lesson-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .sim-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sim-btn:hover {
+      background: rgba(56, 189, 248, 0.35);
+      color: #ffffff;
+    }
+
+    /* Sub Node (Tier 2) */
+    .sub-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 230px;
+      background: rgba(9, 15, 34, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 14px;
+      padding: 10px 12px;
+      z-index: 15;
+      overflow: hidden;
+      transition: left 0.55s cubic-bezier(0.34, 1.48, 0.64, 1),
+                  top 0.55s cubic-bezier(0.34, 1.48, 0.64, 1),
+                  opacity 0.35s ease,
+                  filter 0.4s ease,
+                  transform 0.3s ease;
+    }
+
+    .sub-node::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: skewX(-22deg);
+      pointer-events: none;
+    }
+
+    .sub-node.expanded::after {
+      animation: shimmerSweep 0.85s ease forwards;
+      animation-delay: calc(var(--stagger, 0) * 60ms + 220ms);
+    }
+
+    @keyframes shimmerSweep {
+      0% { left: -130%; opacity: 0; }
+      25% { opacity: 1; }
+      100% { left: 160%; opacity: 0; }
+    }
+
+    .sub-node.collapsed {
+      opacity: 0;
+      pointer-events: none;
+      filter: blur(6px);
+      transform: translate(-50%, -50%) scale(0.28);
+    }
+
+    .sub-node.expanded {
+      opacity: 1;
+      pointer-events: auto;
+      filter: blur(0px);
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .sub-node.expanded:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+      z-index: 40;
+    }
+
+    .sub-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .sub-content {
+      font-size: 0.76rem;
+      line-height: 1.42;
+      color: #cbd5e1;
+    }
+
+    .sub-formula {
+      margin-top: 6px;
+      padding: 4px 7px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.74rem;
+      color: #7dd3fc;
+    }
+
+    .dimmed {
+      opacity: 0.18 !important;
+      filter: grayscale(0.75);
+    }
+
+    /* Ripple Effect */
+    .ripple-ring {
+      position: absolute;
+      border-radius: 9999px;
+      border: 2.5px solid var(--ripple-color, #22d3ee);
+      box-shadow: 0 0 18px var(--ripple-color, #22d3ee), inset 0 0 12px var(--ripple-color, #22d3ee);
+      pointer-events: none;
+      z-index: 12;
+      transform: translate(-50%, -50%) scale(0.3);
+      animation: rippleExpand 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes rippleExpand {
+      0% { width: 90px; height: 90px; opacity: 0.9; transform: translate(-50%, -50%) scale(0.35); }
+      100% { width: 380px; height: 380px; opacity: 0; transform: translate(-50%, -50%) scale(1.15); }
+    }
+
+    /* SVG Paths */
+    .energy-path {
+      fill: none;
+      stroke-width: 2.6;
+      stroke-dasharray: 8 10;
+      animation: energyFlow 2.2s linear infinite;
+      opacity: 0.75;
+    }
+
+    .sub-base-draw {
+      fill: none;
+      stroke-width: 2.2;
+      stroke-opacity: 0.45;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .sub-path {
+      fill: none;
+      stroke-width: 2;
+      stroke-dasharray: 6 9;
+      animation: energyFlow 1.9s linear infinite;
+      transition: opacity 0.4s ease;
+    }
+
+    @keyframes energyFlow {
+      to { stroke-dashoffset: -72; }
+    }
+
+    /* Hint Bar */
+    .hint-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: rgba(10, 17, 38, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Simulation Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 580px;
+      background: #0b132b;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    #sim-canvas {
+      width: 100%;
+      height: 220px;
+      background: #050a18;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: block;
+    }
+
+    .modal-desc {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="toolbar">
+    <span class="toolbar-title">Chương II: SÓNG (Vật lý 11 KNTT)</span>
+    <input type="text" id="search-input" class="search-input" placeholder="Tìm bài học, công thức..." />
+    <button class="btn btn-primary" id="btn-expand-all">Bung tất cả</button>
+    <button class="btn" id="btn-collapse-all">Thu gọn</button>
+    <button class="btn" id="btn-sound">Âm thanh: Bật</button>
+    <button class="btn" id="btn-zoom-in">+</button>
+    <button class="btn" id="btn-zoom-out">-</button>
+    <button class="btn" id="btn-reset">Đặt lại</button>
+    <span class="badge-count" id="open-badge">Đang mở: 0/8</span>
+  </div>
+
+  <div id="viewport">
+    <div id="stage">
+      <svg id="svg-layer" viewBox="0 0 2400 1600"></svg>
+      <div id="nodes-layer">
+        <div class="center-node" id="center-node" title="Nhấn để bung / thu gọn tất cả">
+          <div class="chapter-label">Vật lý 11 • KNTT</div>
+          <h1>SÓNG</h1>
+          <div class="sub-label">Chương II (8 bài học)<br />Nhấn để bung/thu gọn</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint-bar">Kéo để di chuyển • Cuộn chuột để thu phóng • Nhấn vào từng bài để bung nhánh kiến thức • Nhấn "Mô phỏng" để xem sóng động</div>
+
+  <div class="modal-overlay" id="sim-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="sim-title">Mô phỏng sóng</div>
+        <button class="btn" id="sim-close">Đóng</button>
+      </div>
+      <canvas id="sim-canvas" width="540" height="220"></canvas>
+      <div class="modal-desc" id="sim-desc"></div>
+    </div>
+  </div>
+
+  <script>
+    const STAGE_W = 2400;
+    const STAGE_H = 1600;
+    const CENTER_X = 1200;
+    const CENTER_Y = 800;
+
+    const lessons = [
+      {
+        id: 8,
+        title: "Bài 8. Mô tả sóng",
+        color: "#22d3ee",
+        pos: { x: 820, y: 460 },
+        simDesc: "Sóng hình sin lan truyền theo phương Ox với biên độ A, bước sóng λ và chu kì T.",
+        branches: [
+          { title: "Các đại lượng đặc trưng", content: "Biên độ A, chu kì T, tần số f = 1/T, tốc độ truyền sóng v.", formula: "f = 1/T", pos: { x: 520, y: 290 } },
+          { title: "Bước sóng λ", content: "Quãng đường sóng truyền đi trong 1 chu kì; khoảng cách giữa 2 đỉnh sóng gần nhất.", formula: "λ = v·T = v/f", pos: { x: 470, y: 430 } },
+          { title: "Phương trình sóng", content: "Li độ tại điểm cách nguồn một đoạn x theo thời gian t.", formula: "u = A·cos(2π(t/T - x/λ))", pos: { x: 530, y: 570 } },
+          { title: "Độ lệch pha", content: "Hai điểm cùng pha khi Δφ = 2kπ; ngược pha khi Δφ = (2k+1)π.", formula: "Δφ = 2π·d / λ", pos: { x: 760, y: 250 } }
+        ]
+      },
+      {
+        id: 9,
+        title: "Bài 9. Sóng ngang, sóng dọc & năng lượng",
+        color: "#38bdf8",
+        pos: { x: 1200, y: 390 },
+        simDesc: "So sánh dao động vuông góc của sóng ngang và dao động dọc theo phương truyền của sóng dọc.",
+        branches: [
+          { title: "Sóng ngang", content: "Phương dao động vuông góc với phương truyền sóng (trên mặt nước, trên dây).", formula: "u ⟂ v", pos: { x: 960, y: 170 } },
+          { title: "Sóng dọc", content: "Phương dao động trùng với phương truyền sóng (sóng âm trong không khí, lò xo).", formula: "u // v", pos: { x: 1200, y: 130 } },
+          { title: "Cường độ sóng I", content: "Năng lượng sóng truyền qua một đơn vị diện tích vuông góc trong 1 giây.", formula: "I = E/(S·Δt) = P/S", pos: { x: 1440, y: 170 } },
+          { title: "Đơn vị cường độ", content: "Đo bằng W/m². Khi truyền đẳng hướng trong không gian thì I giảm tỉ lệ với 1/r².", formula: "I = P / (4πr²)", pos: { x: 1480, y: 310 } }
+        ]
+      },
+      {
+        id: 10,
+        title: "Bài 10. Thực hành: Đo tần số sóng âm",
+        color: "#818cf8",
+        pos: { x: 1580, y: 460 },
+        simDesc: "Mô phỏng tín hiệu dao động của sóng âm trên màn hình dao động kí để xác định chu kì T và tần số f.",
+        branches: [
+          { title: "Mục đích thí nghiệm", content: "Xác định tần số f của nguồn âm (âm thoa, loa) bằng dao động kí.", formula: "f = 1 / T", pos: { x: 1840, y: 270 } },
+          { title: "Dụng cụ chính", content: "Dao động kí điện tử, micro, âm thoa, búa cao su, máy phát tần.", formula: "Micro → Dao động kí", pos: { x: 1920, y: 420 } },
+          { title: "Cách đọc chu kì T", content: "Đếm số ô ngang n giữa 2 đỉnh sóng liên tiếp, nhân với độ chia thời gian.", formula: "T = n · (thang thời gian)", pos: { x: 1880, y: 560 } },
+          { title: "Lưu ý sai số", content: "Lặp lại phép đo nhiều lần và lấy giá trị trung bình để giảm sai số ngẫu nhiên.", formula: "f̄ = (f₁ + f₂ + f₃)/3", pos: { x: 1650, y: 250 } }
+        ]
+      },
+      {
+        id: 11,
+        title: "Bài 11. Sóng điện từ",
+        color: "#c084fc",
+        pos: { x: 1680, y: 800 },
+        simDesc: "Sóng điện từ là sóng ngang truyền được trong chân không với vận tốc ánh sáng c ≈ 3·10⁸ m/s.",
+        branches: [
+          { title: "Bản chất", content: "Điện trường và từ trường biến thiên cùng pha, vuông góc nhau và vuông góc phương truyền.", formula: "E ⟂ B ⟂ v", pos: { x: 2010, y: 690 } },
+          { title: "Tốc độ truyền", content: "Truyền được cả trong chân không với tốc độ ánh sáng c.", formula: "c = 3·10⁸ m/s; λ = c/f", pos: { x: 2040, y: 810 } },
+          { title: "Thang sóng điện từ", content: "Sóng vô tuyến → Hồng ngoại → Ánh sáng nhìn thấy → Tử ngoại → Tia X → Tia γ.", formula: "f tăng, λ giảm", pos: { x: 2000, y: 940 } },
+          { title: "Ánh sáng nhìn thấy", content: "Màu đỏ có λ lớn nhất (~760 nm), màu tím có λ nhỏ nhất (~380 nm).", formula: "380 nm ≤ λ ≤ 760 nm", pos: { x: 1740, y: 650 } }
+        ]
+      },
+      {
+        id: 12,
+        title: "Bài 12. Giao thoa sóng",
+        color: "#f472b6",
+        pos: { x: 1580, y: 1140 },
+        simDesc: "Hai nguồn sóng kết hợp tạo ra các vân cực đại (tăng cường) và cực tiểu (triệt tiêu) xen kẽ nhau.",
+        branches: [
+          { title: "Điều kiện kết hợp", content: "Hai nguồn dao động cùng phương, cùng tần số và có hiệu số pha không đổi.", formula: "Δφ = const", pos: { x: 1890, y: 1080 } },
+          { title: "Cực đại giao thoa", content: "Hiệu đường đi bằng số nguyên lần bước sóng.", formula: "d₂ - d₁ = k·λ", pos: { x: 1920, y: 1210 } },
+          { title: "Cực tiểu giao thoa", content: "Hiệu đường đi bằng số bán nguyên lần bước sóng.", formula: "d₂ - d₁ = (k + 0,5)·λ", pos: { x: 1810, y: 1350 } },
+          { title: "Giao thoa Y-âng", content: "Khoảng vân i là khoảng cách giữa 2 vân sáng (hoặc 2 vân tối) liên tiếp.", formula: "i = λ·D / a", pos: { x: 1560, y: 1380 } }
+        ]
+      },
+      {
+        id: 13,
+        title: "Bài 13. Sóng dừng",
+        color: "#fb7185",
+        pos: { x: 1200, y: 1210 },
+        simDesc: "Sóng tới và sóng phản xạ gặp nhau tạo thành các nút sóng (đứng yên) và bụng sóng (dao động cực đại).",
+        branches: [
+          { title: "Nút & bụng sóng", content: "Khoảng cách giữa 2 nút (hoặc 2 bụng) liên tiếp là λ/2; giữa nút và bụng là λ/4.", formula: "Δx = λ/2 | λ/4", pos: { x: 960, y: 1410 } },
+          { title: "Hai đầu cố định", content: "Chiều dài dây bằng số nguyên lần nửa bước sóng.", formula: "l = k · λ/2 (k ≥ 1)", pos: { x: 1200, y: 1460 } },
+          { title: "Một đầu tự do", content: "Chiều dài dây bằng số lẻ lần một phần tư bước sóng.", formula: "l = (2k + 1) · λ/4", pos: { x: 1440, y: 1410 } },
+          { title: "Phản xạ sóng", content: "Vật cản cố định: đổi pha π (ngược pha). Vật cản tự do: cùng pha.", formula: "Δφ = π | 0", pos: { x: 1200, y: 1030 } }
+        ]
+      },
+      {
+        id: 14,
+        title: "Bài 14. Bài tập về sóng",
+        color: "#fbbf24",
+        pos: { x: 820, y: 1140 },
+        simDesc: "Tổng hợp mối liên hệ giữa bước sóng, tần số, tốc độ, giao thoa và sóng dừng để giải bài tập.",
+        branches: [
+          { title: "Dạng 1: Đại lượng sóng", content: "Tìm λ, v, f, T từ đồ thị sóng hoặc dữ kiện số đỉnh sóng liên tiếp.", formula: "λ = v·T = v/f", pos: { x: 520, y: 1070 } },
+          { title: "Dạng 2: Độ lệch pha", content: "Xác định cùng pha, ngược pha, vuông pha giữa hai điểm trên phương truyền.", formula: "Δφ = 2πd / λ", pos: { x: 480, y: 1210 } },
+          { title: "Dạng 3: Giao thoa Y-âng", content: "Tính khoảng vân i, vị trí vân sáng/tối và bước sóng ánh sáng λ.", formula: "x_s = k·i; x_t = (k+0,5)·i", pos: { x: 570, y: 1350 } },
+          { title: "Dạng 4: Sóng dừng", content: "Tìm số bụng, số nút sóng và tốc độ truyền sóng trên dây.", formula: "v = λ · f", pos: { x: 810, y: 1370 } }
+        ]
+      },
+      {
+        id: 15,
+        title: "Bài 15. Thực hành: Đo tốc độ truyền âm",
+        color: "#34d399",
+        pos: { x: 720, y: 800 },
+        simDesc: "Dựa vào hiện tượng cộng hưởng sóng dừng trong ống khí có một đầu kín, một đầu hở để đo tốc độ âm.",
+        branches: [
+          { title: "Nguyên tắc đo", content: "Tạo sóng dừng trong ống khí (1 đầu hở là bụng, mặt nước/pít-tông kín là nút).", formula: "l = (2k + 1) · λ/4", pos: { x: 390, y: 690 } },
+          { title: "Khoảng cách cộng hưởng", content: "Khoảng cách giữa 2 vị trí liên tiếp nghe âm to nhất đúng bằng nửa bước sóng.", formula: "Δl = l₂ - l₁ = λ/2", pos: { x: 350, y: 810 } },
+          { title: "Tính tốc độ truyền âm", content: "Biết tần số f của máy phát tần và bước sóng λ = 2·Δl.", formula: "v = λ·f = 2(l₂ - l₁)·f", pos: { x: 390, y: 940 } },
+          { title: "Ảnh hưởng môi trường", content: "Tốc độ truyền âm phụ thuộc nhiệt độ và bản chất môi trường (rắn > lỏng > khí).", formula: "v_rắn > v_lỏng > v_khí", pos: { x: 690, y: 640 } }
+        ]
+      }
+    ];
+
+    // State
+    let scale = 0.72;
+    let panX = window.innerWidth / 2 - CENTER_X * scale;
+    let panY = window.innerHeight / 2 - CENTER_Y * scale;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let soundEnabled = true;
+    const expandedSet = new Set();
+
+    const stage = document.getElementById("stage");
+    const svgLayer = document.getElementById("svg-layer");
+    const nodesLayer = document.getElementById("nodes-layer");
+    const viewport = document.getElementById("viewport");
+    const openBadge = document.getElementById("open-badge");
+
+    function updateTransform() {
+      stage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function resetView() {
+      scale = Math.min(window.innerWidth / 1650, window.innerHeight / 1080, 0.85);
+      scale = Math.max(0.42, scale);
+      panX = window.innerWidth / 2 - CENTER_X * scale;
+      panY = window.innerHeight / 2 - CENTER_Y * scale;
+      updateTransform();
+    }
+
+    // Background Canvas + Particle Burst
+    const bgCanvas = document.getElementById("bg-canvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    let bgTime = 0;
+    const stars = Array.from({ length: 70 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.4 + 0.3,
+      a: Math.random() * 0.55 + 0.2
+    }));
+    const particles = [];
+
+    function resizeBg() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", () => {
+      resizeBg();
+      resetView();
+    });
+    resizeBg();
+
+    function spawnParticlesFromLesson(lesson) {
+      const stageRect = stage.getBoundingClientRect();
+      const ox = stageRect.left + (lesson.pos.x / STAGE_W) * stageRect.width;
+      const oy = stageRect.top + (lesson.pos.y / STAGE_H) * stageRect.height;
+      lesson.branches.forEach(b => {
+        const tx = stageRect.left + (b.pos.x / STAGE_W) * stageRect.width;
+        const ty = stageRect.top + (b.pos.y / STAGE_H) * stageRect.height;
+        const baseAngle = Math.atan2(ty - oy, tx - ox);
+        for (let i = 0; i < 8; i++) {
+          const spread = (Math.random() - 0.5) * 0.45;
+          const speed = 2.4 + Math.random() * 4.2;
+          particles.push({
+            x: ox,
+            y: oy,
+            vx: Math.cos(baseAngle + spread) * speed,
+            vy: Math.sin(baseAngle + spread) * speed,
+            r: 1.8 + Math.random() * 2.6,
+            alpha: 1,
+            decay: 0.018 + Math.random() * 0.018,
+            color: i % 3 === 0 ? "#ffffff" : lesson.color
+          });
+        }
+      });
+    }
+
+    function drawBg() {
+      const w = bgCanvas.width;
+      const h = bgCanvas.height;
+      bgCtx.clearRect(0, 0, w, h);
+
+      // Stars
+      for (const s of stars) {
+        bgCtx.beginPath();
+        bgCtx.fillStyle = `rgba(186, 230, 253, ${s.a * (0.6 + 0.4 * Math.sin(bgTime * 2 + s.x * 10))})`;
+        bgCtx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+
+      // Sine waves
+      const waveConfigs = [
+        { amp: 28, freq: 0.004, speed: 1.1, y: h * 0.25, color: "rgba(34, 211, 238, 0.14)" },
+        { amp: 36, freq: 0.003, speed: -0.8, y: h * 0.55, color: "rgba(129, 140, 248, 0.12)" },
+        { amp: 24, freq: 0.005, speed: 1.4, y: h * 0.82, color: "rgba(244, 114, 182, 0.10)" }
+      ];
+      for (const wc of waveConfigs) {
+        bgCtx.beginPath();
+        bgCtx.strokeStyle = wc.color;
+        bgCtx.lineWidth = 2;
+        for (let x = 0; x <= w; x += 12) {
+          const y = wc.y + Math.sin(x * wc.freq + bgTime * wc.speed) * wc.amp;
+          if (x === 0) bgCtx.moveTo(x, y);
+          else bgCtx.lineTo(x, y);
+        }
+        bgCtx.stroke();
+      }
+
+      // Burst particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0.01) {
+          particles.splice(i, 1);
+          continue;
+        }
+        bgCtx.save();
+        bgCtx.globalAlpha = p.alpha;
+        bgCtx.beginPath();
+        bgCtx.fillStyle = p.color;
+        bgCtx.shadowColor = p.color;
+        bgCtx.shadowBlur = 10;
+        bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        bgCtx.fill();
+        bgCtx.restore();
+      }
+
+      bgTime += 0.016;
+      requestAnimationFrame(drawBg);
+    }
+    drawBg();
+
+    // Audio API
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playExpandSound(lessonId) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const baseFreq = 392 + (lessonId - 8) * 32;
+        [baseFreq, baseFreq * 1.25, baseFreq * 1.5].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.05, now + idx * 0.045 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.045 + 0.36);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.045);
+          osc.stop(now + idx * 0.045 + 0.4);
+        });
+      } catch (e) {}
+    }
+
+    function playCollapseSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.22);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      } catch (e) {}
+    }
+
+    // Build Mind Map
+    function makeCurvePath(x1, y1, x2, y2) {
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const cx = mx + (y1 - y2) * 0.12;
+      const cy = my + (x2 - x1) * 0.12;
+      return `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
+    }
+
+    function spawnRipples(lesson) {
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+          const ring = document.createElement("div");
+          ring.className = "ripple-ring";
+          ring.style.left = `${lesson.pos.x}px`;
+          ring.style.top = `${lesson.pos.y}px`;
+          ring.style.setProperty("--ripple-color", lesson.color);
+          nodesLayer.appendChild(ring);
+          setTimeout(() => ring.remove(), 950);
+        }, i * 130);
+      }
+    }
+
+    function updateOpenBadge() {
+      openBadge.textContent = `Đang mở: ${expandedSet.size}/${lessons.length}`;
+    }
+
+    function buildMindMap() {
+      lessons.forEach(lesson => {
+        // Center -> Lesson path
+        const dMain = makeCurvePath(CENTER_X, CENTER_Y, lesson.pos.x, lesson.pos.y);
+        const mainPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        mainPath.setAttribute("d", dMain);
+        mainPath.setAttribute("stroke", lesson.color);
+        mainPath.classList.add("energy-path");
+        svgLayer.appendChild(mainPath);
+
+        // Lesson node
+        const lNode = document.createElement("div");
+        lNode.className = "lesson-node";
+        lNode.dataset.lessonId = lesson.id;
+        lNode.style.left = `${lesson.pos.x}px`;
+        lNode.style.top = `${lesson.pos.y}px`;
+        lNode.style.borderColor = `${lesson.color}90`;
+        lNode.style.setProperty("--node-color", lesson.color);
+
+        lNode.innerHTML = `
+          <div class="lesson-header">
+            <span class="lesson-tag" style="background:${lesson.color}">Bài ${lesson.id}</span>
+            <span class="toggle-indicator" data-lesson-id="${lesson.id}">+4 nhánh</span>
+          </div>
+          <div class="lesson-title">${lesson.title}</div>
+          <div class="lesson-footer">
+            <span class="expand-hint" data-lesson-id="${lesson.id}">Nhấn để bung kiến thức</span>
+            <button class="sim-btn" data-sim-id="${lesson.id}">Mô phỏng</button>
+          </div>
+        `;
+
+        lNode.addEventListener("click", (e) => {
+          if (e.target.classList.contains("sim-btn")) {
+            e.stopPropagation();
+            openSimModal(lesson);
+            return;
+          }
+          toggleLesson(lesson.id);
+        });
+        nodesLayer.appendChild(lNode);
+
+        // Sub nodes & SVG paths
+        lesson.branches.forEach((b, idx) => {
+          const dSub = makeCurvePath(lesson.pos.x, lesson.pos.y, b.pos.x, b.pos.y);
+
+          const sBase = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          sBase.setAttribute("d", dSub);
+          sBase.setAttribute("stroke", lesson.color);
+          sBase.classList.add("sub-base-draw");
+          sBase.dataset.lessonId = lesson.id;
+          sBase.style.opacity = "0";
+          svgLayer.appendChild(sBase);
+
+          requestAnimationFrame(() => {
+            const len = sBase.getTotalLength();
+            sBase.dataset.pathLen = len;
+            sBase.style.strokeDasharray = len;
+            sBase.style.strokeDashoffset = len;
+          });
+
+          const sFlow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          sFlow.setAttribute("d", dSub);
+          sFlow.setAttribute("stroke", lesson.color);
+          sFlow.classList.add("sub-path");
+          sFlow.dataset.lessonId = lesson.id;
+          sFlow.style.opacity = "0";
+          svgLayer.appendChild(sFlow);
+
+          const sub = document.createElement("div");
+          sub.className = "sub-node collapsed";
+          sub.dataset.lessonId = lesson.id;
+          sub.dataset.originX = lesson.pos.x;
+          sub.dataset.originY = lesson.pos.y;
+          sub.dataset.targetX = b.pos.x;
+          sub.dataset.targetY = b.pos.y;
+          sub.style.left = `${lesson.pos.x}px`;
+          sub.style.top = `${lesson.pos.y}px`;
+          sub.style.borderColor = `${lesson.color}75`;
+          sub.style.setProperty("--stagger", idx);
+
+          sub.innerHTML = `
+            <div class="sub-title" style="color:${lesson.color}">${b.title}</div>
+            <div class="sub-content">${b.content}</div>
+            <div class="sub-formula">${b.formula}</div>
+          `;
+          nodesLayer.appendChild(sub);
+        });
+      });
+    }
+
+    function applyLessonExpansion(lessonId, withEffects = false) {
+      const isOpen = expandedSet.has(lessonId);
+      const lesson = lessons.find(l => l.id === lessonId);
+      const lNode = document.querySelector(`.lesson-node[data-lesson-id="${lessonId}"]`);
+      if (lNode) {
+        lNode.classList.toggle("active-open", isOpen);
+        if (withEffects) {
+          lNode.classList.remove("pop-anim");
+          void lNode.offsetWidth;
+          lNode.classList.add("pop-anim");
+        }
+      }
+
+      if (isOpen && withEffects && lesson) {
+        spawnRipples(lesson);
+        spawnParticlesFromLesson(lesson);
+        playExpandSound(lessonId);
+      } else if (!isOpen && withEffects) {
+        playCollapseSound();
+      }
+
+      document.querySelectorAll(`.sub-node[data-lesson-id="${lessonId}"]`).forEach((el, idx) => {
+        el.classList.toggle("expanded", isOpen);
+        el.classList.toggle("collapsed", !isOpen);
+        el.style.transitionDelay = isOpen ? `${idx * 60}ms` : "0ms";
+        el.style.left = `${isOpen ? el.dataset.targetX : el.dataset.originX}px`;
+        el.style.top = `${isOpen ? el.dataset.targetY : el.dataset.originY}px`;
+      });
+
+      document.querySelectorAll(`.sub-base-draw[data-lesson-id="${lessonId}"]`).forEach((el, idx) => {
+        const len = el.dataset.pathLen || el.getTotalLength();
+        el.style.transitionDelay = isOpen ? `${idx * 60}ms` : "0ms";
+        el.style.opacity = isOpen ? "1" : "0";
+        el.style.strokeDashoffset = isOpen ? "0" : len;
+      });
+
+      document.querySelectorAll(`.sub-path[data-lesson-id="${lessonId}"]`).forEach((el, idx) => {
+        el.style.transitionDelay = isOpen ? `${idx * 60 + 220}ms` : "0ms";
+        el.style.opacity = isOpen ? "0.9" : "0";
+      });
+
+      const ind = document.querySelector(`.toggle-indicator[data-lesson-id="${lessonId}"]`);
+      if (ind) ind.textContent = isOpen ? "Thu gọn" : "+4 nhánh";
+      const hint = document.querySelector(`.expand-hint[data-lesson-id="${lessonId}"]`);
+      if (hint) hint.textContent = isOpen ? "Đã bung kiến thức" : "Nhấn để bung kiến thức";
+
+      updateOpenBadge();
+    }
+
+    function toggleLesson(lessonId) {
+      if (expandedSet.has(lessonId)) expandedSet.delete(lessonId);
+      else expandedSet.add(lessonId);
+      applyLessonExpansion(lessonId, true);
+    }
+
+    function expandAll() {
+      let delay = 0;
+      lessons.forEach(l => {
+        if (!expandedSet.has(l.id)) {
+          setTimeout(() => {
+            expandedSet.add(l.id);
+            applyLessonExpansion(l.id, true);
+          }, delay);
+          delay += 90;
+        }
+      });
+    }
+
+    function collapseAll() {
+      const hadOpen = expandedSet.size > 0;
+      lessons.forEach(l => {
+        if (expandedSet.has(l.id)) {
+          expandedSet.delete(l.id);
+          applyLessonExpansion(l.id, false);
+        }
+      });
+      if (hadOpen) playCollapseSound();
+    }
+
+    // Search
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      lessons.forEach(lesson => {
+        const matchLesson = lesson.title.toLowerCase().includes(q);
+        const matchBranch = lesson.branches.some(
+          b =>
+            b.title.toLowerCase().includes(q) ||
+            b.content.toLowerCase().includes(q) ||
+            b.formula.toLowerCase().includes(q)
+        );
+        const lNode = document.querySelector(`.lesson-node[data-lesson-id="${lesson.id}"]`);
+        const sNodes = document.querySelectorAll(`.sub-node[data-lesson-id="${lesson.id}"]`);
+
+        if (!q) {
+          lNode.classList.remove("dimmed");
+          sNodes.forEach(s => s.classList.remove("dimmed"));
+          return;
+        }
+
+        if (matchLesson || matchBranch) {
+          lNode.classList.remove("dimmed");
+          sNodes.forEach(s => s.classList.remove("dimmed"));
+          if (matchBranch && !expandedSet.has(lesson.id)) {
+            expandedSet.add(lesson.id);
+            applyLessonExpansion(lesson.id, true);
+          }
+        } else {
+          lNode.classList.add("dimmed");
+          sNodes.forEach(s => s.classList.add("dimmed"));
+        }
+      });
+    });
+
+    // Pan & Zoom
+    viewport.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".lesson-node") || e.target.closest(".sub-node") || e.target.closest(".center-node")) return;
+      isDragging = true;
+      dragStartX = e.clientX - panX;
+      dragStartY = e.clientY - panY;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - dragStartX;
+      panY = e.clientY - dragStartY;
+      updateTransform();
+    });
+
+    window.addEventListener("mouseup", () => {
+      isDragging = false;
+    });
+
+    viewport.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.09 : 0.91;
+      const newScale = Math.min(Math.max(scale * factor, 0.35), 1.6);
+      const mx = e.clientX;
+      const my = e.clientY;
+      panX = mx - ((mx - panX) / scale) * newScale;
+      panY = my - ((my - panY) / scale) * newScale;
+      scale = newScale;
+      updateTransform();
+    }, { passive: false });
+
+    // Toolbar buttons
+    document.getElementById("btn-expand-all").addEventListener("click", expandAll);
+    document.getElementById("btn-collapse-all").addEventListener("click", collapseAll);
+    document.getElementById("btn-reset").addEventListener("click", resetView);
+    document.getElementById("btn-zoom-in").addEventListener("click", () => {
+      scale = Math.min(scale * 1.15, 1.6);
+      updateTransform();
+    });
+    document.getElementById("btn-zoom-out").addEventListener("click", () => {
+      scale = Math.max(scale * 0.85, 0.35);
+      updateTransform();
+    });
+    document.getElementById("btn-sound").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = `Âm thanh: ${soundEnabled ? "Bật" : "Tắt"}`;
+    });
+    document.getElementById("center-node").addEventListener("click", () => {
+      if (expandedSet.size < lessons.length) expandAll();
+      else collapseAll();
+    });
+
+    // Wave Simulation Modal
+    const simModal = document.getElementById("sim-modal");
+    const simTitle = document.getElementById("sim-title");
+    const simDesc = document.getElementById("sim-desc");
+    const simCanvas = document.getElementById("sim-canvas");
+    const simCtx = simCanvas.getContext("2d");
+    let simLesson = null;
+    let simRaf = null;
+    let simT = 0;
+
+    function openSimModal(lesson) {
+      simLesson = lesson;
+      simTitle.textContent = `Mô phỏng: ${lesson.title}`;
+      simTitle.style.color = lesson.color;
+      simDesc.textContent = lesson.simDesc;
+      simModal.classList.add("open");
+      if (simRaf) cancelAnimationFrame(simRaf);
+      simT = 0;
+      drawSim();
+    }
+
+    document.getElementById("sim-close").addEventListener("click", () => {
+      simModal.classList.remove("open");
+      if (simRaf) cancelAnimationFrame(simRaf);
+    });
+
+    simModal.addEventListener("click", (e) => {
+      if (e.target === simModal) {
+        simModal.classList.remove("open");
+        if (simRaf) cancelAnimationFrame(simRaf);
+      }
+    });
+
+    function drawSim() {
+      if (!simLesson) return;
+      const w = simCanvas.width;
+      const h = simCanvas.height;
+      const midY = h / 2;
+      simCtx.clearRect(0, 0, w, h);
+
+      // Axis
+      simCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      simCtx.lineWidth = 1;
+      simCtx.beginPath();
+      simCtx.moveTo(0, midY);
+      simCtx.lineTo(w, midY);
+      simCtx.stroke();
+
+      simCtx.lineWidth = 3;
+      simCtx.strokeStyle = simLesson.color;
+
+      if (simLesson.id === 13 || simLesson.id === 15) {
+        // Standing wave
+        simCtx.beginPath();
+        for (let x = 0; x <= w; x += 3) {
+          const env = Math.sin((x / w) * Math.PI * 3);
+          const y = midY + env * Math.cos(simT * 2.6) * 70;
+          if (x === 0) simCtx.moveTo(x, y);
+          else simCtx.lineTo(x, y);
+        }
+        simCtx.stroke();
+      } else if (simLesson.id === 12) {
+        // Interference superposition
+        simCtx.beginPath();
+        for (let x = 0; x <= w; x += 3) {
+          const y1 = Math.sin(x * 0.045 - simT * 2.2) * 35;
+          const y2 = Math.sin(x * 0.045 + simT * 2.2) * 35;
+          const y = midY + y1 + y2;
+          if (x === 0) simCtx.moveTo(x, y);
+          else simCtx.lineTo(x, y);
+        }
+        simCtx.stroke();
+      } else if (simLesson.id === 9) {
+        // Transverse + longitudinal dots
+        for (let i = 0; i < 20; i++) {
+          const bx = 25 + i * 26;
+          const dy = Math.sin(i * 0.55 - simT * 2.4) * 34;
+          simCtx.fillStyle = simLesson.color;
+          simCtx.beginPath();
+          simCtx.arc(bx, midY - 45 + dy, 4.5, 0, Math.PI * 2);
+          simCtx.fill();
+
+          const dx = Math.sin(i * 0.55 - simT * 2.4) * 10;
+          simCtx.fillStyle = "#f472b6";
+          simCtx.beginPath();
+          simCtx.arc(bx + dx, midY + 45, 4.5, 0, Math.PI * 2);
+          simCtx.fill();
+        }
+      } else {
+        // Traveling sine wave
+        simCtx.beginPath();
+        for (let x = 0; x <= w; x += 3) {
+          const y = midY + Math.sin(x * 0.038 - simT * 2.4) * 60;
+          if (x === 0) simCtx.moveTo(x, y);
+          else simCtx.lineTo(x, y);
+        }
+        simCtx.stroke();
+      }
+
+      simT += 0.04;
+      simRaf = requestAnimationFrame(drawSim);
+    }
+
+    // Init
+    buildMindMap();
+    resetView();
+    setTimeout(() => {
+      expandedSet.add(8);
+      applyLessonExpansion(8, true);
+    }, 450);
+  </script>
+</body>
+</html>
